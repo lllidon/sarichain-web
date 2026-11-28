@@ -206,14 +206,13 @@ function AvailableInspectionCard({ request, onChanged }) {
       <span>پاداش <b>{number.format(request.rewardKarsha || 0)} کارسا</b></span>
       <span>ثبت {dateTime.format(new Date(request.createdAt))}</span>
     </div>
-    {request.producer && <p className="inspection-assignment-contact">تولیدکننده: <b>{request.producer.fullName || 'عضو ساری‌چین'}</b>{[request.producer.city, request.producer.province].filter(Boolean).length ? ' · ' + [request.producer.city, request.producer.province].filter(Boolean).join('، ') : ''}</p>}
+    {request.producer && <p className="inspection-assignment-contact">تولیدکننده: <b>{request.producer.fullName || 'عضو ساری‌چین'}</b></p>}
+    {request.location && [request.location.city, request.location.province].filter(Boolean).length > 0 &&
+      <p className="inspection-assignment-contact">محدوده: {[request.location.city, request.location.province].filter(Boolean).join('، ')}</p>}
     {request.availability?.length > 0 && <div className="inspection-opportunity-slots">
       <strong>زمان‌های پیشنهادی بازدید</strong>
       <div>{request.availability.map((slot, index) => <span key={index}>{slot.date} · {slot.startTime} تا {slot.endTime}</span>)}</div>
     </div>}
-    {request.location?.latitude != null && request.location?.longitude != null &&
-      <a className="inspection-map-link" href={'https://www.openstreetmap.org/?mlat=' + request.location.latitude + '&mlon=' + request.location.longitude + '#map=15/' + request.location.latitude + '/' + request.location.longitude}
-        target="_blank" rel="noopener noreferrer">مشاهده موقعیت روی نقشه ←</a>}
     {error && <Notice error={error}/>}
     <button type="button" className="inspection-primary" disabled={busy} onClick={volunteer}>
       {busy ? 'در حال ثبت آمادگی…' : 'اعلام آمادگی برای انجام نظارت'}
