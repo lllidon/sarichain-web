@@ -358,7 +358,7 @@ export default function InspectionWorkspace() {
             <small>شعاع فعالیت: {number.format(profile.serviceRadiusKm)} کیلومتر</small>
           </section>}
           {profile?.status === 'approved' && <section className="inspection-card">
-            <header><div><span className="inspection-eyebrow">موقعیت‌های ثبت‌شده</span><h2>مراکز تولید نزدیک شما</h2><p>با ثبت هر باغ یا زمین جدید، موقعیت آن در این فهرست نمایش داده می‌شود. پس از تعیین زمان بازدید توسط تولیدکننده، مأموریت تخصیص می‌یابد.</p></div></header>
+            <header><div><span className="inspection-eyebrow">موقعیت‌های ثبت‌شده</span><h2>مراکز تولید نزدیک شما</h2><p>این فهرست موقعیت‌های تولیدی نزدیک را نشان می‌دهد؛ درخواست‌های واقعی و قابل اجرا در برد مأموریت‌های بالای صفحه نمایش داده می‌شوند.</p></div></header>
             {!nearbyLocations.length ? <div className="inspection-empty">در محدوده فعالیت شما موقعیت تولیدی دیگری ثبت نشده است.</div> :
               <div className="inspection-request-list">{nearbyLocations.map(item => <article key={item.id}>
                 <div><strong>{item.title}</strong><small>{[item.city,item.province].filter(Boolean).join('، ')} · {number.format(item.distanceKm)} کیلومتر فاصله</small></div>
