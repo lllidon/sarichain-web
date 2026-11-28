@@ -42,7 +42,7 @@ flowchart TD
 - **`(storefront)`**: catalog browsing, product detail, cart, quick order, weekly basket, suppliers directory and pilot pages.
 - **`(workspace)`**: partner login/profile/dashboard and operational sections for sellers/service providers.
 - **`components/Products`**: catalog data adapter, categories/product marketplace, product detail/purchase/seller selection, units/prices and order submission.
-- **`components/Partners`**: partner profile/capability workflows, producer offers, orchard/workspace records, transport and bulletin.
+- **`components/Partners`**: partner profile/capability workflows, producer offers, orchard/workspace records, transport, bulletin and the inspector opportunity board.
 - **`components/modals`**: cart and weekly-basket state/presentation.
 - **`components/Directory`**: supplier directory presentation.
 - **`lib/partnerBackend.js`**: server-side backend fetch wrapper; `lib/accountCart.js` and weekly-basket helpers support account persistence.
@@ -54,6 +54,12 @@ flowchart TD
 4. Partner login is proxied server-side; the access token is stored in an HttpOnly session cookie, not exposed as a browser-managed token.
 5. Partner workspace reads profile/capabilities first, then fetches the requested orders, bulletin or workspace section.
 6. Next route handlers validate request shape/origin/content type for supported operations and forward to backend `/web/*` APIs.
+
+## Inspector opportunity board
+- `src/components/Partners/InspectionWorkspace.js` renders a proximity- and specialty-filtered board of open inspection requests for approved inspectors. Each card shows the production site, crop, area, reward, proposed visit windows and distance.
+- Selecting “اعلام آمادگی برای انجام نظارت” calls `POST /api/inspections/requests/:id/volunteer`; the catch-all route forwards it to backend `POST /web/inspections/requests/:id/volunteer` using the HttpOnly partner session.
+- A successful claim moves the request into the inspector's assignments. The inspector then chooses a producer-proposed time slot and confirms the assignment; expiry or withdrawal returns the request to the board for other eligible inspectors.
+- The backend filters by approved profile, specialty, service radius and active assignment capacity. The board does not expose the producer's phone number before a claim.
 
 ## Backend integration
 - Public catalog: `GET /web/products`, `/web/categories`, `/web/brands`.
