@@ -59,7 +59,7 @@ flowchart TD
 - `src/components/Partners/InspectionWorkspace.js` renders a proximity- and specialty-filtered board of open inspection requests for approved inspectors. Each card shows the production site, crop, area, reward, proposed visit windows and distance.
 - Selecting “اعلام آمادگی برای انجام نظارت” calls `POST /api/inspections/requests/:id/volunteer`; the catch-all route forwards it to backend `POST /web/inspections/requests/:id/volunteer` using the HttpOnly partner session.
 - A successful claim moves the request into the inspector's assignments. The inspector then chooses a producer-proposed time slot and confirms the assignment; expiry or withdrawal returns the request to the board for other eligible inspectors.
-- The backend filters by approved profile, specialty, service radius and active assignment capacity. The board does not expose the producer's phone number before a claim.
+- The backend filters by approved profile, specialty, service radius and active assignment capacity. Before a claim, the board exposes only the approximate city/province, distance and non-sensitive request summary; producer phone, exact coordinates and detailed site notes remain hidden until assignment.
 
 ## Backend integration
 - Public catalog: `GET /web/products`, `/web/categories`, `/web/brands`.
