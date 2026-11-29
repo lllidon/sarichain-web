@@ -68,8 +68,3 @@
 .inspection-opportunity-slots>div{display:flex;flex-wrap:wrap;gap:6px}
 .inspection-opportunity-slots span{padding:5px 8px;border-radius:8px;background:var(--surface,#fff);border:1px solid var(--border,#e5ebe6)}
 @media(max-width:560px){.inspection-overview-stats{grid-template-columns:1fr 1fr}.inspection-opportunity-grid{grid-template-columns:1fr}}
-
-.inspection-layout.inspection-inspector-only { grid-template-columns:minmax(0,1fr); }
-.inspection-layout.inspection-inspector-only .inspection-main-column { display:none; }
-.inspection-layout.inspection-producer-only { grid-template-columns:minmax(0,1fr); }
-.inspection-layout.inspection-producer-only .inspection-side-column { display:none; }
