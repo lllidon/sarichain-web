@@ -2,7 +2,6 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import InspectionWorkspace from './InspectionWorkspace';
 import TransportBulletin from './TransportBulletin';
 import { partnerHref } from './workspaceSections';
 
@@ -15,12 +14,9 @@ const serviceLabels = {
 
 export default function ActivitiesWorkspace({ profile, transportItems = [], transportError = '' }) {
   const services = profile.serviceTypes || [];
-  const allowInspector = services.some(type => ['supervisor', 'quality'].includes(type));
-  const allowProducer = Boolean(profile.producerType);
   const allowTransport = services.includes('driver');
   const otherServices = services.filter(type => !['driver', 'supervisor', 'quality'].includes(type));
   const tabs = [
-    ...((allowInspector || allowProducer) ? [{ id: 'inspection', label: 'نظارت' }] : []),
     ...(allowTransport ? [{ id: 'transport', label: 'حمل‌ونقل' }] : []),
     ...(otherServices.length ? [{ id: 'other', label: 'سایر خدمات' }] : []),
   ];
@@ -38,7 +34,6 @@ export default function ActivitiesWorkspace({ profile, transportItems = [], tran
           className={active === tab.id ? 'active' : ''} onClick={() => setActive(tab.id)}>{tab.label}</button>)}
       </nav>
       <div className="partner-activities-panel">
-        {active === 'inspection' && <InspectionWorkspace allowInspector={allowInspector} allowProducer={allowProducer} />}
         {active === 'transport' && (!profile.capabilities?.drive
           ? <section className="partner-activities-gate">
               <h3>فعال‌سازی خدمات حمل‌ونقل</h3>
@@ -60,8 +55,8 @@ export default function ActivitiesWorkspace({ profile, transportItems = [], tran
         </section>}
       </div>
     </> : <section className="partner-activities-gate">
-      <h3>هنوز خدمتی برای دریافت مأموریت ثبت نشده است</h3>
-      <p>برای نمایش فرصت‌های نظارت، حمل‌ونقل یا سایر خدمات، ابتدا حوزه فعالیت و مدارک مربوط را در پروفایل خود ثبت کنید.</p>
+      <h3>هنوز خدمتی برای دریافت مأموریت اجرایی ثبت نشده است</h3>
+      <p>برای نمایش فرصت‌های حمل‌ونقل یا سایر خدمات، ابتدا حوزه فعالیت و مدارک مربوط را در پروفایل خود ثبت کنید.
       <Link href={partnerHref('profile')}>تکمیل پروفایل و خدمات</Link>
     </section>}
   </div>;
