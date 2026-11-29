@@ -142,7 +142,7 @@ export async function saveTransportOrder(formData) {
       typeof goodsType !== 'string' || goodsType.trim().length < 2 || goodsType.length > 120 ||
       !Number.isFinite(weightKg) || weightKg < 0.1 || weightKg > 100000 ||
       !Number.isFinite(volumeM3) || volumeM3 < 0.01 || volumeM3 > 10000 ||
-      !['hourly', 'daily', 'multiday'].includes(urgency) ||
+      !['normal', 'special', 'express', 'urgent'].includes(urgency) ||
       typeof deadlineText !== 'string' || !Number.isFinite(Date.parse(deadlineText)) ||
       Date.parse(deadlineText) <= Date.now() ||
       typeof description !== 'string' || description.length > 1000) redirect(invalid);
