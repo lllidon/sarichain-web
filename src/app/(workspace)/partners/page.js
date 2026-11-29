@@ -34,12 +34,13 @@ export default async function PartnersPage({ searchParams }) {
   if (!profile) return <PartnerProfile returnToCart={returnToCart} initialMessage="دریافت پروفایل انجام نشد. دوباره تلاش کنید." />;
 
   if (returnToCart) redirect('/cart');
+  if (section === 'bulletin' || section === 'inspections') redirect('/partners?section=activities');
 
   let data;
   let dataError = '';
   let overviewData = null;
+  let activitiesData = { transportItems: [], transportError: '' };
   const canOffer = section === 'products' && profile.capabilities?.sell === true;
-  if (section === 'bulletin' && !profile.capabilities?.drive) redirect('/partners?section=profile');
   if (section === 'products' && !profile.capabilities?.sell) redirect('/partners?section=profile');
   const offerCatalog = canOffer ? await readCatalog() : null;
   const upgradeCatalog = section === 'profile' ? await readCatalog() : null;
@@ -58,7 +59,7 @@ export default async function PartnersPage({ searchParams }) {
     : [];
   const locations = canOffer ? partnerBackend('/web/workspace/orchards/options', { token })
     .then(response => response.ok ? response.json() : null).catch(() => null) : null;
-  const isList = section !== 'overview' && section !== 'profile' && section !== 'inspections';
+  const isList = section !== 'overview' && section !== 'profile' && section !== 'inspections' && section !== 'activities';
   if (isList) {
     try {
       const path = section === 'orders' ? '/web/orders' : section === 'bulletin' ? '/web/transport-orders' : section === 'wallet' ? '/web/karsha' : section === 'fulfillment' ? '/web/workspace/seller-orders' : '/web/workspace/' + section;
@@ -78,6 +79,21 @@ export default async function PartnersPage({ searchParams }) {
       dataError = failure?.name === 'TimeoutError' || failure?.name === 'AbortError'
         ? 'پاسخ سرور بیش از زمان مجاز طول کشید. وضعیت اجرای بک‌اند را بررسی کنید.'
         : 'ارتباط با بک‌اند برقرار نشد. آدرس BACKEND_URL و روشن بودن سرویس بک‌اند را بررسی کنید.';
+    }
+  }
+  if (section === 'activities' && profile.serviceTypes?.includes('driver')) {
+    try {
+      const result = await partnerBackend('/web/transport-orders', { token });
+      if (result.status === 401) return <PartnerProfile returnToCart={returnToCart} initialMessage="نشست پایان یافته است. دوباره وارد شوید." />;
+      if (result.ok) {
+        const payload = await result.json();
+        activitiesData.transportItems = Array.isArray(payload.items) ? payload.items : [];
+      } else {
+        const problem = await result.json().catch(() => null);
+        activitiesData.transportError = typeof problem?.message === 'string' ? problem.message : 'دریافت مأموریت‌های حمل انجام نشد.';
+      }
+    } catch {
+      activitiesData.transportError = 'ارتباط با سرور حمل‌ونقل برقرار نشد. دوباره تلاش کنید.';
     }
   }
   if (section === 'overview') {
@@ -106,7 +122,7 @@ export default async function PartnersPage({ searchParams }) {
   }
   return <PartnerDashboard profile={profile} section={section} data={data} dataError={dataError} page={page} result={feedback}
     selectedStatus={status} selectedFulfillmentStatus={fulfillmentStatus} selectedOrder={orderId} orderDetail={orderDetail} offerCatalogAvailable={Boolean(offerCatalog && !offerCatalog.unavailable)} producerCategories={producerCategories}
-    producerProducts={producerProducts} producerBrands={producerBrands} locations={await locations} overviewData={overviewData} unavailable={isList && !data}>
+    producerProducts={producerProducts} producerBrands={producerBrands} locations={await locations} overviewData={overviewData} activitiesData={activitiesData} unavailable={isList && !data}>
     {section === 'profile' && <PartnerProfileEditor initialProfile={profile} categories={upgradeCategories} />}
   </PartnerDashboard>;
 }
