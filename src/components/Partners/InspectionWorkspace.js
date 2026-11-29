@@ -296,7 +296,7 @@ function InspectorAssignment({ assignment, onChanged }) {
   </article>;
 }
 
-export default function InspectionWorkspace({ allowInspector = true, allowProducer = true } = {}) {
+export default function InspectionWorkspace() {
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
@@ -331,13 +331,13 @@ export default function InspectionWorkspace({ allowInspector = true, allowProduc
     {loading ? <div className="inspection-empty">در حال دریافت اطلاعات…</div> : <>
       <div className="inspection-overview-stats">
         <div><strong>{number.format(requests.length)}</strong><span>درخواست‌های من</span></div>
-        <div><strong>{number.format(allowInspector ? availableRequests.length : 0)}</strong><span>فرصت‌های نظارت نزدیک</span></div>
-        <div><strong>{number.format(allowInspector ? pendingAssignments.length : 0)}</strong><span>مأموریت‌های ناظر</span></div>
-        {allowInspector && <div><strong>{profile?.status === 'approved' ? 'فعال' : profile?.status === 'pending' ? 'در انتظار' : 'ثبت‌نشده'}</strong><span>وضعیت ناظر</span></div>}
+        <div><strong>{number.format(availableRequests.length)}</strong><span>فرصت‌های نظارت نزدیک</span></div>
+        <div><strong>{number.format(pendingAssignments.length)}</strong><span>مأموریت‌های ناظر</span></div>
+        <div><strong>{profile?.status === 'approved' ? 'فعال' : profile?.status === 'pending' ? 'در انتظار' : 'ثبت‌نشده'}</strong><span>وضعیت ناظر</span></div>
       </div>
-      {allowInspector && profile?.status === 'approved' && <InspectionOpportunityBoard requests={availableRequests} onChanged={refresh}/>}
-      <div className={'inspection-layout' + (!allowProducer ? ' inspection-inspector-only' : !allowInspector ? ' inspection-producer-only' : '')}>
-        {allowProducer && <div className="inspection-main-column">
+      {profile?.status === 'approved' && <InspectionOpportunityBoard requests={availableRequests} onChanged={refresh}/>}
+      <div className="inspection-layout">
+        <div className="inspection-main-column">
           <ProducerRequestForm locations={data?.locations || []} onSubmitted={refresh}/>
           <section className="inspection-card">
             <header><div><span className="inspection-eyebrow">سوابق</span><h2>درخواست‌های نظارت من</h2></div></header>
@@ -348,8 +348,8 @@ export default function InspectionWorkspace({ allowInspector = true, allowProduc
                 {item.reviewNote && <p>{item.reviewNote}</p>}
               </article>)}</div>}
           </section>
-        </div>}
-        {allowInspector && <div className="inspection-side-column">
+        </div>
+        <div className="inspection-side-column">
           {profile?.status !== 'approved' && <InspectorApplication key={profile?.status || 'new'} current={profile} onSubmitted={refresh}/>}
           {profile?.status === 'approved' && <section className="inspection-card inspection-approved">
             <span className="inspection-status approved">ناظر تأییدشده</span><h2>آماده دریافت مأموریت هستید</h2>
@@ -369,7 +369,7 @@ export default function InspectionWorkspace({ allowInspector = true, allowProduc
             {!assignments.length ? <div className="inspection-empty">در حال حاضر مأموریتی به شما تخصیص داده نشده است.</div> :
               <div className="inspection-assignment-list">{assignments.map(item => <InspectorAssignment key={item.id} assignment={item} onChanged={refresh}/>)}</div>}
           </section>
-        </div>}
+        </div>
       </div>
     </>}
   </div>;
