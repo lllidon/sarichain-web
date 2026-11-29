@@ -130,7 +130,7 @@ export async function saveWorkspaceLocation(_state, formData) {
 export async function saveTransportOrder(formData) {
   const token = (await cookies()).get(partnerSessionCookie)?.value;
   if (!token) redirect('/partners');
-  const invalid = partnerHref('bulletin') + '&result=invalid';
+  const invalid = partnerHref('activities') + '&result=invalid';
   const rawStops = formData.get('stops');
   const goodsType = formData.get('goodsType');
   const weightKg = decimal(formData.get('weightKg'), 2);
@@ -171,24 +171,24 @@ export async function saveTransportOrder(formData) {
       body: JSON.stringify({ stops: normalized, goodsType: goodsType.trim(), weightKg, volumeM3, urgency,
         deadline: new Date(deadlineText).toISOString(), description: description.trim() }),
     });
-  } catch { redirect(partnerHref('bulletin') + '&result=error'); }
+  } catch { redirect(partnerHref('activities') + '&result=error'); }
   if (response.status === 401) redirect('/partners');
   if (response.status === 400) redirect(invalid);
-  if (!response.ok) redirect(partnerHref('bulletin') + '&result=error');
-  redirect(partnerHref('bulletin') + '&result=saved');
+  if (!response.ok) redirect(partnerHref('activities') + '&result=error');
+  redirect(partnerHref('activities') + '&result=saved');
 }
 
 export async function acceptTransportOrder(formData) {
   const token = (await cookies()).get(partnerSessionCookie)?.value;
   if (!token) redirect('/partners');
   const id = formData.get('id');
-  if (typeof id !== 'string' || !/^[a-f0-9]{24}$/i.test(id)) redirect(partnerHref('bulletin') + '&result=invalid');
+  if (typeof id !== 'string' || !/^[a-f0-9]{24}$/i.test(id)) redirect(partnerHref('activities') + '&result=invalid');
   let response;
   try {
     response = await partnerBackend('/web/transport-orders/' + id + '/accept', { token, method: 'PATCH' });
-  } catch { redirect(partnerHref('bulletin') + '&result=error'); }
+  } catch { redirect(partnerHref('activities') + '&result=error'); }
   if (response.status === 401) redirect('/partners');
-  redirect(partnerHref('bulletin') + '&result=' + (response.ok ? 'accepted' : 'error'));
+  redirect(partnerHref('activities') + '&result=' + (response.ok ? 'accepted' : 'error'));
 }
 
 export async function importProductOffers(formData) {
