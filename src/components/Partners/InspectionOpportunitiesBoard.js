@@ -35,9 +35,7 @@ function InspectionDetails({ request, busy, error, onClose, onVolunteer }) {
   const location = request.location || {};
   const coordinatesAvailable = location.latitude != null && location.longitude != null;
   const area = [location.city, location.province].filter(Boolean).join('، ');
-  return <div className="inspection-opportunity-modal-backdrop" role="presentation" onMouseDown={event => {
-    if (event.target === event.currentTarget) onClose();
-  }}>
+  return <div className="inspection-opportunity-modal-backdrop">
     <section className="inspection-opportunity-modal" role="dialog" aria-modal="true" aria-labelledby="inspection-opportunity-modal-title">
       <header>
         <div><span>جزئیات مأموریت نظارت</span><h2 id="inspection-opportunity-modal-title">{request.locationTitle || 'محل تولید'}</h2></div>
