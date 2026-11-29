@@ -134,7 +134,7 @@ export default function InspectionOpportunitiesBoard() {
   return <section className="inspection-opportunities">
     <header className="inspection-opportunities-heading">
       <div><span>تابلوی مأموریت‌ها</span><h2>نظارت‌های قابل اجرا در محدوده شما</h2>
-        <p>درخواست‌های متناسب با تخصص و شعاع فعالیت شما؛ جزئیات هر مأموریت در پنجره جداگانه نمایش داده می‌شود.</p></div>
+        <p>درخواست‌های سایر تولیدکنندگان که با تخصص و شعاع فعالیت شما متناسب‌اند؛ جزئیات هر مأموریت در پنجره جداگانه نمایش داده می‌شود.</p></div>
       {!loading && !error && profile?.status === 'approved' && <span className="inspection-opportunities-count">{number.format(requests.length)} فرصت</span>}
     </header>
     {message && <p className="inspection-opportunity-success" role="status">{message}</p>}
@@ -148,7 +148,7 @@ export default function InspectionOpportunitiesBoard() {
               : 'برای مشاهده و پذیرش مأموریت‌های نظارت، ابتدا درخواست فعالیت به‌عنوان ناظر را ثبت کنید.'}</p>
           <Link href="/partners?section=inspections">رفتن به بخش نظارت و بازرسی</Link>
         </div>
-      : !requests.length ? <div className="inspection-opportunities-empty">در حال حاضر درخواست بازی در محدوده و تخصص شما وجود ندارد.</div>
+      : !requests.length ? <div className="inspection-opportunities-empty">در حال حاضر درخواست باز دیگری از سایر تولیدکنندگان در محدوده و تخصص شما وجود ندارد. درخواست‌هایی که خودتان ثبت کرده‌اید، در بخش «نظارت و بازرسی» و سوابق درخواست‌های شما باقی می‌مانند.</div>
       : <div className="inspection-opportunities-grid">
           {requests.map(request => <article className="inspection-opportunity-compact-card" key={request.id}>
             <div className="inspection-opportunity-card-main">
