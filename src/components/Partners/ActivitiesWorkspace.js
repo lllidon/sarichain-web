@@ -56,7 +56,7 @@ export default function ActivitiesWorkspace({ profile, transportItems = [], tran
       </div>
     </> : <section className="partner-activities-gate">
       <h3>هنوز خدمتی برای دریافت مأموریت اجرایی ثبت نشده است</h3>
-      <p>برای نمایش فرصت‌های حمل‌ونقل یا سایر خدمات، ابتدا حوزه فعالیت و مدارک مربوط را در پروفایل خود ثبت کنید.
+      <p>برای نمایش فرصت‌های حمل‌ونقل یا سایر خدمات، ابتدا حوزه فعالیت و مدارک مربوط را در پروفایل خود ثبت کنید.</p>
       <Link href={partnerHref('profile')}>تکمیل پروفایل و خدمات</Link>
     </section>}
   </div>;
