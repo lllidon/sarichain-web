@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import TransportBulletin from './TransportBulletin';
+import InspectionOpportunitiesBoard from './InspectionOpportunitiesBoard';
 import { partnerHref } from './workspaceSections';
 
 const serviceLabels = {
@@ -14,9 +15,11 @@ const serviceLabels = {
 
 export default function ActivitiesWorkspace({ profile, transportItems = [], transportError = '' }) {
   const services = profile.serviceTypes || [];
+  const allowInspection = services.some(type => ['supervisor', 'quality'].includes(type));
   const allowTransport = services.includes('driver');
   const otherServices = services.filter(type => !['driver', 'supervisor', 'quality'].includes(type));
   const tabs = [
+    ...(allowInspection ? [{ id: 'inspection', label: 'نظارت' }] : []),
     ...(allowTransport ? [{ id: 'transport', label: 'حمل‌ونقل' }] : []),
     ...(otherServices.length ? [{ id: 'other', label: 'سایر خدمات' }] : []),
   ];
@@ -34,6 +37,7 @@ export default function ActivitiesWorkspace({ profile, transportItems = [], tran
           className={active === tab.id ? 'active' : ''} onClick={() => setActive(tab.id)}>{tab.label}</button>)}
       </nav>
       <div className="partner-activities-panel">
+        {active === 'inspection' && <InspectionOpportunitiesBoard />}
         {active === 'transport' && (!profile.capabilities?.drive
           ? <section className="partner-activities-gate">
               <h3>فعال‌سازی خدمات حمل‌ونقل</h3>
