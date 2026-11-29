@@ -712,3 +712,42 @@
   .partner-activities-promo > a { align-self:flex-start; }
   .partner-activities-intro > a { align-self:flex-start; }
 }
+
+
+/* Compact cart-style counters for actionable partner menu entries */
+.partner-dash-sidebar nav a .partner-nav-count {
+  display:inline-flex;
+  flex:0 0 auto;
+  align-items:center;
+  justify-content:center;
+  min-width:21px;
+  height:21px;
+  margin-inline-start:auto;
+  padding:0 6px;
+  border-radius:999px;
+  font-size:.68rem;
+  line-height:1;
+  font-weight:800;
+  font-variant-numeric:tabular-nums;
+}
+.partner-dash-sidebar nav a .partner-nav-count.fulfillment {
+  background:#fff0d8;
+  color:#925700;
+}
+.partner-dash-sidebar nav a .partner-nav-count.activities {
+  background:#e4f3e9;
+  color:#176b45;
+}
+.partner-dash-sidebar nav a .partner-nav-count.is-dot {
+  width:10px;
+  min-width:10px;
+  height:10px;
+  padding:0;
+}
+.partner-dash-sidebar nav a .partner-nav-count.is-dot > span {
+  display:block;
+  width:6px;
+  height:6px;
+  border-radius:50%;
+  background:currentColor;
+}
