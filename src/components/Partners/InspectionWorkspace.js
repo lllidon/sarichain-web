@@ -165,61 +165,6 @@ function ProducerRequestForm({ locations, onSubmitted }) {
   </section>;
 }
 
-function InspectionOpportunityBoard({ requests, onChanged }) {
-  return <section className="inspection-card inspection-opportunity-board">
-    <header>
-      <div>
-        <span className="inspection-eyebrow">تابلوی مأموریت‌ها</span>
-        <h2>نظارت‌های قابل اجرا در محدوده شما</h2>
-        <p>درخواست‌ها بر اساس تخصص، شعاع فعالیت و نزدیک‌ترین فاصله مرتب شده‌اند.</p>
-      </div>
-      <span className="inspection-board-count">{number.format(requests.length)} فرصت</span>
-    </header>
-    {!requests.length ? <div className="inspection-empty">در حال حاضر درخواست بازی در محدوده و تخصص شما وجود ندارد. با ثبت درخواست جدید، این فهرست به‌روزرسانی می‌شود.</div> :
-      <div className="inspection-opportunity-grid">
-        {requests.map(request => <AvailableInspectionCard key={request.id} request={request} onChanged={onChanged}/>)}
-      </div>}
-  </section>;
-}
-
-function AvailableInspectionCard({ request, onChanged }) {
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
-  async function volunteer() {
-    setBusy(true);
-    setError('');
-    try {
-      await api('requests/' + request.id + '/volunteer', { method: 'POST', body: {} });
-      onChanged();
-    } catch (failure) {
-      setError(failure.message || 'ثبت اعلام آمادگی انجام نشد.');
-    } finally {
-      setBusy(false);
-    }
-  }
-  return <article className="inspection-opportunity-card">
-    <header>
-      <div><strong>{request.locationTitle || 'محل تولید'}</strong><small>{request.cropType || request.inspectionType || 'محصول کشاورزی'} · {request.acreage ? number.format(request.acreage) + ' هکتار' : 'مساحت ثبت نشده'}</small></div>
-      <span className="inspection-distance">{number.format(request.distanceKm)} کیلومتر</span>
-    </header>
-    <div className="inspection-opportunity-facts">
-      <span>پاداش <b>{number.format(request.rewardKarsha || 0)} کارسا</b></span>
-      <span>ثبت {dateTime.format(new Date(request.createdAt))}</span>
-    </div>
-    {request.producer && <p className="inspection-assignment-contact">تولیدکننده: <b>{request.producer.fullName || 'عضو ساری‌چین'}</b></p>}
-    {request.location && [request.location.city, request.location.province].filter(Boolean).length > 0 &&
-      <p className="inspection-assignment-contact">محدوده: {[request.location.city, request.location.province].filter(Boolean).join('، ')}</p>}
-    {request.availability?.length > 0 && <div className="inspection-opportunity-slots">
-      <strong>زمان‌های پیشنهادی بازدید</strong>
-      <div>{request.availability.map((slot, index) => <span key={index}>{slot.date} · {slot.startTime} تا {slot.endTime}</span>)}</div>
-    </div>}
-    {error && <Notice error={error}/>}
-    <button type="button" className="inspection-primary" disabled={busy} onClick={volunteer}>
-      {busy ? 'در حال ثبت آمادگی…' : 'اعلام آمادگی برای انجام نظارت'}
-    </button>
-  </article>;
-}
-
 function InspectorAssignment({ assignment, onChanged }) {
   const [availabilityIndex, setAvailabilityIndex] = useState('0');
   const [busy, setBusy] = useState(false);
@@ -319,7 +264,6 @@ export default function InspectionWorkspace() {
   const assignments = data?.assignments || [];
   const requests = data?.requests || [];
   const nearbyLocations = data?.nearbyLocations || [];
-  const availableRequests = data?.availableRequests || [];
   const pendingAssignments = useMemo(() => assignments.filter(item => ['offered', 'accepted', 'report_submitted'].includes(item.status)), [assignments]);
   return <div className="inspection-workspace">
     <div className="inspection-intro">
@@ -331,11 +275,9 @@ export default function InspectionWorkspace() {
     {loading ? <div className="inspection-empty">در حال دریافت اطلاعات…</div> : <>
       <div className="inspection-overview-stats">
         <div><strong>{number.format(requests.length)}</strong><span>درخواست‌های من</span></div>
-        <div><strong>{number.format(availableRequests.length)}</strong><span>فرصت‌های نظارت نزدیک</span></div>
         <div><strong>{number.format(pendingAssignments.length)}</strong><span>مأموریت‌های ناظر</span></div>
         <div><strong>{profile?.status === 'approved' ? 'فعال' : profile?.status === 'pending' ? 'در انتظار' : 'ثبت‌نشده'}</strong><span>وضعیت ناظر</span></div>
       </div>
-      {profile?.status === 'approved' && <InspectionOpportunityBoard requests={availableRequests} onChanged={refresh}/>}
       <div className="inspection-layout">
         <div className="inspection-main-column">
           <ProducerRequestForm locations={data?.locations || []} onSubmitted={refresh}/>
