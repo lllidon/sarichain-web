@@ -222,6 +222,7 @@ export default function SuppliersDirectory() {
           </form>
         ) : (
           <>
+            <div className="directory-session-bar"><span>دفترچه تماس ویژه اعضای همکار</span><button type="button" onClick={signOut}>خروج از دفترچه</button></div>
             <form className="directory-search" onSubmit={search}>
               <label>جستجوی مجموعه یا محصول<input name="search" type="search" maxLength={100} placeholder="مثلاً کود پتاس، لوله پلی‌اتیلن، سمپاش…" /></label>
               <label>استان<input name="province" maxLength={100} placeholder="همه استان‌ها" /></label>
