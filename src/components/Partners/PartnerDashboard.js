@@ -418,7 +418,7 @@ function KarshaWallet({ wallet }) {
   </div>;
 }
 
-export default function PartnerDashboard({ profile, section, result, data, dataError, unavailable, page, offerCatalogAvailable, producerCategories, producerProducts, producerBrands, locations, overviewData, activitiesData, selectedStatus, selectedFulfillmentStatus, selectedOrder, orderDetail, children }) {
+export default function PartnerDashboard({ profile, section, result, data, dataError, unavailable, page, offerCatalogAvailable, producerCategories, producerProducts, producerBrands, locations, overviewData, activitiesData, sidebarCounts = {}, selectedStatus, selectedFulfillmentStatus, selectedOrder, orderDetail, children }) {
   const info = sections[section];
   const visibleSections = Object.entries(sections).filter(([key]) => key !== 'products' || profile.capabilities?.sell)
     .filter(([key]) => key !== 'bulletin');
@@ -441,10 +441,19 @@ export default function PartnerDashboard({ profile, section, result, data, dataE
             {!profile.onboardingKarshaAwarded && <Link href={partnerHref('profile')}>تکمیل مدارک و دریافت هدیه ←</Link>}
           </div>
           <nav aria-label="منوی اصلی پنل ساری‌چین">
-            {visibleSections.map(([key, item]) => <Link key={key} href={partnerHref(key)}
-              aria-current={key === section ? 'page' : undefined} prefetch={false}>
-              <FontAwesomeIcon icon={icons[item.icon]} /><span>{item.label}</span>
-            </Link>)}
+            {visibleSections.map(([key, item]) => {
+              const count = key === 'fulfillment' ? sidebarCounts.fulfillment : key === 'activities' ? sidebarCounts.activities : 0;
+              const showCount = Number.isFinite(count) && count > 0;
+              const isDot = count >= 10;
+              return <Link key={key} href={partnerHref(key)}
+                aria-current={key === section ? 'page' : undefined} prefetch={false}>
+                <FontAwesomeIcon icon={icons[item.icon]} /><span>{item.label}</span>
+                {showCount && <span className={'partner-nav-count ' + key + (isDot ? ' is-dot' : '')}
+                  aria-label={number.format(count) + (key === 'fulfillment' ? ' سفارش نیازمند پردازش' : ' فعالیت قابل اجرا')}>
+                  {isDot ? <span aria-hidden="true"/> : number.format(count)}
+                </span>}
+              </Link>;
+            })}
           </nav>
           <form action={leaveWorkspace}><button className="partner-secondary">خروج از حساب</button></form>
         </aside>
