@@ -35,7 +35,7 @@ function InspectionDetails({ request, busy, error, onClose, onVolunteer }) {
   const location = request.location || {};
   const coordinatesAvailable = location.latitude != null && location.longitude != null;
   const area = [location.city, location.province].filter(Boolean).join('، ');
-  return <div className="inspection-opportunity-modal-backdrop" onMouseDown={event => {
+  return <div className="inspection-opportunity-modal-backdrop" role="presentation" onMouseDown={event => {
     if (event.target === event.currentTarget) onClose();
   }}>
     <section className="inspection-opportunity-modal" role="dialog" aria-modal="true" aria-labelledby="inspection-opportunity-modal-title">
@@ -108,10 +108,10 @@ export default function InspectionOpportunitiesBoard() {
 
   useEffect(() => {
     if (!selected) return;
-    const closeOnEscape = event => { if (event.key === 'Escape') setSelected(null); };
+    const closeOnEscape = event => { if (event.key === 'Escape' && !busy) setSelected(null); };
     window.addEventListener('keydown', closeOnEscape);
     return () => window.removeEventListener('keydown', closeOnEscape);
-  }, [selected]);
+  }, [selected, busy]);
 
   async function volunteer() {
     if (!selected) return;
