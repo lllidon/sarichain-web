@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faAddressBook, faLocationDot, faPhone, faBuilding, faBoxOpen,
-  faGlobe, faEnvelope, faLeaf,
+  faGlobe, faEnvelope, faLeaf, faFilePdf,
 } from '@fortawesome/free-solid-svg-icons';
 import '../Products/CategoriesPage.css';
 import './SuppliersDirectory.css';
@@ -52,7 +52,46 @@ function ProductCard({ product, categories }) {
   );
 }
 
-function SupplierCard({ supplier, categories, expanded, onToggle }) {
+function SupplierOfficialCatalog({ asset, token }) {
+  const [blobUrl, setBlobUrl] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  useEffect(() => () => { if (blobUrl) URL.revokeObjectURL(blobUrl); }, [blobUrl]);
+  if (!asset?.url) return null;
+
+  async function loadAsset() {
+    const id = asset.url.split('/').pop();
+    if (!/^[a-f0-9]{64}$/.test(id || '')) { setError('نشانی کاتالوگ معتبر نیست.'); return; }
+    setLoading(true);
+    setError('');
+    try {
+      const response = await fetch('/api/directory/assets/' + id, {
+        headers: { Authorization: 'Bearer ' + token }, cache: 'no-store',
+      });
+      if (!response.ok) throw new Error(response.status === 401 ? 'برای مشاهده کاتالوگ دوباره وارد شوید.' : 'دریافت کاتالوگ انجام نشد.');
+      const url = URL.createObjectURL(await response.blob());
+      setBlobUrl(current => { if (current) URL.revokeObjectURL(current); return url; });
+    } catch (failure) {
+      setError(failure.message || 'دریافت کاتالوگ انجام نشد.');
+    } finally { setLoading(false); }
+  }
+
+  return (
+    <section className="supplier-official-catalog">
+      <div><FontAwesomeIcon icon={faFilePdf} /><span><strong>کاتالوگ رسمی شرکت</strong><small>{asset.fileName}</small></span></div>
+      {blobUrl ? (
+        <div className="supplier-official-catalog-actions">
+          <a href={blobUrl} target="_blank" rel="noreferrer">مشاهده کاتالوگ</a>
+          <a href={blobUrl} download={asset.fileName}>دریافت فایل</a>
+        </div>
+      ) : <button type="button" disabled={loading} onClick={loadAsset}>{loading ? 'در حال دریافت…' : 'بارگذاری برای مشاهده'}</button>}
+      {error && <small role="alert">{error}</small>}
+      {blobUrl && asset.mimeType?.startsWith('image/') && <a href={blobUrl} target="_blank" rel="noreferrer" className="supplier-official-catalog-preview"><img src={blobUrl} alt="کاتالوگ رسمی شرکت" loading="lazy" /></a>}
+    </section>
+  );
+}
+
+function SupplierCard({ supplier, categories, token, expanded, onToggle }) {
   const products = supplier.products || [];
   const visibleProducts = expanded ? products : products.slice(0, 4);
   return (
@@ -66,6 +105,8 @@ function SupplierCard({ supplier, categories, expanded, onToggle }) {
         </div>
         <span className="supplier-company-count">{number.format(products.length)} محصول</span>
       </header>
+
+      {supplier.catalogAsset && <SupplierOfficialCatalog asset={supplier.catalogAsset} token={token} />}
 
       {products.length ? (
         <div className="supplier-products-grid">
@@ -253,7 +294,7 @@ export default function SuppliersDirectory() {
                 <>
                   <div className="directory-results-heading"><strong>{number.format(data.total)} مجموعه</strong><span>اطلاعات و شماره تماس برای اعضای همکار</span></div>
                   <div className="directory-suppliers-list">
-                    {data.items.map(item => <SupplierCard key={item._id} supplier={item} categories={categories}
+                    {data.items.map(item => <SupplierCard key={item._id} supplier={item} categories={categories} token={token}
                       expanded={Boolean(expanded[item._id])} onToggle={() => setExpanded(current => ({ ...current, [item._id]: !current[item._id] }))} />)}
                   </div>
                 </>
