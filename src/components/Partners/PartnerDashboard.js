@@ -422,7 +422,7 @@ export default function PartnerDashboard({ profile, section, result, data, dataE
   const info = sections[section];
   const visibleSections = Object.entries(sections).filter(([key]) => key !== 'products' || profile.capabilities?.sell)
     .filter(([key]) => !['bulletin', 'inspections'].includes(key));
-  const message = result === 'updated' ? 'مرحله سفارش با موفقیت به‌روزرسانی شد.' : result === 'conflict' ? 'این مرحله هنوز قابل انجام نیست؛ وضعیت سفارش یا پرداخت را بررسی کنید.' : result === 'forbidden' ? 'دسترسی لازم برای این عملیات فعال نیست.' : result === 'saved' && section === 'bulletin' ? 'درخواست حمل برای بررسی مدیریت ثبت شد.'
+  const message = result === 'updated' ? 'مرحله سفارش با موفقیت به‌روزرسانی شد.' : result === 'conflict' ? 'این مرحله هنوز قابل انجام نیست؛ وضعیت سفارش یا پرداخت را بررسی کنید.' : result === 'forbidden' ? 'دسترسی لازم برای این عملیات فعال نیست.' : result === 'saved' && ['bulletin', 'activities'].includes(section) ? 'درخواست حمل برای بررسی مدیریت ثبت شد.'
     : typeof result === 'string' && Object.hasOwn(feedback, result) ? feedback[result] : '';
   return <div className="catalog-page partners-page partner-dashboard" dir="rtl">
     <div className="catalog-wrap">
