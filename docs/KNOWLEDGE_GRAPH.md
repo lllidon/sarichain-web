@@ -75,7 +75,7 @@ flowchart TD
 
 
 - `/suppliers` is the member-only «بانک تأمین‌کنندگان» catalogue. It introduces independent agricultural suppliers and their informational product listings; it is not part of the marketplace product catalogue or member/customer records.
-- `src/components/Directory/SuppliersDirectory.js` fetches the canonical category tree and supplier listings through `src/app/api/directory/[resource]/route.js`. The member signs in to reveal supplier contact information; the backend still enforces access.
+- `src/components/Directory/SuppliersDirectory.js` fetches the canonical category tree and supplier listings through `src/app/api/directory/[resource]/route.js`. Directory authentication shares the same HttpOnly `sarichain-member-session` cookie as `/partners`; do not create a second browser token store or sessionStorage token. The API proxy reads the cookie and forwards it as a bearer token, while the backend still enforces access. Logging in from the directory sets the shared cookie; signing out clears the shared website session.
 - The page supports search by supplier/product, province/city, category and subcategory. Supplier cards show the organization, location, informational product tiles, image/brand/description and direct phone/website/email links.
 - The UI intentionally has no product price, stock, cart, checkout, quote or in-platform order action. A disclaimer makes clear that availability, price and any transaction are handled directly with the supplier outside Sarichain.
 - Categories are sourced from `GET /directory/material-suppliers/categories`; the backend taxonomy is the single source of truth. Product images uploaded by management use the website's same-origin `/web/catalog-images/:id` handler.
