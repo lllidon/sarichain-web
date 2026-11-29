@@ -70,6 +70,12 @@ flowchart TD
 
 ## Member supplier and agricultural-input directory
 
+### Official supplier catalogues
+
+- Published supplier cards may include an official company catalogue attachment (PDF or image). The attachment is fetched only when a signed-in member requests it; the web API route forwards the member's bearer token to the access-token-protected backend asset endpoint.
+- The catalogue is stored separately from product images and is never served anonymously. The UI provides view/download links after loading the authenticated asset.
+
+
 - `/suppliers` is the member-only «بانک تأمین‌کنندگان» catalogue. It introduces independent agricultural suppliers and their informational product listings; it is not part of the marketplace product catalogue or member/customer records.
 - `src/components/Directory/SuppliersDirectory.js` fetches the canonical category tree and supplier listings through `src/app/api/directory/[resource]/route.js`. The member signs in to reveal supplier contact information; the backend still enforces access.
 - The page supports search by supplier/product, province/city, category and subcategory. Supplier cards show the organization, location, informational product tiles, image/brand/description and direct phone/website/email links.
