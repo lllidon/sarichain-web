@@ -15,11 +15,10 @@ const serviceLabels = {
 
 export default function ActivitiesWorkspace({ profile, transportItems = [], transportError = '' }) {
   const services = profile.serviceTypes || [];
-  const allowInspection = services.some(type => ['supervisor', 'quality'].includes(type));
   const allowTransport = services.includes('driver');
   const otherServices = services.filter(type => !['driver', 'supervisor', 'quality'].includes(type));
   const tabs = [
-    ...(allowInspection ? [{ id: 'inspection', label: 'نظارت' }] : []),
+    { id: 'inspection', label: 'نظارت' },
     ...(allowTransport ? [{ id: 'transport', label: 'حمل‌ونقل' }] : []),
     ...(otherServices.length ? [{ id: 'other', label: 'سایر خدمات' }] : []),
   ];
