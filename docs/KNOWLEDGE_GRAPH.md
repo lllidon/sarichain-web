@@ -70,8 +70,6 @@ flowchart TD
 
 ## Member supplier and agricultural-input directory
 
-### Official supplier catalogues
-
 - Published supplier cards may include an official company catalogue attachment (PDF or image). The attachment is fetched only when a signed-in member requests it; the web API route forwards the member's bearer token to the access-token-protected backend asset endpoint.
 - The catalogue is stored separately from product images and is never served anonymously. The UI provides view/download links after loading the authenticated asset.
 
@@ -81,6 +79,8 @@ flowchart TD
 - The page supports search by supplier/product, province/city, category and subcategory. Supplier cards show the organization, location, informational product tiles, image/brand/description and direct phone/website/email links.
 - The UI intentionally has no product price, stock, cart, checkout, quote or in-platform order action. A disclaimer makes clear that availability, price and any transaction are handled directly with the supplier outside Sarichain.
 - Categories are sourced from `GET /directory/material-suppliers/categories`; the backend taxonomy is the single source of truth. Product images uploaded by management use the website's same-origin `/web/catalog-images/:id` handler.
+
+### Official supplier catalogues
 
 ## Producer category permissions and offer entry
 
