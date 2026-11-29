@@ -217,15 +217,15 @@ export default function SuppliersDirectory() {
     setBusy(true);
     setNotice('');
     const values = new FormData(event.currentTarget);
-    const identifier = String(values.get('identifier')).trim();
-    const identity = /^[a-z]/i.test(identifier) ? { username: identifier } : { phone: identifier };
-    request('login', { body: { ...identity, password: values.get('password') } })
+    const phone = String(values.get('phone')).trim();
+    request('login', { body: { phone, password: values.get('password') } })
       .then(async () => {
         const categories = await request('categories');
         setCategories(categories);
         setAuthenticated(true);
       })
-      .catch(error => setNotice(error.status === 401 || error.status === 400 ? 'شناسه ورود یا رمز عبور صحیح نیست.'
+      .catch(error => setNotice(error.status === 401 || error.status === 400 ? 'شماره موبایل یا رمز عبور صحیح نیست.'
+        : error.status === 403 ? 'دسترسی ورود برای این حساب مجاز نیست.'
         : error.status === 429 ? 'تلاش‌ها بیش از حد مجاز است. کمی بعد دوباره امتحان کنید.' : 'ارتباط با سامانه ورود برقرار نشد.'))
       .finally(() => setBusy(false));
   }
@@ -260,7 +260,7 @@ export default function SuppliersDirectory() {
           <form className="directory-login" onSubmit={login}>
             <h2>ورود اعضای همکار</h2>
             <p>اطلاعات تماس تأمین‌کنندگان برای اعضای واردشده نمایش داده می‌شود.</p>
-            <label>نام کاربری یا شماره موبایل<input name="identifier" dir="ltr" autoComplete="username" required /></label>
+            <label>شماره موبایل<input name="phone" type="tel" dir="ltr" inputMode="tel" autoComplete="tel" placeholder="09123456789" maxLength={32} required /></label>
             <label>رمز عبور<input name="password" type="password" dir="ltr" autoComplete="current-password" required /></label>
             {notice && <p role="alert">{notice}</p>}
             <button type="submit" disabled={busy}>{busy ? 'در حال ورود…' : 'ورود و مشاهده کاتالوگ'}</button>
