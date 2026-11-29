@@ -131,7 +131,7 @@ export default async function PartnersPage({ searchParams }) {
   sidebarCounts.fulfillment = Math.max(0, Number(sellerOrdersForBadge?.counts?.active ?? sellerOrdersForBadge?.total ?? 0) || 0);
   sidebarCounts.activities =
     (Array.isArray(inspectionsForBadge?.availableRequests) ? inspectionsForBadge.availableRequests.length : 0) +
-    (Array.isArray(transportForBadge?.items) ? transportForBadge.items.length : 0);
+    (Array.isArray(transportForBadge?.items) ? transportForBadge.items.filter(item => item.kind === 'job' && item.status === 'approved').length : 0);
 
   let orderDetail;
   if (section === 'orders' && orderId) {
