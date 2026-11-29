@@ -1099,3 +1099,150 @@
     border-radius: 18px;
   }
 }
+
+
+/* Weekly basket and delivery pair: compact, balanced desktop composition */
+.market-home-paths {
+  align-items: stretch;
+}
+
+.market-home-delivery-card {
+  min-height: 0;
+  aspect-ratio: 2.35 / 1;
+}
+
+.market-home-weekly {
+  min-height: 0;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr);
+  padding: clamp(16px, 1.9vw, 24px);
+  column-gap: clamp(10px, 1.25vw, 17px);
+}
+
+.market-home-weekly-visual {
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+}
+
+.market-home-weekly-products {
+  flex: 0 1 auto;
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+
+.market-home-weekly-product {
+  flex: 0 0 70px;
+  width: 70px;
+  height: 70px;
+  border-radius: 17px;
+}
+
+.market-home-weekly-product + .market-home-weekly-product {
+  margin-left: -17px;
+}
+
+.market-home-weekly-extra {
+  flex: 0 0 auto;
+  min-height: 35px;
+  padding: 6px 10px;
+  font-size: .74rem;
+}
+
+.market-home-weekly-copy {
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.market-home-weekly-copy h2 {
+  gap: 10px;
+  font-size: clamp(1.05rem, 1.55vw, 1.5rem);
+}
+
+.market-home-weekly-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  font-size: 23px;
+}
+
+.market-home .market-home-weekly a.market-home-button {
+  align-self: stretch;
+  width: 100%;
+  max-width: 340px;
+  min-height: 52px;
+  padding: 10px 15px;
+  font-size: clamp(.82rem, .95vw, .94rem);
+}
+
+@media (max-width: 920px) {
+  .market-home-delivery-card {
+    min-height: 0;
+    aspect-ratio: 2.35 / 1;
+  }
+
+  .market-home-weekly {
+    min-height: 210px;
+  }
+}
+
+@media (max-width: 640px) {
+  .market-home-delivery-card {
+    aspect-ratio: 2.35 / 1;
+  }
+
+  .market-home-weekly {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    grid-template-areas: "copy" "visual";
+    min-height: 0;
+    padding: 16px;
+    row-gap: 13px;
+  }
+
+  .market-home-weekly-copy {
+    gap: 13px;
+  }
+
+  .market-home-weekly-copy h2 {
+    font-size: 1.1rem;
+    white-space: normal;
+  }
+
+  .market-home-weekly-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    font-size: 20px;
+  }
+
+  .market-home-weekly-visual {
+    min-height: 72px;
+    justify-content: flex-start;
+    gap: 8px;
+  }
+
+  .market-home-weekly-product {
+    flex-basis: 58px;
+    width: 58px;
+    height: 58px;
+    border-radius: 14px;
+  }
+
+  .market-home-weekly-product + .market-home-weekly-product {
+    margin-left: -14px;
+  }
+
+  .market-home-weekly-extra {
+    min-height: 31px;
+    padding: 5px 8px;
+    font-size: .68rem;
+  }
+
+  .market-home .market-home-weekly a.market-home-button {
+    align-self: stretch;
+    width: 100%;
+    max-width: none;
+    min-height: 46px;
+    font-size: .84rem;
+  }
+}
