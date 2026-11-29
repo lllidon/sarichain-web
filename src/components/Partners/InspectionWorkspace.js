@@ -268,7 +268,7 @@ export default function InspectionWorkspace() {
   return <div className="inspection-workspace">
     <div className="inspection-intro">
       <div><span className="inspection-eyebrow">پایش زنجیره تولید</span><h2>نظارت هوشمند ساری‌چین</h2>
-        <p>ثبت درخواست بازدید، انتخاب مأموریت توسط ناظران نزدیک، مستندسازی کیفیت و پرداخت پاداش از طریق کیف پول کارسا.</p></div>
+        <p>ثبت درخواست بازدید، درخواست همکاری به‌عنوان ناظر، پیگیری مأموریت‌های پذیرفته‌شده و مستندسازی کیفیت.</p></div>
       <button type="button" className="inspection-refresh" onClick={refresh}>به‌روزرسانی</button>
     </div>
     {error && <Notice error={error}/>}
