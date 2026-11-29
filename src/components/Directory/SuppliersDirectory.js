@@ -10,16 +10,14 @@ import {
 import '../Products/CategoriesPage.css';
 import './SuppliersDirectory.css';
 
-const sessionKey = 'sarichain-directory-token';
 const number = new Intl.NumberFormat('fa-IR');
 
-async function request(resource, { token, query, body, signal } = {}) {
+async function request(resource, { query, body, signal } = {}) {
   const response = await fetch('/api/directory/' + resource + (query ? '?' + new URLSearchParams(query) : ''), {
     signal, cache: 'no-store',
     ...(body && { method: 'POST', body: JSON.stringify(body) }),
     headers: {
       ...(body && { 'Content-Type': 'application/json' }),
-      ...(token && { Authorization: 'Bearer ' + token }),
     },
   });
   if (!response.ok) throw Object.assign(new Error('Request failed'), { status: response.status });
@@ -52,7 +50,7 @@ function ProductCard({ product, categories }) {
   );
 }
 
-function SupplierOfficialCatalog({ asset, token }) {
+function SupplierOfficialCatalog({ asset }) {
   const [blobUrl, setBlobUrl] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -66,7 +64,7 @@ function SupplierOfficialCatalog({ asset, token }) {
     setError('');
     try {
       const response = await fetch('/api/directory/assets/' + id, {
-        headers: { Authorization: 'Bearer ' + token }, cache: 'no-store',
+        cache: 'no-store',
       });
       if (!response.ok) throw new Error(response.status === 401 ? 'برای مشاهده کاتالوگ دوباره وارد شوید.' : 'دریافت کاتالوگ انجام نشد.');
       const url = URL.createObjectURL(await response.blob());
@@ -91,7 +89,7 @@ function SupplierOfficialCatalog({ asset, token }) {
   );
 }
 
-function SupplierCard({ supplier, categories, token, expanded, onToggle }) {
+function SupplierCard({ supplier, categories, expanded, onToggle }) {
   const products = supplier.products || [];
   const visibleProducts = expanded ? products : products.slice(0, 4);
   return (
@@ -106,7 +104,7 @@ function SupplierCard({ supplier, categories, token, expanded, onToggle }) {
         <span className="supplier-company-count">{number.format(products.length)} محصول</span>
       </header>
 
-      {supplier.catalogAsset && <SupplierOfficialCatalog asset={supplier.catalogAsset} token={token} />}
+      {supplier.catalogAsset && <SupplierOfficialCatalog asset={supplier.catalogAsset} />}
 
       {products.length ? (
         <div className="supplier-products-grid">
@@ -142,7 +140,7 @@ function SupplierCard({ supplier, categories, token, expanded, onToggle }) {
 }
 
 export default function SuppliersDirectory() {
-  const [token, setToken] = useState(null);
+  const [authenticated, setAuthenticated] = useState(false);
   const [ready, setReady] = useState(false);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState('');
@@ -158,13 +156,24 @@ export default function SuppliersDirectory() {
   const activeCategory = categories.find(item => item.id === categoryId);
 
   useEffect(() => {
-    try { setToken(sessionStorage.getItem(sessionKey)); }
-    finally { setReady(true); }
+    let active = true;
+    request('categories')
+      .then(body => {
+        if (!active) return;
+        setCategories(body);
+        setAuthenticated(true);
+      })
+      .catch(error => {
+        if (!active) return;
+        if (error.status !== 401) setNotice('دسته‌بندی‌های دفترچه دریافت نشدند.');
+        setAuthenticated(false);
+      })
+      .finally(() => { if (active) setReady(true); });
+    return () => { active = false; };
   }, []);
 
-  function signOut() {
-    sessionStorage.removeItem(sessionKey);
-    setToken(null);
+  function clearSession() {
+    setAuthenticated(false);
     setNotice('');
     setData(null);
     setCategories([]);
@@ -175,21 +184,15 @@ export default function SuppliersDirectory() {
     setExpanded({});
   }
 
-  useEffect(() => {
-    if (!token) return;
-    const controller = new AbortController();
-    request('categories', { token, signal: controller.signal })
-      .then(body => { if (!controller.signal.aborted) setCategories(body); })
-      .catch(error => {
-        if (controller.signal.aborted) return;
-        if (error.status === 401) signOut();
-        else setNotice('دسته‌بندی‌های دفترچه دریافت نشدند.');
-      });
-    return () => controller.abort();
-  }, [token]);
+  async function signOut() {
+    try { await fetch('/web/logout', { method: 'POST', cache: 'no-store' }); } catch {}
+    clearSession();
+  }
+
+
 
   useEffect(() => {
-    if (!token) return;
+    if (!authenticated) return;
     const controller = new AbortController();
     setNotice('');
     setData(null);
@@ -199,7 +202,7 @@ export default function SuppliersDirectory() {
       ...(subcategoryId && { subcategoryId }),
       page, limit: 12,
     };
-    request('suppliers', { token, query, signal: controller.signal })
+    request('suppliers', { query, signal: controller.signal })
       .then(body => { if (!controller.signal.aborted) setData(body); })
       .catch(error => {
         if (controller.signal.aborted) return;
@@ -207,7 +210,7 @@ export default function SuppliersDirectory() {
         else setNotice('فهرست تأمین‌کنندگان دریافت نشد.');
       });
     return () => controller.abort();
-  }, [token, filters, categoryId, subcategoryId, page, retry]);
+  }, [authenticated, filters, categoryId, subcategoryId, page, retry]);
 
   function login(event) {
     event.preventDefault();
@@ -217,9 +220,10 @@ export default function SuppliersDirectory() {
     const identifier = String(values.get('identifier')).trim();
     const identity = /^[a-z]/i.test(identifier) ? { username: identifier } : { phone: identifier };
     request('login', { body: { ...identity, password: values.get('password') } })
-      .then(({ accessToken }) => {
-        sessionStorage.setItem(sessionKey, accessToken);
-        setToken(accessToken);
+      .then(async () => {
+        const categories = await request('categories');
+        setCategories(categories);
+        setAuthenticated(true);
       })
       .catch(error => setNotice(error.status === 401 || error.status === 400 ? 'شناسه ورود یا رمز عبور صحیح نیست.'
         : error.status === 429 ? 'تلاش‌ها بیش از حد مجاز است. کمی بعد دوباره امتحان کنید.' : 'ارتباط با سامانه ورود برقرار نشد.'))
@@ -252,7 +256,7 @@ export default function SuppliersDirectory() {
           <div className="directory-hero-note">معرفی و ارتباط مستقیم؛ بدون فروش و قیمت‌گذاری در ساری‌چین</div>
         </header>
 
-        {!ready ? null : !token ? (
+        {!ready ? null : !authenticated ? (
           <form className="directory-login" onSubmit={login}>
             <h2>ورود اعضای همکار</h2>
             <p>اطلاعات تماس تأمین‌کنندگان برای اعضای واردشده نمایش داده می‌شود.</p>
@@ -294,7 +298,7 @@ export default function SuppliersDirectory() {
                 <>
                   <div className="directory-results-heading"><strong>{number.format(data.total)} مجموعه</strong><span>اطلاعات و شماره تماس برای اعضای همکار</span></div>
                   <div className="directory-suppliers-list">
-                    {data.items.map(item => <SupplierCard key={item._id} supplier={item} categories={categories} token={token}
+                    {data.items.map(item => <SupplierCard key={item._id} supplier={item} categories={categories}
                       expanded={Boolean(expanded[item._id])} onToggle={() => setExpanded(current => ({ ...current, [item._id]: !current[item._id] }))} />)}
                   </div>
                 </>
