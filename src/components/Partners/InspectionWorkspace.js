@@ -331,7 +331,7 @@ export default function InspectionWorkspace({ allowInspector = true, allowProduc
     {loading ? <div className="inspection-empty">در حال دریافت اطلاعات…</div> : <>
       <div className="inspection-overview-stats">
         <div><strong>{number.format(requests.length)}</strong><span>درخواست‌های من</span></div>
-        <div><strong>{number.format(availableRequests.length)}</strong><span>فرصت‌های نظارت نزدیک</span></div>
+        <div><strong>{number.format(allowInspector ? availableRequests.length : 0)}</strong><span>فرصت‌های نظارت نزدیک</span></div>
         <div><strong>{number.format(allowInspector ? pendingAssignments.length : 0)}</strong><span>مأموریت‌های ناظر</span></div>
         {allowInspector && <div><strong>{profile?.status === 'approved' ? 'فعال' : profile?.status === 'pending' ? 'در انتظار' : 'ثبت‌نشده'}</strong><span>وضعیت ناظر</span></div>}
       </div>
