@@ -68,6 +68,14 @@ flowchart TD
 - Material supplier directory: backend `/directory/material-suppliers` through the website server-side integration.
 - Set `BACKEND_URL` in the Next.js server environment; do not put backend secrets or tokens in client bundles.
 
+## Member supplier and agricultural-input directory
+
+- `/suppliers` is the member-only «بانک تأمین‌کنندگان» catalogue. It introduces independent agricultural suppliers and their informational product listings; it is not part of the marketplace product catalogue or member/customer records.
+- `src/components/Directory/SuppliersDirectory.js` fetches the canonical category tree and supplier listings through `src/app/api/directory/[resource]/route.js`. The member signs in to reveal supplier contact information; the backend still enforces access.
+- The page supports search by supplier/product, province/city, category and subcategory. Supplier cards show the organization, location, informational product tiles, image/brand/description and direct phone/website/email links.
+- The UI intentionally has no product price, stock, cart, checkout, quote or in-platform order action. A disclaimer makes clear that availability, price and any transaction are handled directly with the supplier outside Sarichain.
+- Categories are sourced from `GET /directory/material-suppliers/categories`; the backend taxonomy is the single source of truth. Product images uploaded by management use the website's same-origin `/web/catalog-images/:id` handler.
+
 ## Producer category permissions and offer entry
 
 - `src/components/Partners/AccountUpgradeCenter.js` exposes `ProducerCategoryEditor` to an already-approved producer. It submits the complete desired category-ID set; at least one category must remain selected. The current permissions remain active while the request is pending.
