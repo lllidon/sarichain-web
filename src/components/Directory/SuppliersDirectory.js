@@ -259,7 +259,7 @@ export default function SuppliersDirectory() {
         {!ready ? null : !authenticated ? (
           <form className="directory-login" onSubmit={login}>
             <h2>ورود اعضای همکار</h2>
-            <p>اطلاعات تماس تأمین‌کنندگان برای اعضای واردشده نمایش داده می‌شود.</p>
+            <p>اطلاعات تماس برای اعضای واردشده نمایش داده می‌شود. با همان شماره موبایل و رمز ورود پنل همکاران وارد شوید.</p>
             <label>شماره موبایل<input name="phone" type="tel" dir="ltr" inputMode="tel" autoComplete="tel" placeholder="09123456789" maxLength={32} required /></label>
             <label>رمز عبور<input name="password" type="password" dir="ltr" autoComplete="current-password" required /></label>
             {notice && <p role="alert">{notice}</p>}
