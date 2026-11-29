@@ -6,14 +6,14 @@ import { importProductOffers, leaveWorkspace, saveProductOfferLocation, saveWork
 import { locationTypes, partnerHref, sections } from './workspaceSections';
 import ProductOfferForm from './ProductOfferForm';
 import WorkspaceLocationForm from './WorkspaceLocationForm';
-import TransportBulletin from './TransportBulletin';
+import ActivitiesWorkspace from './ActivitiesWorkspace';
 import PartnerOfferExcelActions from './PartnerOfferExcelActions';
 import InspectionWorkspace from './InspectionWorkspace';
 import './PartnerDashboard.css';
 
 const icons = {
   grid: faBorderAll, orders: faClipboardList, fulfillment: faTruckFast, products: faBox, wallet: faWallet,
-  bulletin: faBullhorn, orchards: faLeaf, advisory: faMessage, profile: faUserPen, inspections: faClipboardCheck,
+  bulletin: faBullhorn, orchards: faLeaf, advisory: faMessage, profile: faUserPen, inspections: faClipboardCheck, activities: faClipboardCheck,
 };
 const feedback = {
   saved: 'رکورد ثبت شد.', locationSaved: 'موقعیت بارگیری عرضه به‌روزرسانی شد.', locationError: 'به‌روزرسانی موقعیت بارگیری انجام نشد.', partial: 'بخشی از ردیف‌ها به‌روزرسانی شد؛ ردیف‌های نامعتبر را بررسی کنید.', accepted: 'سفارش حمل با موفقیت پذیرفته شد.', removed: 'رکورد حذف شد.',
@@ -305,6 +305,11 @@ function DashboardOverview({ profile, overviewData }) {
     }
   }
   const services = profile.serviceTypes || [];
+  const activityCategories = [
+    ...(profile.producerType || services.some(type => ['supervisor', 'quality'].includes(type)) ? ['نظارت'] : []),
+    ...(services.includes('driver') ? ['حمل‌ونقل'] : []),
+    ...services.filter(type => !['driver', 'supervisor', 'quality'].includes(type)).map(type => serviceLabels[type] || type),
+  ];
   if (services.length) {
     if (!profile.serviceArea) addTask('service-area','تعیین محدوده فعالیت خدماتی','استان‌ها یا شهرهایی را که در آن خدمات ارائه می‌کنید ثبت کنید.',partnerHref('profile'));
     if (services.includes('driver')) {
@@ -336,6 +341,13 @@ function DashboardOverview({ profile, overviewData }) {
         <div className="partner-role-chips">{roles.length ? roles.map((role,index)=><span key={index} className={'role-'+role.tone}>{role.label}</span>) : <span>حساب کاربری</span>}</div>
       </div>
       <Link href={partnerHref('profile')} className="partner-overview-edit">ویرایش پروفایل <FontAwesomeIcon icon={faArrowUpRightFromSquare}/></Link>
+    </section>
+    <section className="partner-activities-promo">
+      <div><span>مرکز فرصت‌های کاری</span><h3>فعالیت‌های قابل اجرا</h3>
+        <p>مأموریت‌های متناسب با خدمات و صلاحیت‌های شما، در یک صفحه و با امکان اعلام آمادگی و پیگیری.</p>
+        <div className="partner-activities-promo-tags">{(activityCategories.length ? activityCategories : ['خدمات قابل فعال‌سازی']).map((item, index) => <span key={index}>{item}</span>)}</div>
+      </div>
+      <Link href={partnerHref('activities')}>مشاهده فعالیت‌ها <FontAwesomeIcon icon={faArrowLeft}/></Link>
     </section>
     <section className="partner-overview-stats">
       <Link href={partnerHref('fulfillment')}><span>سفارش‌های در جریان</span><strong>{number.format(activeOrders)}</strong><small>نیازمند اقدام شما</small></Link>
@@ -406,10 +418,10 @@ function KarshaWallet({ wallet }) {
   </div>;
 }
 
-export default function PartnerDashboard({ profile, section, result, data, dataError, unavailable, page, offerCatalogAvailable, producerCategories, producerProducts, producerBrands, locations, overviewData, selectedStatus, selectedFulfillmentStatus, selectedOrder, orderDetail, children }) {
+export default function PartnerDashboard({ profile, section, result, data, dataError, unavailable, page, offerCatalogAvailable, producerCategories, producerProducts, producerBrands, locations, overviewData, activitiesData, selectedStatus, selectedFulfillmentStatus, selectedOrder, orderDetail, children }) {
   const info = sections[section];
   const visibleSections = Object.entries(sections).filter(([key]) => key !== 'products' || profile.capabilities?.sell)
-    .filter(([key]) => key !== 'bulletin' || profile.capabilities?.drive);
+    .filter(([key]) => !['bulletin', 'inspections'].includes(key));
   const message = result === 'updated' ? 'مرحله سفارش با موفقیت به‌روزرسانی شد.' : result === 'conflict' ? 'این مرحله هنوز قابل انجام نیست؛ وضعیت سفارش یا پرداخت را بررسی کنید.' : result === 'forbidden' ? 'دسترسی لازم برای این عملیات فعال نیست.' : result === 'saved' && section === 'bulletin' ? 'درخواست حمل برای بررسی مدیریت ثبت شد.'
     : typeof result === 'string' && Object.hasOwn(feedback, result) ? feedback[result] : '';
   return <div className="catalog-page partners-page partner-dashboard" dir="rtl">
@@ -445,12 +457,12 @@ export default function PartnerDashboard({ profile, section, result, data, dataE
           </header>
           {message && <p className="partner-dash-feedback" role={result === 'error' || result === 'invalid' ? 'alert' : 'status'}>{message}</p>}
           {section === 'overview' && <DashboardOverview profile={profile} overviewData={overviewData} />}
-          {section === 'inspections' && <InspectionWorkspace />}
+          {section === 'activities' && <ActivitiesWorkspace profile={profile} transportItems={activitiesData?.transportItems || []} transportError={activitiesData?.transportError || ''} />}
           {section === 'profile' && children}
           {section === 'wallet' && <KarshaWallet wallet={data} />}
           {section === 'fulfillment' && <SellerOrders data={data} selectedStatus={selectedFulfillmentStatus} />}
           {unavailable && <div className="partner-empty" role="alert"><p>دریافت اطلاعات انجام نشد.</p>{dataError && <p>{dataError}</p>}<Link href={partnerHref(section)}>تلاش دوباره</Link></div>}
-          {section === 'bulletin' ? <TransportBulletin items={data?.items || []} /> : data && !['wallet', 'fulfillment'].includes(section) && (section === 'orders' ? <Orders items={data.items} counts={data.counts} selectedStatus={selectedStatus || 'current'} selectedOrder={selectedOrder} orderDetail={orderDetail} /> :
+          {data && !['wallet', 'fulfillment'].includes(section) && (section === 'orders' ? <Orders items={data.items} counts={data.counts} selectedStatus={selectedStatus || 'current'} selectedOrder={selectedOrder} orderDetail={orderDetail} /> :
             <WorkspaceEntries section={section} items={data.items} offerCatalogAvailable={offerCatalogAvailable}
               producerCategories={producerCategories} producerProducts={producerProducts} producerBrands={producerBrands}
               locations={locations} profile={profile} result={result} />)}
