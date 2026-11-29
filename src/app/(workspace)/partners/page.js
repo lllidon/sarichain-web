@@ -111,6 +111,28 @@ export default async function PartnersPage({ searchParams }) {
       vehicle: vehicleResult?.ok ? await vehicleResult.json() : null,
     };
   }
+  const sidebarCounts = { fulfillment: 0, activities: 0 };
+  const sidebarCountRequests = await Promise.all([
+    section === 'overview' && overviewData?.sellerOrders
+      ? Promise.resolve(overviewData.sellerOrders)
+      : partnerBackend('/web/workspace/seller-orders', { token, query: 'page=1&limit=1&status=active' })
+        .then(async response => response.ok ? response.json() : null).catch(() => null),
+    partnerBackend('/web/inspections', { token })
+      .then(async response => response.ok ? response.json() : null).catch(() => null),
+    profile.serviceTypes?.includes('driver')
+      ? (section === 'activities' ? Promise.resolve({ items: activitiesData.transportItems })
+        : partnerBackend('/web/transport-orders', { token })
+          .then(async response => response.ok ? response.json() : null).catch(() => null))
+      : Promise.resolve(null),
+  ]);
+  const sellerOrdersForBadge = sidebarCountRequests[0];
+  const inspectionsForBadge = sidebarCountRequests[1];
+  const transportForBadge = sidebarCountRequests[2];
+  sidebarCounts.fulfillment = Math.max(0, Number(sellerOrdersForBadge?.counts?.active ?? sellerOrdersForBadge?.total ?? 0) || 0);
+  sidebarCounts.activities =
+    (Array.isArray(inspectionsForBadge?.availableRequests) ? inspectionsForBadge.availableRequests.length : 0) +
+    (Array.isArray(transportForBadge?.items) ? transportForBadge.items.length : 0);
+
   let orderDetail;
   if (section === 'orders' && orderId) {
     try {
@@ -122,7 +144,7 @@ export default async function PartnersPage({ searchParams }) {
   }
   return <PartnerDashboard profile={profile} section={section} data={data} dataError={dataError} page={page} result={feedback}
     selectedStatus={status} selectedFulfillmentStatus={fulfillmentStatus} selectedOrder={orderId} orderDetail={orderDetail} offerCatalogAvailable={Boolean(offerCatalog && !offerCatalog.unavailable)} producerCategories={producerCategories}
-    producerProducts={producerProducts} producerBrands={producerBrands} locations={await locations} overviewData={overviewData} activitiesData={activitiesData} unavailable={isList && !data}>
+    producerProducts={producerProducts} producerBrands={producerBrands} locations={await locations} overviewData={overviewData} activitiesData={activitiesData} sidebarCounts={sidebarCounts} unavailable={isList && !data}>
     {section === 'profile' && <PartnerProfileEditor initialProfile={profile} categories={upgradeCategories} />}
   </PartnerDashboard>;
 }
