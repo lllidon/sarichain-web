@@ -8,6 +8,7 @@ export async function GET(request, { params }) {
   try {
     const source = await partnerBackend('/directory/material-suppliers/assets/' + id, {
       token: authorization.replace(/^Bearer\s+/i, ''),
+      signal: AbortSignal.timeout(30000),
     });
     if (!source.ok) return new Response(null, { status: source.status });
     return new Response(source.body, {
