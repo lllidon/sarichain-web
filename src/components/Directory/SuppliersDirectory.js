@@ -84,7 +84,7 @@ function SupplierOfficialCatalog({ asset, token }) {
           <a href={blobUrl} target="_blank" rel="noreferrer">مشاهده کاتالوگ</a>
           <a href={blobUrl} download={asset.fileName}>دریافت فایل</a>
         </div>
-      ) : <button type="button" disabled={loading} onClick={loadAsset}>{loading ? 'در حال دریافت…' : 'بارگذاری برای مشاهده'}</button>}
+      ) : <button type="button" disabled={loading} onClick={loadAsset}>{loading ? 'در حال دریافت…' : 'مشاهده کاتالوگ رسمی'}</button>}
       {error && <small role="alert">{error}</small>}
       {blobUrl && asset.mimeType?.startsWith('image/') && <a href={blobUrl} target="_blank" rel="noreferrer" className="supplier-official-catalog-preview"><img src={blobUrl} alt="کاتالوگ رسمی شرکت" loading="lazy" /></a>}
     </section>
