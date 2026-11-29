@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faAddressBook, faLocationDot, faPhone, faBuilding, faBoxOpen,
-  faArrowLeft, faGlobe, faEnvelope, faLeaf,
+  faGlobe, faEnvelope, faLeaf,
 } from '@fortawesome/free-solid-svg-icons';
 import '../Products/CategoriesPage.css';
 import './SuppliersDirectory.css';
