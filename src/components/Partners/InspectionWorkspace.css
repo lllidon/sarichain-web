@@ -53,18 +53,5 @@
 .inspection-map-link{color:#287849;font-size:.83rem;font-weight:800;text-decoration:none}
 .inspection-map-link:hover{text-decoration:underline}
 
-.inspection-overview-stats{grid-template-columns:repeat(4,minmax(0,1fr))}
-.inspection-opportunity-board{border-color:rgba(40,120,73,.25);background:linear-gradient(145deg,rgba(45,135,80,.055),var(--surface,#fff) 48%)}
-.inspection-board-count,.inspection-distance{display:inline-flex;align-items:center;justify-content:center;border-radius:999px;padding:6px 10px;background:rgba(40,120,73,.10);color:#287849;font-size:.76rem;font-weight:800;white-space:nowrap}
-.inspection-opportunity-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
-.inspection-opportunity-card{display:grid;align-content:start;gap:12px;min-width:0;padding:15px;border:1px solid var(--border,#e5ebe6);border-right:3px solid #348657;border-radius:14px;background:var(--surface,#fff)}
-.inspection-opportunity-card>header{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
-.inspection-opportunity-card>header>div{display:grid;gap:5px;min-width:0}
-.inspection-opportunity-card>header strong{font-size:.93rem}
-.inspection-opportunity-card>header small{color:var(--muted,#718078);font-size:.78rem;line-height:1.7}
-.inspection-opportunity-facts{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:var(--muted,#718078);font-size:.79rem}
-.inspection-opportunity-facts b{color:#287849}
-.inspection-opportunity-slots{display:grid;gap:7px;padding:10px;border-radius:10px;background:rgba(43,126,78,.055);font-size:.78rem}
-.inspection-opportunity-slots>div{display:flex;flex-wrap:wrap;gap:6px}
-.inspection-opportunity-slots span{padding:5px 8px;border-radius:8px;background:var(--surface,#fff);border:1px solid var(--border,#e5ebe6)}
-@media(max-width:560px){.inspection-overview-stats{grid-template-columns:1fr 1fr}.inspection-opportunity-grid{grid-template-columns:1fr}}
+.inspection-overview-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+
