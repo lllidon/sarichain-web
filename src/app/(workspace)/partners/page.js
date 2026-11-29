@@ -34,7 +34,7 @@ export default async function PartnersPage({ searchParams }) {
   if (!profile) return <PartnerProfile returnToCart={returnToCart} initialMessage="دریافت پروفایل انجام نشد. دوباره تلاش کنید." />;
 
   if (returnToCart) redirect('/cart');
-  if (section === 'bulletin' || section === 'inspections') redirect('/partners?section=activities');
+  if (section === 'bulletin') redirect('/partners?section=activities');
 
   let data;
   let dataError = '';
