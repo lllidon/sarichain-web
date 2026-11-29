@@ -3,6 +3,7 @@ export const runtime = 'nodejs';
 const routes = {
   login: { method: 'POST', path: '/auth/login' },
   suppliers: { method: 'GET', path: '/directory/material-suppliers' },
+  categories: { method: 'GET', path: '/directory/material-suppliers/categories' },
   tags: { method: 'GET', path: '/catalog/tags' },
 };
 
