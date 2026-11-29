@@ -306,7 +306,6 @@ function DashboardOverview({ profile, overviewData }) {
   }
   const services = profile.serviceTypes || [];
   const activityCategories = [
-    ...(profile.producerType || services.some(type => ['supervisor', 'quality'].includes(type)) ? ['نظارت'] : []),
     ...(services.includes('driver') ? ['حمل‌ونقل'] : []),
     ...services.filter(type => !['driver', 'supervisor', 'quality'].includes(type)).map(type => serviceLabels[type] || type),
   ];
