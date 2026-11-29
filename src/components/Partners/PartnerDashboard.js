@@ -421,7 +421,7 @@ function KarshaWallet({ wallet }) {
 export default function PartnerDashboard({ profile, section, result, data, dataError, unavailable, page, offerCatalogAvailable, producerCategories, producerProducts, producerBrands, locations, overviewData, activitiesData, selectedStatus, selectedFulfillmentStatus, selectedOrder, orderDetail, children }) {
   const info = sections[section];
   const visibleSections = Object.entries(sections).filter(([key]) => key !== 'products' || profile.capabilities?.sell)
-    .filter(([key]) => !['bulletin', 'inspections'].includes(key));
+    .filter(([key]) => key !== 'bulletin');
   const message = result === 'updated' ? 'مرحله سفارش با موفقیت به‌روزرسانی شد.' : result === 'conflict' ? 'این مرحله هنوز قابل انجام نیست؛ وضعیت سفارش یا پرداخت را بررسی کنید.' : result === 'forbidden' ? 'دسترسی لازم برای این عملیات فعال نیست.' : result === 'saved' && ['bulletin', 'activities'].includes(section) ? 'درخواست حمل برای بررسی مدیریت ثبت شد.'
     : typeof result === 'string' && Object.hasOwn(feedback, result) ? feedback[result] : '';
   return <div className="catalog-page partners-page partner-dashboard" dir="rtl">
@@ -458,6 +458,7 @@ export default function PartnerDashboard({ profile, section, result, data, dataE
           {message && <p className="partner-dash-feedback" role={result === 'error' || result === 'invalid' ? 'alert' : 'status'}>{message}</p>}
           {section === 'overview' && <DashboardOverview profile={profile} overviewData={overviewData} />}
           {section === 'activities' && <ActivitiesWorkspace profile={profile} transportItems={activitiesData?.transportItems || []} transportError={activitiesData?.transportError || ''} />}
+          {section === 'inspections' && <InspectionWorkspace />}
           {section === 'profile' && children}
           {section === 'wallet' && <KarshaWallet wallet={data} />}
           {section === 'fulfillment' && <SellerOrders data={data} selectedStatus={selectedFulfillmentStatus} />}
