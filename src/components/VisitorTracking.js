@@ -1,0 +1,83 @@
+'use client';
+
+import { usePathname } from 'next/navigation';
+import { useEffect, useRef } from 'react';
+import { trackMemberEvent } from '../lib/visitorTracking';
+
+export default function VisitorTracking() {
+  const pathname = usePathname();
+  const session = useRef(null);
+  const page = useRef(null);
+
+  function accumulate() {
+    const current = page.current;
+    if (!current) return;
+    const now = performance.now();
+    if (document.visibilityState === 'visible') current.activeMs += Math.max(0, now - current.lastTick);
+    current.lastTick = now;
+  }
+
+  function flushPage() {
+    const current = page.current;
+    if (!current) return;
+    accumulate();
+    const durationMs = Math.min(300000, Math.round(current.activeMs));
+    if (session.current?.actorType === 'member' && durationMs > 0) {
+      void trackMemberEvent('page_engagement', {}, { pagePath: current.path, durationMs });
+    }
+    page.current = null;
+  }
+
+  useEffect(() => {
+    let cancelled = false;
+    async function start() {
+      flushPage();
+      try {
+        const response = await fetch('/api/tracking/session', { method: 'POST', cache: 'no-store' });
+        if (!response.ok) return;
+        const next = await response.json();
+        if (cancelled) return;
+        session.current = next;
+        if (next.actorType !== 'member') return;
+
+        const path = window.location.pathname;
+        page.current = { path, activeMs: 0, lastTick: performance.now() };
+        void trackMemberEvent('page_view', {}, {
+          pagePath: path,
+          referrerPath: (() => {
+            try {
+              const referrer = new URL(document.referrer);
+              return referrer.origin === window.location.origin ? referrer.pathname : undefined;
+            } catch { return undefined; }
+          })(),
+        });
+
+        const productMatch = /^\/products\/([^/]+)/.exec(path);
+        if (productMatch) void trackMemberEvent('view_item', { productSlug: productMatch[1] }, { pagePath: path });
+        const categoryMatch = /^\/categories\/([^/]+)/.exec(path);
+        if (categoryMatch) void trackMemberEvent('view_category', { categorySlug: categoryMatch[1] }, { pagePath: path });
+      } catch {
+        // Tracking must never interrupt storefront navigation.
+      }
+    }
+    void start();
+    return () => { cancelled = true; };
+  }, [pathname]);
+
+  useEffect(() => {
+    const onVisibility = () => {
+      if (document.visibilityState === 'hidden') flushPage();
+      else if (page.current) page.current.lastTick = performance.now();
+    };
+    const onPageHide = () => flushPage();
+    document.addEventListener('visibilitychange', onVisibility);
+    window.addEventListener('pagehide', onPageHide);
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('pagehide', onPageHide);
+      flushPage();
+    };
+  }, []);
+
+  return null;
+}
