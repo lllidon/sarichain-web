@@ -10,6 +10,7 @@ import { categoryContains, cheapestVariant, normalizeCatalogSearch as normalize,
 import ProductPurchase from './ProductPurchase';
 import ProductWeeklyToggle from './ProductWeeklyToggle';
 import './CategoriesPage.css';
+import { trackMemberEvent } from '../../lib/visitorTracking';
 
 const pageSize = 12;
 const number = new Intl.NumberFormat('fa-IR');
@@ -281,7 +282,7 @@ export default function CategoriesPage({ initialCategory = 'all', initialDetail 
             <div className="catalog-toolbar">
               <label className="catalog-search">
                 <FontAwesomeIcon icon={faMagnifyingGlass} />
-                <input type="search" aria-label="جستجوی محصولات" placeholder="جستجو با نام یا کد محصول" value={query} onChange={event => changeFilter(setQuery, event.target.value)} />
+                <input type="search" aria-label="جستجوی محصولات" placeholder="جستجو با نام یا کد محصول" value={query} onChange={event => changeFilter(setQuery, event.target.value)} onBlur={() => { if (query.trim()) void trackMemberEvent("search", { searchTerm: query.trim() }, { pagePath: "/categories" }); }} />
               </label>
               <label className="catalog-sort">
                 <span>مرتب‌سازی</span>
