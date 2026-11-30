@@ -3,6 +3,7 @@
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { partnerBackend, partnerSessionCookie } from '../../../lib/partnerBackend';
+import { visitorIdCookie, visitorSessionCookie } from '../../../lib/visitorTracking';
 import { partnerHref, sections } from '../../../components/Partners/workspaceSections';
 
 export async function saveWorkspaceEntry(section, formData) {
@@ -34,7 +35,20 @@ export async function saveWorkspaceEntry(section, formData) {
 }
 
 export async function leaveWorkspace() {
-  (await cookies()).delete(partnerSessionCookie);
+  const jar = await cookies();
+  const token = jar.get(partnerSessionCookie)?.value;
+  const visitorId = jar.get(visitorIdCookie)?.value;
+  const sessionId = jar.get(visitorSessionCookie)?.value;
+  if (token && visitorId && sessionId) {
+    try {
+      await partnerBackend('/web/tracking/session/end', {
+        method: 'POST', token, body: JSON.stringify({ visitorId, sessionId }),
+      });
+    } catch { /* Logout must complete even when tracking storage is unavailable. */ }
+  }
+  jar.delete(partnerSessionCookie);
+  jar.delete(visitorIdCookie);
+  jar.delete(visitorSessionCookie);
   redirect('/partners');
 }
 
