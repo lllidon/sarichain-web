@@ -5,6 +5,7 @@ import { productImage, productPackages } from '../Products/catalog';
 import { useCatalog } from '../Products/CatalogProvider';
 import { useAccountCart } from './AccountCartProvider';
 import { cartCookie, cartFitsCookie, cartLineId, catalogQuantityLimit, parseCart, serializeCart } from '../Products/cartData';
+import { trackMemberEvent } from '../../lib/visitorTracking';
 
 export { catalogQuantityLimit };
 
@@ -99,25 +100,77 @@ export function useCatalogCart() {
   return account ? account.items : guest;
 }
 
+function recordCartActivity(eventName, line, quantity) {
+  void trackMemberEvent(eventName, {
+    productId: line.productId,
+    ...(line.offerId && { offerId: line.offerId }),
+    unitId: line.unitId ?? line.packId,
+    ...(line.productName && { productName: line.productName }),
+    ...(line.productCode && { productCode: line.productCode }),
+    quantity,
+    cartType: 'regular',
+  });
+}
+
 export function useCartCommands() {
   const account = useAccountCart();
   const { catalog } = useCatalog();
   return {
     account,
     add(product, pack) {
-      return account ? account.request('POST', 'items', {
-        operation: 'add', productId: product.id, offerId: product.offer?.id, unitId: pack.id,
-      }) : Promise.resolve(addCatalogItem(product, pack, catalog));
+      const line = {
+        productId: product.id, offerId: product.offer?.id, unitId: pack.id,
+        productName: product.name, productCode: product.code,
+      };
+      if (account) {
+        return account.request('POST', 'items', {
+          operation: 'add', productId: product.id, offerId: product.offer?.id, unitId: pack.id,
+        }).then(snapshot => {
+          const saved = snapshot.items?.find(item => item.productId === product.id &&
+            (item.unitId ?? 'unit') === pack.id && (item.offerId ?? '') === (product.offer?.id ?? ''));
+          recordCartActivity('cart_add', line, saved?.quantity ?? 1);
+          return snapshot;
+        });
+      }
+      const added = addCatalogItem(product, pack, catalog);
+      if (added) {
+        const saved = getCart().find(item => item.productId === product.id &&
+          item.packId === pack.id && (item.offerId ?? '') === (product.offer?.id ?? ''));
+        recordCartActivity('cart_add', line, saved?.quantity ?? 1);
+      }
+      return Promise.resolve(added);
     },
     change(item, quantity, product) {
-      return account ? account.request('POST', 'items', {
-        operation: quantity === 0 ? 'set' : quantity > item.quantity ? 'add' : 'reduce',
-        key: item.key, productId: item.productId, unitId: item.unitId, ...(quantity === 0 && { quantity }),
-      }) : Promise.resolve(setCatalogQuantity(item, quantity, product, catalog));
+      const eventName = quantity === 0 ? 'cart_remove'
+        : quantity < item.quantity ? 'cart_reduce' : 'cart_quantity_change';
+      const line = {
+        productId: item.productId, offerId: item.offerId, unitId: item.unitId ?? item.packId,
+        productName: product?.name ?? item.name, productCode: product?.code ?? item.code,
+      };
+      if (account) {
+        return account.request('POST', 'items', {
+          operation: quantity === 0 ? 'set' : quantity > item.quantity ? 'add' : 'reduce',
+          key: item.key, productId: item.productId, unitId: item.unitId, ...(quantity === 0 && { quantity }),
+        }).then(snapshot => {
+          recordCartActivity(eventName, line, quantity);
+          return snapshot;
+        });
+      }
+      const changed = setCatalogQuantity(item, quantity, product, catalog);
+      if (changed) recordCartActivity(eventName, line, quantity);
+      return Promise.resolve(changed);
     },
     clear() {
-      if (account) return account.request('DELETE');
+      const items = account?.items ?? getCart();
+      const quantity = items.reduce((total, item) => total + (Number(item.quantity) || 0), 0);
+      if (account) {
+        return account.request('DELETE').then(snapshot => {
+          if (items.length) void trackMemberEvent('cart_clear', { quantity, cartType: 'regular' });
+          return snapshot;
+        });
+      }
       clearCatalogCart();
+      if (items.length) void trackMemberEvent('cart_clear', { quantity, cartType: 'regular' });
       return Promise.resolve();
     },
   };
