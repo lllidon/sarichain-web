@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import './WeeklyBasketSubscriptionPanel.css';
 
 const number = new Intl.NumberFormat('fa-IR');
-const dates = new Intl.DateTimeFormat('fa-IR', { dateStyle: 'medium', timeStyle: 'short' });
+const dates = new Intl.DateTimeFormat('fa-IR', { timeZone: 'Asia/Tehran', dateStyle: 'medium', timeStyle: 'short' });
 const days = [
   { value: 6, label: 'شنبه' }, { value: 7, label: 'یکشنبه' },
   { value: 1, label: 'دوشنبه' }, { value: 2, label: 'سه‌شنبه' },
