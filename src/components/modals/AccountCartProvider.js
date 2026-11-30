@@ -36,13 +36,13 @@ export function AccountCartProvider({ initial, children }) {
           void trackMemberEvent('cart_clear', { cartType: 'regular' });
         } else if (method === 'POST' && op === 'items' && payload?.productId) {
           const operation = payload.operation;
-          const eventName = operation === 'add' ? 'cart_add'
-            : operation === 'reduce' ? 'cart_reduce'
-            : operation === 'set' && payload.quantity === 0 ? 'cart_remove'
-            : 'cart_quantity_change';
           const line = snapshot.items?.find(item => item.productId === payload.productId &&
             (item.unitId ?? 'unit') === (payload.unitId ?? 'unit') &&
             (item.offerId ?? '') === (payload.offerId ?? ''));
+          const eventName = operation === 'add' ? 'cart_add'
+            : operation === 'reduce' ? (line ? 'cart_reduce' : 'cart_remove')
+            : operation === 'set' && payload.quantity === 0 ? 'cart_remove'
+            : 'cart_quantity_change';
           void trackMemberEvent(eventName, {
             productId: payload.productId, offerId: payload.offerId, unitId: payload.unitId,
             quantity: line?.quantity ?? payload.quantity, cartType: 'regular',
