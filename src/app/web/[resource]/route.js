@@ -115,6 +115,18 @@ async function forward(request, { params }) {
       if (typeof data?.accessToken !== 'string' || !data.accessToken || !Number.isSafeInteger(data.expiresIn) || data.expiresIn <= 0) {
         return formLogin ? loginRedirect('unavailable', returnToCart) : response({ message: loginMessages.unavailable }, 502);
       }
+      if (token) {
+        const previousVisitorId = request.cookies.get(visitorIdCookie)?.value;
+        const previousSessionId = request.cookies.get(visitorSessionCookie)?.value;
+        if (previousVisitorId && previousSessionId) {
+          try {
+            await partnerBackend('/web/tracking/session/end', {
+              method: 'POST', token,
+              body: JSON.stringify({ visitorId: previousVisitorId, sessionId: previousSessionId }),
+            });
+          } catch { /* A new login must not fail because the previous tracking session could not close. */ }
+        }
+      }
       const session = formLogin ? loginRedirect(undefined, returnToCart) : response({ ok: true });
       session.cookies.set(partnerSessionCookie, data.accessToken, {
         httpOnly: true, sameSite: 'lax', secure: (caller?.protocol ?? request.nextUrl.protocol) === 'https:',
