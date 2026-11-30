@@ -2,7 +2,7 @@
 
 import { usePathname, useSearchParams } from 'next/navigation';
 import { useEffect, useRef } from 'react';
-import { trackMemberEvent } from '../lib/visitorTracking';
+import { ensureTrackingSession, trackMemberEvent } from '../lib/visitorTracking';
 
 export default function VisitorTracking() {
   const pathname = usePathname();
@@ -10,7 +10,6 @@ export default function VisitorTracking() {
   const locationKey = pathname + '?' + searchParams.toString();
   const session = useRef(null);
   const page = useRef(null);
-  const sessionRequests = useRef(new Map());
 
   function accumulate() {
     const current = page.current;
@@ -25,7 +24,7 @@ export default function VisitorTracking() {
     if (!current) return;
     accumulate();
     const durationMs = Math.min(300000, Math.round(current.activeMs));
-    if (session.current?.actorType === 'member' && durationMs > 0) {
+    if (session.current && durationMs > 0) {
       void trackMemberEvent('page_engagement', {}, { pagePath: current.path, durationMs });
     }
     current.activeMs = 0;
@@ -43,22 +42,10 @@ export default function VisitorTracking() {
     async function start() {
       flushPage();
       try {
-        let pending = sessionRequests.current.get(locationKey);
-        if (!pending) {
-          pending = fetch('/api/tracking/session', { method: 'POST', cache: 'no-store' })
-            .then(response => {
-              if (!response.ok) throw new Error('Session initialization failed');
-              return response.json();
-            });
-          if (sessionRequests.current.size > 8) sessionRequests.current.clear();
-          sessionRequests.current.set(locationKey, pending);
-        }
-        const next = await pending;
+        const next = await ensureTrackingSession(true);
         if (cancelled) return;
         const isNewSession = session.current?.sessionId !== next.sessionId;
         session.current = next;
-        if (next.actorType !== 'member') return;
-
         const path = window.location.pathname;
         page.current = { path, activeMs: 0, lastTick: performance.now() };
         const attribution = {};
