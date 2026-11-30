@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { cartCookie, cartLineId } from '../Products/cartData';
+import { trackMemberEvent } from '../../lib/visitorTracking';
 
 const AccountCartContext = createContext(null);
 
@@ -31,6 +32,22 @@ export function AccountCartProvider({ initial, children }) {
         if (!response.ok) throw Object.assign(new Error(typeof snapshot.message === 'string'
           ? snapshot.message : response.status === 401 ? 'برای ادامه دوباره وارد حساب شوید.' : 'به‌روزرسانی سبد انجام نشد.'), { status: response.status });
         accept(snapshot);
+        if (method === 'DELETE') {
+          void trackMemberEvent('cart_clear', { cartType: 'regular' });
+        } else if (method === 'POST' && op === 'items' && payload?.productId) {
+          const operation = payload.operation;
+          const eventName = operation === 'add' ? 'cart_add'
+            : operation === 'reduce' ? 'cart_reduce'
+            : operation === 'set' && payload.quantity === 0 ? 'cart_remove'
+            : 'cart_quantity_change';
+          const line = snapshot.items?.find(item => item.productId === payload.productId &&
+            (item.unitId ?? 'unit') === (payload.unitId ?? 'unit') &&
+            (item.offerId ?? '') === (payload.offerId ?? ''));
+          void trackMemberEvent(eventName, {
+            productId: payload.productId, offerId: payload.offerId, unitId: payload.unitId,
+            quantity: line?.quantity ?? payload.quantity, cartType: 'regular',
+          });
+        }
         setFailed(false);
         return snapshot;
       } catch (error) {
