@@ -27,11 +27,20 @@ export async function POST(request) {
     let upstream = await partnerBackend('/web/tracking/session/start', {
       method: 'POST', token, body: JSON.stringify({ visitorId, sessionId }),
     });
+    let expiredMemberToken = false;
     if (upstream.status === 409) {
       visitorId = randomUUID();
       sessionId = randomUUID();
       upstream = await partnerBackend('/web/tracking/session/start', {
         method: 'POST', token, body: JSON.stringify({ visitorId, sessionId }),
+      });
+    }
+    if (upstream.status === 401 && token) {
+      visitorId = randomUUID();
+      sessionId = randomUUID();
+      expiredMemberToken = true;
+      upstream = await partnerBackend('/web/tracking/session/start', {
+        method: 'POST', body: JSON.stringify({ visitorId, sessionId }),
       });
     }
     const data = await upstream.json().catch(() => null);
@@ -47,6 +56,7 @@ export async function POST(request) {
     };
     if (!hasValidPair || visitorId !== existingVisitor) result.cookies.set(visitorIdCookie, visitorId, cookieOptions);
     if (!hasValidPair || sessionId !== existingSession) result.cookies.set(visitorSessionCookie, sessionId, cookieOptions);
+    if (expiredMemberToken) result.cookies.delete(partnerSessionCookie);
     return result;
   } catch {
     return NextResponse.json({ message: 'ثبت نشست در دسترس نیست.' }, { status: 502 });
