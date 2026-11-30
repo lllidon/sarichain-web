@@ -69,9 +69,9 @@ export default function VisitorTracking() {
           })(),
         });
 
-        const productMatch = /^\\/products\\/([^/]+)/.exec(path);
+        const productMatch = /^\/products\/([^/]+)/.exec(path);
         if (productMatch) void trackMemberEvent('view_item', { productSlug: productMatch[1] }, { pagePath: path });
-        const categoryMatch = /^\\/categories\\/([^/]+)/.exec(path);
+        const categoryMatch = /^\/categories\/([^/]+)/.exec(path);
         if (categoryMatch) void trackMemberEvent('view_category', { categorySlug: categoryMatch[1] }, { pagePath: path });
       } catch {
         // Tracking must never interrupt storefront navigation.
