@@ -47,7 +47,7 @@ const Footer = () => {
           {/* Column 1: Company Info */}
           <div className="footer-col">
             <div className="footer-logo">
-              <img src="/img/sarichain-logo.svg" alt="ساری‌چین" width="156" height="52" />
+              <img src="/img/sarichain-logo-white.svg" alt="دهات" width="156" height="52" />
             </div>
             <p className="company-desc">
               ارائه دهنده راهکارهای نوین بیواستی مولانت برای افزایش بهره‌وری و سلامت محصولات کشاورزی
@@ -55,15 +55,15 @@ const Footer = () => {
             <div className="contact-info">
               <div className="contact-item">
                 <FontAwesomeIcon icon={faPhone} />
-                <span>+98 21 1234 5678</span>
+                <a href="tel:+989214234099" dir="ltr">+98 9214234099</a>
               </div>
               <div className="contact-item">
                 <FontAwesomeIcon icon={faEnvelope} />
-                <span>info@biostimulant.com</span>
+                <a href="mailto:info@dehaat.ir">info@dehaat.ir</a>
               </div>
               <div className="contact-item">
                 <FontAwesomeIcon icon={faMapMarkerAlt} />
-                <span>تهران، خیابان آزادی، پلاک ۱۲۳</span>
+                <span>ساری، میدان خزر</span>
               </div>
             </div>
           </div>
@@ -124,19 +124,19 @@ const Footer = () => {
               )}
             </form>
             <div className="social-links">
-              <a href="#" aria-label="Facebook">
+              <a href="https://www.facebook.com/dehaat" target="_blank" rel="noopener noreferrer" aria-label="Facebook @dehaat" title="@dehaat">
                 <FontAwesomeIcon icon={faFacebook} />
               </a>
-              <a href="#" aria-label="Twitter">
+              <a href="https://x.com/dehaat" target="_blank" rel="noopener noreferrer" aria-label="X @dehaat" title="@dehaat">
                 <FontAwesomeIcon icon={faTwitter} />
               </a>
-              <a href="#" aria-label="LinkedIn">
+              <a href="https://www.linkedin.com/company/dehaat/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn dehaat" title="dehaat">
                 <FontAwesomeIcon icon={faLinkedin} />
               </a>
-              <a href="#" aria-label="Instagram">
+              <a href="https://www.instagram.com/dehaat/" target="_blank" rel="noopener noreferrer" aria-label="Instagram @dehaat" title="@dehaat">
                 <FontAwesomeIcon icon={faInstagram} />
               </a>
-              <a href="#" aria-label="YouTube">
+              <a href="https://www.youtube.com/@dehaat" target="_blank" rel="noopener noreferrer" aria-label="YouTube @dehaat" title="@dehaat">
                 <FontAwesomeIcon icon={faYoutube} />
               </a>
             </div>
@@ -147,7 +147,7 @@ const Footer = () => {
         <div className="footer-bottom">
           <div className="footer-bottom-content">
             <div className="copyright">
-              <p>© 2024 BioStimulant. تمامی حقوق محفوظ است.</p>
+              <p>© dehaat 2027. تمامی حقوق محفوظ است.</p>
             </div>
             <div className="legal-links">
               <a href="#">حریم خصوصی</a>
