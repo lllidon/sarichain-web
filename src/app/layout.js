@@ -1,4 +1,5 @@
 import '@fortawesome/fontawesome-svg-core/styles.css';
+import { Suspense } from 'react';
 import '../App.css';
 import Footer from '../components/Footer';
 import VisitorTracking from '../components/VisitorTracking';
@@ -20,7 +21,7 @@ export default function RootLayout({ children }) {
   return (
     <html lang="fa" dir="rtl">
       <body>
-        <div className="App"><VisitorTracking />{children}<Footer /></div>
+        <div className="App"><Suspense fallback={null}><VisitorTracking /></Suspense>{children}<Footer /></div>
       </body>
     </html>
   );
