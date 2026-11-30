@@ -37,6 +37,7 @@ export default function WeeklyBasketSubscriptionPanel({ enabled }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const [countdown, setCountdown] = useState('');
 
   const load = useCallback(async () => {
     const data = await api('GET', 'subscription');
@@ -62,6 +63,22 @@ export default function WeeklyBasketSubscriptionPanel({ enabled }) {
   const upcoming = useMemo(() => (snapshot?.occurrences || []).filter(item =>
     ['scheduled', 'processing', 'order_created', 'blocked', 'failed'].includes(item.status)), [snapshot]);
   const addressOptions = snapshot?.addresses || [];
+
+  useEffect(() => {
+    if (!subscription?.nextDeliveryAt) { setCountdown(''); return; }
+    const updateCountdown = () => {
+      const remaining = new Date(subscription.nextDeliveryAt).getTime() - Date.now();
+      if (remaining <= 0) { setCountdown('در حال آماده‌سازی نوبت'); return; }
+      const totalMinutes = Math.floor(remaining / 60000);
+      const daysLeft = Math.floor(totalMinutes / 1440);
+      const hoursLeft = Math.floor((totalMinutes % 1440) / 60);
+      const minutesLeft = totalMinutes % 60;
+      setCountdown([daysLeft ? number.format(daysLeft) + ' روز' : '', number.format(hoursLeft) + ' ساعت', number.format(minutesLeft) + ' دقیقه'].filter(Boolean).join(' و '));
+    };
+    updateCountdown();
+    const timer = setInterval(updateCountdown, 60000);
+    return () => clearInterval(timer);
+  }, [subscription?.nextDeliveryAt]);
 
   function toggleDay(day) {
     setWeekdays(current => current.includes(day) ? current.filter(value => value !== day) : [...current, day].sort((a, b) => a - b));
@@ -118,6 +135,7 @@ export default function WeeklyBasketSubscriptionPanel({ enabled }) {
         <div className="weekly-subscription-next">
           <span>تحویل بعدی</span>
           <strong>{dates.format(new Date(subscription.nextDeliveryAt))}</strong>
+          <small>مانده تا تحویل: {countdown}</small>
           <small>مهلت لغو تا ۲۴ ساعت قبل از تحویل</small>
         </div>
       )}
