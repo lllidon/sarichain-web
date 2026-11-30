@@ -109,7 +109,7 @@ function recordCartActivity(eventName, line, quantity) {
     ...(line.productCode && { productCode: line.productCode }),
     quantity,
     cartType: 'regular',
-  });
+  }, { pagePath: window.location.pathname });
 }
 
 export function useCartCommands() {
@@ -165,7 +165,7 @@ export function useCartCommands() {
       const quantity = items.reduce((total, item) => total + (Number(item.quantity) || 0), 0);
       if (account) {
         return account.request('DELETE').then(snapshot => {
-          if (items.length) void trackMemberEvent('cart_clear', { quantity, cartType: 'regular' });
+          if (items.length) void trackMemberEvent('cart_clear', { quantity, cartType: 'regular' }, { pagePath: window.location.pathname });
           return snapshot;
         });
       }
