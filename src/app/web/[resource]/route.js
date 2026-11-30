@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { cartCookie } from '../../../components/Products/cartData';
 import { mergeGuestCart } from '../../../lib/accountCart';
 import { NextResponse } from 'next/server';
@@ -115,23 +116,59 @@ async function forward(request, { params }) {
       if (typeof data?.accessToken !== 'string' || !data.accessToken || !Number.isSafeInteger(data.expiresIn) || data.expiresIn <= 0) {
         return formLogin ? loginRedirect('unavailable', returnToCart) : response({ message: loginMessages.unavailable }, 502);
       }
+      let visitorId = request.cookies.get(visitorIdCookie)?.value;
+      let sessionId = request.cookies.get(visitorSessionCookie)?.value;
+      const isUuid = value => typeof value === 'string' &&
+        /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
       if (token) {
-        const previousVisitorId = request.cookies.get(visitorIdCookie)?.value;
-        const previousSessionId = request.cookies.get(visitorSessionCookie)?.value;
-        if (previousVisitorId && previousSessionId) {
+        if (visitorId && sessionId) {
           try {
             await partnerBackend('/web/tracking/session/end', {
               method: 'POST', token,
-              body: JSON.stringify({ visitorId: previousVisitorId, sessionId: previousSessionId }),
+              body: JSON.stringify({ visitorId, sessionId }),
             });
           } catch { /* A new login must not fail because the previous tracking session could not close. */ }
         }
+        // Never attach a previous member's browsing history to a different account.
+        visitorId = randomUUID();
+        sessionId = randomUUID();
+      } else if (!isUuid(visitorId) || !isUuid(sessionId)) {
+        visitorId = randomUUID();
+        sessionId = randomUUID();
       }
+
+      // This authenticated start converts the current guest visitor/session and its events
+      // to the newly authenticated member without changing their IDs or original timestamps.
+      try {
+        let tracking = await partnerBackend('/web/tracking/session/start', {
+          method: 'POST', token: data.accessToken,
+          body: JSON.stringify({ visitorId, sessionId }),
+          headers: { 'User-Agent': request.headers.get('user-agent') ?? '' },
+        });
+        if (tracking.status === 409) {
+          visitorId = randomUUID();
+          sessionId = randomUUID();
+          tracking = await partnerBackend('/web/tracking/session/start', {
+            method: 'POST', token: data.accessToken,
+            body: JSON.stringify({ visitorId, sessionId }),
+            headers: { 'User-Agent': request.headers.get('user-agent') ?? '' },
+          });
+        }
+      } catch {
+        // Login must remain available if tracking storage is temporarily unavailable.
+      }
+
       const session = formLogin ? loginRedirect(undefined, returnToCart) : response({ ok: true });
       session.cookies.set(partnerSessionCookie, data.accessToken, {
         httpOnly: true, sameSite: 'lax', secure: (caller?.protocol ?? request.nextUrl.protocol) === 'https:',
         path: '/', maxAge: data.expiresIn,
       });
+      const trackingCookieOptions = {
+        httpOnly: true, sameSite: 'lax', secure: (caller?.protocol ?? request.nextUrl.protocol) === 'https:',
+        path: '/',
+      };
+      session.cookies.set(visitorIdCookie, visitorId, trackingCookieOptions);
+      session.cookies.set(visitorSessionCookie, sessionId, trackingCookieOptions);
       const guest = request.cookies.get(cartCookie)?.value;
       if (guest) {
         try {
@@ -142,8 +179,6 @@ async function forward(request, { params }) {
         }
       }
       session.headers.append('Set-Cookie', `${partnerSessionCookie}=; Path=/web; Max-Age=0; HttpOnly; SameSite=Lax`);
-      session.cookies.delete(visitorIdCookie);
-      session.cookies.delete(visitorSessionCookie);
       return session;
     }
     return response(data, result.status);
