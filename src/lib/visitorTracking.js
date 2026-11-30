@@ -8,7 +8,7 @@ export function trackMemberEvent(eventName, properties = {}, extra = {}) {
       cache: 'no-store',
       keepalive: true,
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ eventName, properties, ...extra }),
+      body: JSON.stringify({ eventId: crypto.randomUUID(), eventName, properties, ...extra }),
     }).catch(() => null);
   } catch {
     return Promise.resolve(null);
