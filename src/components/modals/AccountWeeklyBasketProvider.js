@@ -1,6 +1,7 @@
 'use client';
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { trackMemberEvent } from '../../lib/visitorTracking';
 
 const WeeklyBasketContext = createContext(null);
 
@@ -31,6 +32,18 @@ export function AccountWeeklyBasketProvider({ initial, children }) {
         if (!response.ok) throw Object.assign(new Error(typeof snapshot.message === 'string'
           ? snapshot.message : response.status === 401 ? 'برای ادامه دوباره وارد حساب شوید.' : 'به‌روزرسانی سبد هفتگی انجام نشد.'), { status: response.status });
         accept(snapshot);
+        if (method === 'DELETE') {
+          void trackMemberEvent('weekly_basket_clear', { cartType: 'weekly' });
+        } else if (method === 'POST' && operation === 'items' && payload?.productId) {
+          const action = payload.operation;
+          const eventName = action === 'add' ? 'weekly_basket_add'
+            : action === 'remove' ? 'weekly_basket_remove'
+            : 'weekly_basket_quantity_change';
+          const line = snapshot.items?.find(item => item.productId === payload.productId);
+          void trackMemberEvent(eventName, {
+            productId: payload.productId, quantity: line?.quantity ?? payload.quantity, cartType: 'weekly',
+          });
+        }
         setFailed(false);
         return snapshot;
       } catch (error) {
