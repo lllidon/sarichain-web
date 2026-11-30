@@ -34,6 +34,7 @@ export async function POST(request) {
       sessionId = randomUUID();
       upstream = await partnerBackend('/web/tracking/session/start', {
         method: 'POST', token, body: JSON.stringify({ visitorId, sessionId }),
+        headers: { 'User-Agent': request.headers.get('user-agent') ?? '' },
       });
     }
     if (upstream.status === 401 && token) {
