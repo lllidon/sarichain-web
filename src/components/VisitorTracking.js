@@ -63,9 +63,13 @@ export default function VisitorTracking() {
         const attribution = {};
         if (isNewSession) {
           const params = new URLSearchParams(window.location.search);
-          for (const key of ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content']) {
+          const attributionKeys = {
+            utm_source: 'utmSource', utm_medium: 'utmMedium', utm_campaign: 'utmCampaign',
+            utm_term: 'utmTerm', utm_content: 'utmContent',
+          };
+          for (const [key, target] of Object.entries(attributionKeys)) {
             const value = params.get(key);
-            if (value) attribution[key.replace('utm_', 'utm')] = value.slice(0, 100);
+            if (value) attribution[target] = value.slice(0, 100);
           }
           try {
             const referrer = new URL(document.referrer);
