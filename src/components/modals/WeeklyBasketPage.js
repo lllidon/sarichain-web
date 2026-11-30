@@ -248,8 +248,6 @@ export default function WeeklyBasketPage() {
       <div className="weekly-hero-art"><FontAwesomeIcon icon={faShoppingBasket}/><span>خرید هفتگی، ساده‌تر از همیشه</span></div>
     </section>
 
-    <WeeklyBasketSubscriptionPanel enabled={Boolean(weekly)} />
-
     <div className="weekly-layout">
       <aside className="weekly-suggestions-sidebar" aria-label="پیشنهادهای خرید">
             <section className="weekly-suggestion-section" aria-label="پیشنهادهای خرید">
@@ -313,6 +311,7 @@ export default function WeeklyBasketPage() {
               </section>}
             </section>
       </main>
+      <WeeklyBasketSubscriptionPanel enabled={Boolean(weekly)} />
     </div>
   </div>;
 }
