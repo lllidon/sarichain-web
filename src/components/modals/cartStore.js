@@ -170,7 +170,7 @@ export function useCartCommands() {
         });
       }
       clearCatalogCart();
-      if (items.length) void trackMemberEvent('cart_clear', { quantity, cartType: 'regular' });
+      if (items.length) void trackMemberEvent('cart_clear', { quantity, cartType: 'regular' }, { pagePath: window.location.pathname });
       return Promise.resolve();
     },
   };
