@@ -26,6 +26,7 @@ export async function POST(request) {
   try {
     let upstream = await partnerBackend('/web/tracking/session/start', {
       method: 'POST', token, body: JSON.stringify({ visitorId, sessionId }),
+      headers: { 'User-Agent': request.headers.get('user-agent') ?? '' },
     });
     let expiredMemberToken = false;
     if (upstream.status === 409) {
@@ -41,6 +42,7 @@ export async function POST(request) {
       expiredMemberToken = true;
       upstream = await partnerBackend('/web/tracking/session/start', {
         method: 'POST', body: JSON.stringify({ visitorId, sessionId }),
+        headers: { 'User-Agent': request.headers.get('user-agent') ?? '' },
       });
     }
     const data = await upstream.json().catch(() => null);
