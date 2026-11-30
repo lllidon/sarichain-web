@@ -54,20 +54,25 @@ export default function VisitorTracking() {
         }
         const next = await pending;
         if (cancelled) return;
+        const isNewSession = session.current?.sessionId !== next.sessionId;
         session.current = next;
         if (next.actorType !== 'member') return;
 
         const path = window.location.pathname;
         page.current = { path, activeMs: 0, lastTick: performance.now() };
-        void trackMemberEvent('page_view', {}, {
-          pagePath: path,
-          referrerPath: (() => {
-            try {
-              const referrer = new URL(document.referrer);
-              return referrer.origin === window.location.origin ? referrer.pathname : undefined;
-            } catch { return undefined; }
-          })(),
-        });
+        const attribution = {};
+        if (isNewSession) {
+          const params = new URLSearchParams(window.location.search);
+          for (const key of ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content']) {
+            const value = params.get(key);
+            if (value) attribution[key.replace('utm_', 'utm')] = value.slice(0, 100);
+          }
+          try {
+            const referrer = new URL(document.referrer);
+            if (referrer.origin !== window.location.origin) attribution.referrerHost = referrer.hostname;
+          } catch {}
+        }
+        void trackMemberEvent('page_view', attribution, { pagePath: path });
 
         const productMatch = /^\/products\/([^/]+)/.exec(path);
         if (productMatch) void trackMemberEvent('view_item', { productSlug: productMatch[1] }, { pagePath: path });
