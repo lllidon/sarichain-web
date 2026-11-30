@@ -8,6 +8,7 @@ export default function VisitorTracking() {
   const pathname = usePathname();
   const session = useRef(null);
   const page = useRef(null);
+  const sessionRequests = useRef(new Map());
 
   function accumulate() {
     const current = page.current;
@@ -17,7 +18,7 @@ export default function VisitorTracking() {
     current.lastTick = now;
   }
 
-  function flushPage() {
+  function flushEngagement() {
     const current = page.current;
     if (!current) return;
     accumulate();
@@ -25,6 +26,13 @@ export default function VisitorTracking() {
     if (session.current?.actorType === 'member' && durationMs > 0) {
       void trackMemberEvent('page_engagement', {}, { pagePath: current.path, durationMs });
     }
+    current.activeMs = 0;
+    current.lastTick = performance.now();
+  }
+
+  function flushPage() {
+    if (!page.current) return;
+    flushEngagement();
     page.current = null;
   }
 
@@ -33,9 +41,18 @@ export default function VisitorTracking() {
     async function start() {
       flushPage();
       try {
-        const response = await fetch('/api/tracking/session', { method: 'POST', cache: 'no-store' });
-        if (!response.ok) return;
-        const next = await response.json();
+        let pending = sessionRequests.current.get(pathname);
+        if (!pending) {
+          pending = fetch('/api/tracking/session', { method: 'POST', cache: 'no-store' })
+            .then(response => {
+              if (!response.ok) throw new Error('Session initialization failed');
+              return response.json();
+            });
+          sessionRequests.current.set(pathname, pending);
+          if (sessionRequests.current.size > 8) sessionRequests.current.clear();
+          sessionRequests.current.set(pathname, pending);
+        }
+        const next = await pending;
         if (cancelled) return;
         session.current = next;
         if (next.actorType !== 'member') return;
@@ -52,9 +69,9 @@ export default function VisitorTracking() {
           })(),
         });
 
-        const productMatch = /^\/products\/([^/]+)/.exec(path);
+        const productMatch = /^\\/products\\/([^/]+)/.exec(path);
         if (productMatch) void trackMemberEvent('view_item', { productSlug: productMatch[1] }, { pagePath: path });
-        const categoryMatch = /^\/categories\/([^/]+)/.exec(path);
+        const categoryMatch = /^\\/categories\\/([^/]+)/.exec(path);
         if (categoryMatch) void trackMemberEvent('view_category', { categorySlug: categoryMatch[1] }, { pagePath: path });
       } catch {
         // Tracking must never interrupt storefront navigation.
@@ -66,13 +83,17 @@ export default function VisitorTracking() {
 
   useEffect(() => {
     const onVisibility = () => {
-      if (document.visibilityState === 'hidden') flushPage();
+      if (document.visibilityState === 'hidden') flushEngagement();
       else if (page.current) page.current.lastTick = performance.now();
     };
     const onPageHide = () => flushPage();
+    const interval = window.setInterval(() => {
+      if (document.visibilityState === 'visible') flushEngagement();
+    }, 30000);
     document.addEventListener('visibilitychange', onVisibility);
     window.addEventListener('pagehide', onPageHide);
     return () => {
+      window.clearInterval(interval);
       document.removeEventListener('visibilitychange', onVisibility);
       window.removeEventListener('pagehide', onPageHide);
       flushPage();
