@@ -49,7 +49,7 @@ export async function leaveWorkspace() {
   jar.delete(partnerSessionCookie);
   jar.delete(visitorIdCookie);
   jar.delete(visitorSessionCookie);
-  redirect('/partners');
+  redirect('/partners?trackingReset=1');
 }
 
 function decimal(value, places) {
