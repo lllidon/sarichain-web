@@ -1,0 +1,118 @@
+.weekly-subscription-panel {
+  margin: 28px 0;
+  padding: 24px;
+  border: 1px solid #dce8df;
+  border-radius: 20px;
+  background: linear-gradient(135deg, #f8fcf8 0%, #fff 70%);
+  color: #183326;
+}
+.weekly-subscription-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+.weekly-subscription-heading span:first-child {
+  color: #43835d;
+  font-size: .82rem;
+  font-weight: 700;
+}
+.weekly-subscription-heading h2 { margin: 5px 0 8px; font-size: 1.35rem; }
+.weekly-subscription-heading p { max-width: 760px; margin: 0; color: #627469; line-height: 1.9; }
+.weekly-subscription-status {
+  border-radius: 999px;
+  padding: 6px 12px;
+  white-space: nowrap;
+  background: #e4f4e9;
+  color: #23633b;
+  font-size: .82rem;
+}
+.weekly-subscription-status.paused { background: #fff3d8; color: #8a5a08; }
+.weekly-subscription-status.cancelled { background: #f0f1f2; color: #646b70; }
+.weekly-subscription-next {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  margin: 18px 0;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: #eaf5ed;
+}
+.weekly-subscription-next span { color: #52705c; }
+.weekly-subscription-next strong { font-size: 1.08rem; }
+.weekly-subscription-next small { color: #627469; }
+.weekly-subscription-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.weekly-subscription-form > label { display: grid; gap: 7px; color: #40574a; font-size: .9rem; font-weight: 600; }
+.weekly-subscription-form input:not([type=checkbox]), .weekly-subscription-form select {
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid #d7e1d9;
+  border-radius: 10px;
+  padding: 8px 11px;
+  background: #fff;
+  color: #1d3426;
+  font: inherit;
+}
+.weekly-subscription-days {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid #d7e1d9;
+  border-radius: 12px;
+}
+.weekly-subscription-days legend { padding: 0 6px; color: #40574a; font-size: .9rem; font-weight: 600; }
+.weekly-subscription-days label { display: inline-flex; align-items: center; gap: 6px; font-size: .88rem; }
+.weekly-subscription-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 4px;
+}
+.weekly-subscription-actions button, .weekly-subscription-occurrence button {
+  min-height: 40px;
+  border: 1px solid #34734a;
+  border-radius: 10px;
+  padding: 8px 15px;
+  background: #34734a;
+  color: white;
+  font: inherit;
+  cursor: pointer;
+}
+.weekly-subscription-actions button.secondary { border-color: #b6c8ba; background: white; color: #365642; }
+.weekly-subscription-actions button.danger { border-color: #d7b8b8; background: white; color: #a13d3d; }
+.weekly-subscription-actions button:disabled, .weekly-subscription-occurrence button:disabled { opacity: .55; cursor: not-allowed; }
+.weekly-subscription-alert { margin: 12px 0; padding: 10px 12px; border-radius: 10px; }
+.weekly-subscription-alert.error { background: #fff0ef; color: #9c3430; }
+.weekly-subscription-alert.success { background: #eaf5ed; color: #28623c; }
+.weekly-subscription-hint, .weekly-subscription-footnote { color: #68796e; font-size: .84rem; line-height: 1.8; }
+.weekly-subscription-occurrences { margin-top: 22px; }
+.weekly-subscription-occurrences h3 { margin: 0 0 10px; font-size: 1rem; }
+.weekly-subscription-occurrence {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 0;
+  border-bottom: 1px solid #e6eee8;
+}
+.weekly-subscription-occurrence > div { display: grid; gap: 4px; }
+.weekly-subscription-occurrence small { color: #68796e; }
+.weekly-subscription-occurrence button { min-height: 34px; padding: 5px 10px; background: white; color: #a13d3d; border-color: #e4c6c6; font-size: .82rem; }
+.weekly-subscription-footnote { margin: 16px 0 0; }
+@media (max-width: 640px) {
+  .weekly-subscription-panel { padding: 17px; border-radius: 15px; }
+  .weekly-subscription-form { grid-template-columns: 1fr; }
+  .weekly-subscription-days, .weekly-subscription-actions { grid-column: auto; }
+  .weekly-subscription-heading { flex-direction: column; }
+  .weekly-subscription-occurrence { align-items: flex-start; }
+}
