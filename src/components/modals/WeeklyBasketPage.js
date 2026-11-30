@@ -12,6 +12,7 @@ import { productHref, productImage, productPackages } from '../Products/catalog'
 import { formatPrice } from '../Products/price';
 import { useCartCommands } from './cartStore';
 import { useAccountWeeklyBasket } from './AccountWeeklyBasketProvider';
+import WeeklyBasketSubscriptionPanel from './WeeklyBasketSubscriptionPanel';
 import './cart.css';
 
 const number = new Intl.NumberFormat('fa-IR');
@@ -246,6 +247,8 @@ export default function WeeklyBasketPage() {
       </div>
       <div className="weekly-hero-art"><FontAwesomeIcon icon={faShoppingBasket}/><span>خرید هفتگی، ساده‌تر از همیشه</span></div>
     </section>
+
+    <WeeklyBasketSubscriptionPanel enabled={Boolean(weekly)} />
 
     <div className="weekly-layout">
       <aside className="weekly-suggestions-sidebar" aria-label="پیشنهادهای خرید">
