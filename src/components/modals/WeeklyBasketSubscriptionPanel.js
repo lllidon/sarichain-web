@@ -128,7 +128,8 @@ export default function WeeklyBasketSubscriptionPanel({ enabled }) {
         </span>}
       </div>
 
-      {error && <p className="weekly-subscription-alert error" role="alert">{error}</p>}
+      <p className="weekly-subscription-alert" role="note">نسخه اولیه: این بخش برنامه و نوبت‌های تحویل را ثبت می‌کند. اتصال پردازشگر ثبت خودکار سفارش به موتور سفارش در مرحله بعد انجام می‌شود؛ فعلاً سفارش واقعی به‌صورت خودکار ساخته نمی‌شود.</p>
+      {error && <p className="weekly-subscription-alert error" role="alert">{error}</p>
       {notice && <p className="weekly-subscription-alert success" role="status">{notice}</p>}
 
       {subscription?.status === 'active' && subscription.nextDeliveryAt && (
