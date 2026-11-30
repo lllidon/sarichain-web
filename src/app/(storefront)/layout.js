@@ -7,7 +7,6 @@ import { AccountCartProvider } from '../../components/modals/AccountCartProvider
 import { AccountWeeklyBasketProvider } from '../../components/modals/AccountWeeklyBasketProvider';
 import { partnerSessionCookie } from '../../lib/partnerBackend';
 import Navbar from '../../components/Navbar';
-import Footer from '../../components/Footer';
 import BottomNavbar from '../../components/modules/BottomNavbar';
 
 import { readCatalog, readProductImageMap } from '../../components/Products/catalog-data';
@@ -32,7 +31,6 @@ export default async function StorefrontLayout({ children }) {
       <CatalogProvider value={{ ...catalog, initialCart }}>
         <Navbar session={session} profile={accountMenu?.profile} wallet={accountMenu?.wallet} productImages={productImages} />
         <main>{children}</main>
-        <Footer />
         <BottomNavbar session={session} profile={accountMenu?.profile} wallet={accountMenu?.wallet} />
       </CatalogProvider>
       </AccountWeeklyBasketProvider>
