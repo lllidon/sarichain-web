@@ -1,11 +1,13 @@
 'use client';
 
-import { usePathname } from 'next/navigation';
+import { usePathname, useSearchParams } from 'next/navigation';
 import { useEffect, useRef } from 'react';
 import { trackMemberEvent } from '../lib/visitorTracking';
 
 export default function VisitorTracking() {
   const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const locationKey = pathname + '?' + searchParams.toString();
   const session = useRef(null);
   const page = useRef(null);
   const sessionRequests = useRef(new Map());
@@ -41,14 +43,14 @@ export default function VisitorTracking() {
     async function start() {
       flushPage();
       try {
-        let pending = sessionRequests.current.get(pathname);
+        let pending = sessionRequests.current.get(locationKey);
         if (!pending) {
           pending = fetch('/api/tracking/session', { method: 'POST', cache: 'no-store' })
             .then(response => {
               if (!response.ok) throw new Error('Session initialization failed');
               return response.json();
             });
-          sessionRequests.current.set(pathname, pending);
+          sessionRequests.current.set(locationKey, pending);
           if (sessionRequests.current.size > 8) sessionRequests.current.clear();
           sessionRequests.current.set(pathname, pending);
         }
@@ -90,7 +92,7 @@ export default function VisitorTracking() {
     }
     void start();
     return () => { cancelled = true; };
-  }, [pathname]);
+  }, [pathname, locationKey]);
 
   useEffect(() => {
     const onVisibility = () => {
