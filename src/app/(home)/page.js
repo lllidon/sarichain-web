@@ -253,33 +253,6 @@ async function HomeCatalog({ catalogData }) {
   </>;
 }
 
-function HomeFooter() {
-  return <footer className="market-home-footer">
-    <div className="market-home-footer-main market-home-shell">
-      <div className="market-home-footer-about">
-        <Link className="market-home-logo" href="/" aria-label="ساری‌چین، صفحهٔ اول">
-          <img src="/img/sarichain-logo.svg" alt="ساری‌چین" width="126" height="42"/>
-        </Link>
-        <p>بازار پیونددهنده تولیدکنندگان، تأمین‌کنندگان و خریداران؛ از مزرعه تا بازار و سفره.</p>
-        <Link href="/partners" className="market-home-footer-join">همکاری با ساری‌چین <FontAwesomeIcon icon={faArrowLeft}/></Link>
-      </div>
-      <div className="market-home-footer-col"><h3>بازار محصولات</h3>
-        <Link href="/categories">همه محصولات</Link><Link href="/categories">دسته‌بندی‌ها</Link><Link href="/suppliers">تأمین‌کنندگان</Link><Link href="/pilot">سبد خرید هفتگی</Link>
-      </div>
-      <div className="market-home-footer-col"><h3>همکاری با ما</h3>
-        <Link href="/partners">ثبت‌نام و ورود همکاران</Link><Link href="/suppliers">دفترچه تأمین‌کنندگان</Link><Link href="/categories">راهکارهای ساری‌چین</Link>
-      </div>
-      <div className="market-home-footer-col"><h3>راهنما و پشتیبانی</h3>
-        <Link href="/pilot">راهنمای خرید و سفارش</Link><Link href="/partners">همکاری و ارتباط با ساری‌چین</Link>
-      </div>
-    </div>
-    <div className="market-home-footer-bottom"><div className="market-home-shell">
-      <span>© ساری‌چین · بازار زنجیره تأمین محصولات کشاورزی</span>
-      <span>از تولیدکننده تا مصرف‌کننده</span>
-    </div></div>
-  </footer>;
-}
-
 async function readHomeSlides() {
   try {
     const url = new URL('/web/home-slides', process.env.BACKEND_URL || 'http://127.0.0.1:3001');
@@ -320,6 +293,5 @@ export default async function HomePage() {
       </div>
       <Suspense fallback={<p className="market-home-catalog-loading" role="status">در حال دریافت کاتالوگ…</p>}><HomeCatalog catalogData={catalogData} /></Suspense>
     </main>
-    <HomeFooter />
   </div>;
 }
