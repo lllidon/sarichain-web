@@ -2,9 +2,12 @@ export const visitorIdCookie = 'dehaat-visitor-id';
 export const visitorSessionCookie = 'dehaat-visitor-session';
 
 let sessionRequest;
+let sessionRequestPending = false;
 
 export function ensureTrackingSession(refresh = false) {
+  if (sessionRequestPending) return sessionRequest;
   if (!sessionRequest || refresh) {
+    sessionRequestPending = true;
     sessionRequest = fetch('/api/tracking/session', { method: 'POST', cache: 'no-store' })
       .then(async response => {
         if (!response.ok) throw new Error('Tracking session initialization failed');
@@ -13,6 +16,9 @@ export function ensureTrackingSession(refresh = false) {
       .catch(error => {
         sessionRequest = null;
         throw error;
+      })
+      .finally(() => {
+        sessionRequestPending = false;
       });
   }
   return sessionRequest;
