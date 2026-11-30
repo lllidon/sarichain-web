@@ -3,6 +3,7 @@ import { mergeGuestCart } from '../../../lib/accountCart';
 import { NextResponse } from 'next/server';
 import { loginMessages, loginProblem } from '../../../lib/loginMessages';
 import { partnerBackend, partnerSessionCookie } from '../../../lib/partnerBackend';
+import { visitorIdCookie, visitorSessionCookie } from '../../../lib/visitorTracking';
 
 export const runtime = 'nodejs';
 const routes = {
@@ -57,10 +58,22 @@ async function forward(request, { params }) {
   }
 
   if (resource === 'logout' && method === 'POST') {
+    const token = request.cookies.get(partnerSessionCookie)?.value;
+    const visitorId = request.cookies.get(visitorIdCookie)?.value;
+    const sessionId = request.cookies.get(visitorSessionCookie)?.value;
+    if (token && visitorId && sessionId) {
+      try {
+        await partnerBackend('/web/tracking/session/end', {
+          method: 'POST', token, body: JSON.stringify({ visitorId, sessionId }),
+        });
+      } catch { /* Logout must complete even if tracking is unavailable. */ }
+    }
     const result = response({ ok: true });
     const expired = [`/web`, `/`].map(path =>
       `${partnerSessionCookie}=; Path=${path}; Max-Age=0; HttpOnly; SameSite=Lax`);
     for (const cookie of expired) result.headers.append('Set-Cookie', cookie);
+    result.cookies.delete(visitorIdCookie);
+    result.cookies.delete(visitorSessionCookie);
     return result;
   }
 
@@ -112,6 +125,8 @@ async function forward(request, { params }) {
         }
       }
       session.headers.append('Set-Cookie', `${partnerSessionCookie}=; Path=/web; Max-Age=0; HttpOnly; SameSite=Lax`);
+      session.cookies.delete(visitorIdCookie);
+      session.cookies.delete(visitorSessionCookie);
       return session;
     }
     return response(data, result.status);
