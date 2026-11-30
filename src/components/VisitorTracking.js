@@ -73,6 +73,8 @@ export default function VisitorTracking() {
         if (productMatch) void trackMemberEvent('view_item', { productSlug: productMatch[1] }, { pagePath: path });
         const categoryMatch = /^\/categories\/([^/]+)/.exec(path);
         if (categoryMatch) void trackMemberEvent('view_category', { categorySlug: categoryMatch[1] }, { pagePath: path });
+        if (path === '/cart') void trackMemberEvent('view_cart', {}, { pagePath: path });
+        if (path === '/weekly-basket') void trackMemberEvent('view_weekly_basket', {}, { pagePath: path });
       } catch {
         // Tracking must never interrupt storefront navigation.
       }
