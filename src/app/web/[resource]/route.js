@@ -96,10 +96,15 @@ async function forward(request, { params }) {
     } else if (method !== 'GET') {
       body = contentType === 'multipart/form-data' ? await request.formData() : await request.text();
     }
+    const trackingHeaders = resource === 'orders' && method === 'POST' ? {
+      ...(request.cookies.get(visitorIdCookie)?.value && { 'X-Dehaat-Visitor-Id': request.cookies.get(visitorIdCookie).value }),
+      ...(request.cookies.get(visitorSessionCookie)?.value && { 'X-Dehaat-Session-Id': request.cookies.get(visitorSessionCookie).value }),
+    } : undefined;
     const result = await partnerBackend(route, {
       method, query: request.nextUrl.search,
       token: requiresSession ? token : undefined,
       body,
+      headers: trackingHeaders,
     });
     if (resource === 'login' && !result.ok) {
       const code = loginProblem(result.status);
