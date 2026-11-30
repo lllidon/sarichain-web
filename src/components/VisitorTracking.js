@@ -50,9 +50,8 @@ export default function VisitorTracking() {
               if (!response.ok) throw new Error('Session initialization failed');
               return response.json();
             });
-          sessionRequests.current.set(locationKey, pending);
           if (sessionRequests.current.size > 8) sessionRequests.current.clear();
-          sessionRequests.current.set(pathname, pending);
+          sessionRequests.current.set(locationKey, pending);
         }
         const next = await pending;
         if (cancelled) return;
