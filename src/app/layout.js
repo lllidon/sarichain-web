@@ -1,5 +1,6 @@
 import '@fortawesome/fontawesome-svg-core/styles.css';
 import '../App.css';
+import Footer from '../components/Footer';
 
 export const metadata = {
   title: {
@@ -18,7 +19,7 @@ export default function RootLayout({ children }) {
   return (
     <html lang="fa" dir="rtl">
       <body>
-        <div className="App">{children}</div>
+        <div className="App">{children}<Footer /></div>
       </body>
     </html>
   );
