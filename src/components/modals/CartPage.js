@@ -13,6 +13,7 @@ import { useCartCommands, useCatalogCart } from './cartStore';
 import { displayCart } from './cartPresentation';
 import CartNotices from './CartNotices';
 import { useAccountWeeklyBasket } from './AccountWeeklyBasketProvider';
+import { trackMemberEvent } from '../../lib/visitorTracking';
 import './cart.css';
 
 const number = new Intl.NumberFormat('fa-IR');
@@ -228,6 +229,7 @@ export default function CartPage({ initialMessage = '' }) {
     setBusy(true);
     setMessage('');
     setLoginNeeded(false);
+    void trackMemberEvent('checkout_started', { cartType: 'regular', resultCount: items.length }, { pagePath: '/cart' });
     try {
       const result = await submitOrder(items.map(item => ({
         productId: item.productId, quantity: item.quantity, unitId: item.pack.id, offerId: item.offerId,
