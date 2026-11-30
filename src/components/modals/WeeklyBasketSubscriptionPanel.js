@@ -86,6 +86,7 @@ export default function WeeklyBasketSubscriptionPanel({ enabled }) {
 
   async function submit(event) {
     event.preventDefault();
+    if (subscription?.status === 'paused') { setError('برای ویرایش برنامه ابتدا اشتراک را ادامه دهید.'); return; }
     setBusy(true); setError(''); setNotice('');
     try {
       const body = { frequency, weekdays: frequency === 'daily' ? [] : weekdays, deliveryTime, addressId, deliveryMethod, deliverySlot };
@@ -179,8 +180,8 @@ export default function WeeklyBasketSubscriptionPanel({ enabled }) {
           </select>
         </label>
         <div className="weekly-subscription-actions">
-          <button type="submit" disabled={busy || !addressId || (frequency === 'weekly' && weekdays.length !== 1) || (frequency === 'twice_weekly' && weekdays.length !== 2)}>
-            {busy ? 'در حال ثبت…' : subscription?.status === 'active' ? 'ذخیره برنامه' : 'فعال‌سازی اشتراک'}
+          <button type="submit" disabled={busy || subscription?.status === 'paused' || !addressId || (frequency === 'weekly' && weekdays.length !== 1) || (frequency === 'twice_weekly' && weekdays.length !== 2)}>
+            {busy ? 'در حال ثبت…' : subscription?.status === 'paused' ? 'ابتدا اشتراک را ادامه دهید' : subscription?.status === 'active' ? 'ذخیره برنامه' : 'فعال‌سازی اشتراک'}
           </button>
           {subscription?.status === 'active' && <button type="button" className="secondary" disabled={busy}
             onClick={() => action('pause', 'اشتراک موقتاً متوقف شد.')}>توقف موقت</button>}
