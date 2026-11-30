@@ -121,7 +121,7 @@ flowchart TD
 
 ## Change-impact guide
 - Homepage sections and composition: `src/app/(home)/page.js` and colocated `home.css`.
-- Global metadata, RTL and root styling: `src/app/layout.js`, `src/App.css`.
+- Global metadata, RTL and root styling: `src/app/layout.js`, `src/App.css`. The shared `src/components/Footer.js` is rendered once from the root layout on every page; page-specific footers were removed from the homepage and storefront layout. Its Dehaat contact details, social handles and copyright are maintained in that component. The footer uses the monochrome white asset `public/img/sarichain-logo-white.svg`, styled in `src/components/Footer.css`.
 - Storefront route composition: `src/app/(storefront)/`; product behavior: `src/components/Products/`.
 - Partner portal: `src/app/(workspace)/partners/page.js` and `src/components/Partners/`.
 - Cart behavior/state: `src/components/modals/`, `src/components/Products/cartData.js`, `src/lib/accountCart.js`.
