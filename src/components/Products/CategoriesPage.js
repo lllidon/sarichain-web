@@ -149,6 +149,7 @@ export default function CategoriesPage({ initialCategory = 'all', initialDetail 
     changeFilter(setCategory, id);
     setExpandedPath(path);
     setDetail('');
+    if (id !== 'all') void trackMemberEvent('view_category', { categoryId: id }, { pagePath: '/categories' });
   }
 
   function toggleCategoryPath(path) {
