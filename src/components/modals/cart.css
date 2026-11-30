@@ -308,103 +308,96 @@
   .weekly-bulk-toolbar > button { width:100%; }
 }
 
-/* Weekly basket: recommendations on the right, products on the left */
+/* Weekly basket workspace: offers 20%, basket 40%, subscription manager 30% */
 .weekly-layout {
-  display:grid;
-  grid-template-columns:minmax(230px,270px) minmax(0,1fr);
-  align-items:start;
-  gap:22px;
-  margin-top:26px;
+  display: grid;
+  direction: ltr;
+  grid-template-columns: minmax(0, 20fr) minmax(0, 40fr) minmax(290px, 30fr);
+  align-items: start;
+  justify-content: space-between;
+  gap: 18px;
+  margin-top: 26px;
 }
+.weekly-layout > * { direction: rtl; min-width: 0; }
 .weekly-suggestions-sidebar {
-  min-width:0;
-  padding:15px;
-  border:1px solid var(--weekly-line);
-  border-radius:15px;
-  background:#fff;
-  box-shadow:0 5px 18px #1a382208;
+  min-width: 0;
+  padding: 15px;
+  border: 1px solid var(--weekly-line);
+  border-radius: 15px;
+  background: #fff;
+  box-shadow: 0 5px 18px #1a382208;
 }
-.weekly-suggestions-sidebar .weekly-suggestion-section { margin:0; }
-.weekly-suggestions-sidebar .weekly-section-heading {
-  display:block;
-  margin-bottom:13px;
-}
-.weekly-suggestions-sidebar .weekly-section-heading h2 { font-size:17px; }
-.weekly-suggestions-sidebar .weekly-section-heading > p {
-  margin-top:7px;
-  font-size:11px;
-  line-height:1.8;
-}
-.weekly-suggestions-sidebar .weekly-suggestion-grid {
-  grid-template-columns:minmax(0,1fr);
-  gap:10px;
-}
+.weekly-suggestions-sidebar .weekly-suggestion-section { margin: 0; }
+.weekly-suggestions-sidebar .weekly-section-heading { display: block; margin-bottom: 13px; }
+.weekly-suggestions-sidebar .weekly-section-heading h2 { font-size: 17px; }
+.weekly-suggestions-sidebar .weekly-section-heading > p { margin-top: 7px; font-size: 11px; line-height: 1.8; }
+.weekly-suggestions-sidebar .weekly-suggestion-grid { grid-template-columns: minmax(0,1fr); gap: 10px; }
 .weekly-suggestions-sidebar .weekly-suggestion-card {
-  min-height:0;
-  grid-template-columns:38px minmax(0,1fr);
-  gap:9px;
-  padding:12px;
-  border-radius:11px;
+  min-height: 0;
+  grid-template-columns: 38px minmax(0,1fr);
+  gap: 9px;
+  padding: 12px;
+  border-radius: 11px;
 }
 .weekly-suggestions-sidebar .weekly-suggestion-icon {
-  width:36px;
-  height:36px;
-  border-radius:10px;
-  font-size:15px;
+  width: 36px; height: 36px; border-radius: 10px; font-size: 15px;
 }
-.weekly-suggestions-sidebar .weekly-suggestion-card h3 { font-size:13px; }
-.weekly-suggestions-sidebar .weekly-suggestion-card p { font-size:10px; }
-.weekly-suggestions-sidebar .weekly-suggestion-card > a {
-  grid-column:2;
-  font-size:10px;
-}
+.weekly-suggestions-sidebar .weekly-suggestion-card h3 { font-size: 13px; }
+.weekly-suggestions-sidebar .weekly-suggestion-card p { font-size: 10px; }
+.weekly-suggestions-sidebar .weekly-suggestion-card > a { grid-column: 2; font-size: 10px; }
 .weekly-suggestions-sidebar .weekly-coming-soon {
-  position:static;
-  grid-column:2;
-  justify-self:start;
-  margin-top:3px;
+  position: static; grid-column: 2; justify-self: start; margin-top: 3px;
 }
-.weekly-products-main { min-width:0; }
-.weekly-products-main .weekly-products-section { margin-top:0; }
-.weekly-products-main .weekly-section-heading h2 { font-size:20px; }
-.weekly-products-main .weekly-product-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
-.weekly-product-media { height:158px; padding:12px; overflow:hidden; }
-.weekly-product-image {
-  min-width:0;
-  min-height:0;
-  overflow:hidden;
+.weekly-products-main { min-width: 0; }
+.weekly-products-main .weekly-products-section { margin-top: 0; }
+.weekly-products-main .weekly-section-heading h2 { font-size: 20px; }
+.weekly-products-main .weekly-product-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.weekly-subscription-panel {
+  min-width: 0;
+  margin: 0;
+  padding: 18px;
+  position: sticky;
+  top: 14px;
+  max-height: calc(100vh - 28px);
+  overflow: auto;
+  border-radius: 16px;
 }
-.weekly-product-image img {
-  display:block;
-  width:auto !important;
-  height:auto !important;
-  max-width:145px !important;
-  max-height:132px !important;
-  object-fit:contain;
-  mix-blend-mode:multiply;
-}
-@media(max-width:1120px) {
-  .weekly-layout { grid-template-columns:minmax(210px,240px) minmax(0,1fr); gap:15px; }
-  .weekly-products-main .weekly-product-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.weekly-subscription-panel .weekly-subscription-heading { display: block; margin-bottom: 14px; }
+.weekly-subscription-panel .weekly-subscription-heading h2 { font-size: 1.12rem; }
+.weekly-subscription-panel .weekly-subscription-heading p { font-size: .82rem; }
+.weekly-subscription-panel .weekly-subscription-next { display: grid; gap: 7px; margin: 12px 0; }
+.weekly-subscription-panel .weekly-subscription-form { grid-template-columns: minmax(0,1fr); gap: 10px; }
+.weekly-subscription-panel .weekly-subscription-days { gap: 8px 10px; }
+.weekly-subscription-panel .weekly-subscription-days label { font-size: .78rem; }
+.weekly-subscription-panel .weekly-subscription-actions { display: grid; grid-template-columns: 1fr; }
+.weekly-subscription-panel .weekly-subscription-actions button { width: 100%; }
+.weekly-subscription-panel .weekly-subscription-occurrence { align-items: flex-start; }
+@media(max-width:1180px) {
+  .weekly-layout { grid-template-columns: minmax(190px, 1fr) minmax(0, 2fr); gap: 15px; }
+  .weekly-subscription-panel { position: static; grid-column: 1 / -1; max-height: none; }
+  .weekly-subscription-panel .weekly-subscription-form { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .weekly-subscription-panel .weekly-subscription-actions { display: flex; }
+  .weekly-subscription-panel .weekly-subscription-actions button { width: auto; }
 }
 @media(max-width:760px) {
-  .weekly-layout { grid-template-columns:minmax(0,1fr); gap:17px; margin-top:18px; }
-  .weekly-suggestions-sidebar { order:0; }
-  .weekly-products-main { order:1; }
-  .weekly-suggestions-sidebar .weekly-suggestion-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
-  .weekly-suggestions-sidebar .weekly-suggestion-card {
-    grid-template-columns:minmax(0,1fr);
-    align-content:start;
-    gap:7px;
-  }
+  .weekly-layout { grid-template-columns: minmax(0,1fr); gap: 17px; margin-top: 18px; }
+  .weekly-suggestions-sidebar { order: 0; }
+  .weekly-products-main { order: 1; }
+  .weekly-subscription-panel { order: 2; grid-column: auto; }
+  .weekly-suggestions-sidebar .weekly-suggestion-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .weekly-suggestions-sidebar .weekly-suggestion-card { grid-template-columns: minmax(0,1fr); align-content: start; gap: 7px; }
   .weekly-suggestions-sidebar .weekly-suggestion-card > a,
-  .weekly-suggestions-sidebar .weekly-coming-soon { grid-column:1; }
-  .weekly-products-main .weekly-product-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
-  .weekly-product-media { height:145px; }
-  .weekly-product-image img { max-width:125px !important; max-height:118px !important; }
+  .weekly-suggestions-sidebar .weekly-coming-soon { grid-column: 1; }
+  .weekly-products-main .weekly-product-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .weekly-product-media { height: 145px; }
+  .weekly-product-image img { max-width: 125px !important; max-height: 118px !important; }
+  .weekly-subscription-panel .weekly-subscription-form { grid-template-columns: minmax(0,1fr); }
 }
 @media(max-width:560px) {
-  .weekly-suggestions-sidebar .weekly-suggestion-grid { grid-template-columns:minmax(0,1fr); }
+  .weekly-suggestions-sidebar .weekly-suggestion-grid { grid-template-columns: minmax(0,1fr); }
+  .weekly-subscription-panel .weekly-subscription-actions { display: flex; flex-direction: column; }
+  .weekly-subscription-panel .weekly-subscription-actions button { width: 100%; }
+}  .weekly-suggestions-sidebar .weekly-suggestion-grid { grid-template-columns:minmax(0,1fr); }
   .weekly-suggestions-sidebar .weekly-suggestion-card {
     grid-template-columns:38px minmax(0,1fr);
     align-items:start;
