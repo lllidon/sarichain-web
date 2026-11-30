@@ -18,14 +18,22 @@ export async function POST(request) {
   const existingVisitor = request.cookies.get(visitorIdCookie)?.value;
   const existingSession = request.cookies.get(visitorSessionCookie)?.value;
   const isUuid = value => typeof value === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
-  const visitorId = isUuid(existingVisitor) ? existingVisitor : randomUUID();
-  const sessionId = isUuid(existingSession) ? existingSession : randomUUID();
+  const hasValidPair = isUuid(existingVisitor) && isUuid(existingSession);
+  let visitorId = hasValidPair ? existingVisitor : randomUUID();
+  let sessionId = hasValidPair ? existingSession : randomUUID();
   const token = request.cookies.get(partnerSessionCookie)?.value;
 
   try {
-    const upstream = await partnerBackend('/web/tracking/session/start', {
+    let upstream = await partnerBackend('/web/tracking/session/start', {
       method: 'POST', token, body: JSON.stringify({ visitorId, sessionId }),
     });
+    if (upstream.status === 409) {
+      visitorId = randomUUID();
+      sessionId = randomUUID();
+      upstream = await partnerBackend('/web/tracking/session/start', {
+        method: 'POST', token, body: JSON.stringify({ visitorId, sessionId }),
+      });
+    }
     const data = await upstream.json().catch(() => null);
     if (!upstream.ok) return NextResponse.json(data ?? { message: 'نشست ثبت نشد.' }, {
       status: upstream.status, headers: { 'Cache-Control': 'private, no-store' },
@@ -37,8 +45,8 @@ export async function POST(request) {
     const cookieOptions = {
       httpOnly: true, sameSite: 'lax', secure: request.nextUrl.protocol === 'https:', path: '/',
     };
-    if (!isUuid(existingVisitor)) result.cookies.set(visitorIdCookie, visitorId, cookieOptions);
-    if (!isUuid(existingSession)) result.cookies.set(visitorSessionCookie, sessionId, cookieOptions);
+    if (!hasValidPair || visitorId !== existingVisitor) result.cookies.set(visitorIdCookie, visitorId, cookieOptions);
+    if (!hasValidPair || sessionId !== existingSession) result.cookies.set(visitorSessionCookie, sessionId, cookieOptions);
     return result;
   } catch {
     return NextResponse.json({ message: 'ثبت نشست در دسترس نیست.' }, { status: 502 });
