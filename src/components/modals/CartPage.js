@@ -95,7 +95,8 @@ function DeliveryOptions({ options, selected, setSelected, date, setDate, slot, 
               : <><small>تحویل برآوردی {showDate((method.windows.find(window => window.dispatchDate === date) ?? method.windows[0]).deliveryDate)}</small><small>زمان تخمینی است و پس از تأیید ظرفیت حمل قطعی می‌شود.</small></>}
             <small>{method.routeLabel}{method.id !== 'pickup_at_farm' ? ' · حدود ' + number.format(method.distanceKm) + ' کیلومتر' : ''}</small>
             {method.id === 'pickup_at_farm'
-              ? <small>بدون هزینه حمل؛ دریافت حضوری از محل تولیدکنندگان سفارش</small>
+              ? <><small>بدون هزینه حمل؛ دریافت حضوری از محل تولیدکنندگان سفارش</small>
+                {method.pickupLocations?.map((location, index) => <small key={location.label + index}>محل دریافت {number.format(index + 1)}: {location.label}</small>)}</>
               : <><small>{method.routingPending ? 'فاصله تخمینی؛ مسیریابی جاده‌ای در دسترس نیست' : 'برآورد بر اساس مسیر جاده‌ای'}</small>
                 <small>حمل: {formatPrice(cost(method.breakdown.transportKar))}{method.breakdown.coldChainKar > 0 ? ` · زنجیره سرد: ${formatPrice(cost(method.breakdown.coldChainKar))}` : ''}{method.breakdown.handlingKar > 0 ? ` · تجمیع: ${formatPrice(cost(method.breakdown.handlingKar))}` : ''}{method.fragile ? ' · بار حساس' : ''}</small></>}
             {saving > 0 && method.id !== 'pickup_at_farm' && <small className="checkout-savings">{formatPrice(cost(saving))} صرفه‌جویی نسبت به ارسال سریع</small>}
@@ -174,13 +175,16 @@ export default function CartPage({ initialMessage = '' }) {
     if (!hasItems) return;
     const controller = new AbortController();
     setOptions(null); setFailed(false); setQuoteError('');
-    const quoteRequest = destination && Number.isFinite(Number(destination.latitude)) && Number.isFinite(Number(destination.longitude))
-      ? fetch('/web/delivery-options', {
-          method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ items: JSON.parse(quoteSignature), destination: { latitude: Number(destination.latitude), longitude: Number(destination.longitude) } }),
-          signal: AbortSignal.any([controller.signal, AbortSignal.timeout(20000)]),
-        })
-      : fetch('/web/delivery-options', { cache: 'no-store', signal: controller.signal });
+    const quotePayload = {
+      items: JSON.parse(quoteSignature),
+      ...(destination && Number.isFinite(Number(destination.latitude)) && Number.isFinite(Number(destination.longitude))
+        ? { destination: { latitude: Number(destination.latitude), longitude: Number(destination.longitude) } } : {}),
+    };
+    const quoteRequest = fetch('/web/delivery-options', {
+      method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(quotePayload),
+      signal: AbortSignal.any([controller.signal, AbortSignal.timeout(20000)]),
+    });
     quoteRequest.then(async response => {
       const result = await response.json().catch(() => ({}));
       if (!response.ok) throw Error(Array.isArray(result.message) ? result.message.join('، ') : result.message || 'محاسبه هزینه حمل انجام نشد.');
