@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { Component, useState } from 'react';
 import Link from 'next/link';
 import TransportBulletin from './TransportBulletin';
 import InspectionOpportunitiesBoard from './InspectionOpportunitiesBoard';
@@ -13,6 +13,29 @@ const serviceLabels = {
   labor: 'نیروی کار',
   other: 'سایر خدمات',
 };
+
+class ActivitiesPanelBoundary extends Component {
+  state = { hasError: false };
+
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+
+  componentDidCatch(error) {
+    console.error('[partner-activities] Panel render failed:', error);
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return <div className="partner-activities-error" role="alert">
+        <span aria-hidden="true">!</span>
+        <p>نمایش این بخش با خطا روبه‌رو شد. می‌توانید فقط همین بخش را دوباره بارگذاری کنید.</p>
+        <button type="button" onClick={() => this.setState({ hasError: false })}>تلاش دوباره</button>
+      </div>;
+    }
+    return this.props.children;
+  }
+}
 
 const tabMeta = {
   inspection: { icon: '⌖', description: 'فرصت‌های نظارت و ارزیابی کیفیت' },
@@ -83,8 +106,9 @@ export default function ActivitiesWorkspace({ profile = {}, transportItems = [],
         </button>)}
       </nav>
 
-      <div className="partner-activities-panel" id="partner-activities-panel" role="tabpanel"
-        aria-labelledby={'partner-activities-tab-' + activeTab.id}>
+      <ActivitiesPanelBoundary>
+        <div className="partner-activities-panel" id="partner-activities-panel" role="tabpanel"
+          aria-labelledby={'partner-activities-tab-' + activeTab.id}>
         {active === 'inspection' && <InspectionOpportunitiesBoard/>}
         {active === 'transport' && (!profile?.capabilities?.drive
           ? <section className="partner-activities-gate">
@@ -113,7 +137,8 @@ export default function ActivitiesWorkspace({ profile = {}, transportItems = [],
             <span key={type}>{serviceLabels[type] || type}</span>)}</div>
           <p>در حال حاضر مأموریت اجرایی قابل پذیرش برای این حوزه‌ها در سامانه ثبت نشده است. با فعال شدن گردش‌کار هر خدمت، فرصت‌های مرتبط در همین بخش نمایش داده می‌شوند.</p>
         </section>}
-      </div>
+        </div>
+      </ActivitiesPanelBoundary>
     </section>
   </div>;
 }
