@@ -122,6 +122,8 @@ export default function TransportBulletin({ items = [], marketplaceError = '' })
     interprovincial: safeItems.filter(order => order.quote.category === 'interprovincial'),
   }), [safeItems]);
   const marketplaceOrders = safeItems.filter(order => order.kind === 'marketplace_order');
+  const availableMarketplaceOrders = marketplaceOrders.filter(order => order.status === 'ready_for_pickup');
+  const assignedMarketplaceOrders = marketplaceOrders.filter(order => ['driver_assigned', 'in_transit'].includes(order.status));
   const selectedReal = realByCategory[active];
   const visible = selectedReal;
   const allStops = useMemo(() => visible.flatMap(order => order.stops || []), [visible]);
@@ -136,14 +138,24 @@ export default function TransportBulletin({ items = [], marketplaceError = '' })
       <strong>دریافت سفارش‌های فروشگاهی ناموفق بود</strong><span>{marketplaceError}</span>
     </div>}
     <section className="marketplace-driver-section">
-      <header><div><h2>سفارش‌های فروشگاهی آماده حمل</h2><p>سفارش‌هایی که تولیدکنندگان آماده بارگیری کرده‌اند؛ پس از تحویل، کد مشتری را برای تسویه وارد کنید.</p></div><b>{number.format(marketplaceOrders.length)} سفارش</b></header>
-      {marketplaceOrders.length > 0
+      <header><div><h2>سفارش‌های آماده پذیرش</h2><p>سفارش‌هایی که تولیدکنندگان آماده بارگیری کرده‌اند و هنوز به راننده‌ای واگذار نشده‌اند.</p></div><b>{number.format(availableMarketplaceOrders.length)} سفارش</b></header>
+      {availableMarketplaceOrders.length > 0
         ? <>
-            {marketplaceOrders.some(order => Array.isArray(order.stops) && order.stops.length > 0) &&
-              <TransportStopsMap stops={marketplaceOrders.flatMap(order => order.stops || [])} routes={marketplaceOrders.map(order => order.stops || [])} />}
-            <div className="marketplace-driver-grid">{marketplaceOrders.map(order => <MarketplaceOrderCard key={order._id} order={order} />)}</div>
+            {availableMarketplaceOrders.some(order => Array.isArray(order.stops) && order.stops.length > 0) &&
+              <TransportStopsMap stops={availableMarketplaceOrders.flatMap(order => order.stops || [])} routes={availableMarketplaceOrders.map(order => order.stops || [])} />}
+            <div className="marketplace-driver-grid">{availableMarketplaceOrders.map(order => <MarketplaceOrderCard key={order._id} order={order} />)}</div>
           </>
-        : <div className="partner-empty"><p>در حال حاضر سفارش فروشگاهیِ آماده بارگیری با پرداخت تأییدشده و اعتبار امانی قابل واگذاری به حساب شما وجود ندارد.</p></div>}
+        : <div className="partner-empty"><p>در حال حاضر سفارش فروشگاهیِ آماده پذیرش با پرداخت تأییدشده و اعتبار امانی وجود ندارد.</p></div>}
+    </section>
+    <section className="marketplace-driver-section marketplace-driver-active-section">
+      <header><div><h2>فعالیت‌های در دست اجرا</h2><p>سفارش‌هایی که به شما واگذار شده‌اند؛ زمان بارگیری، دریافت کالا و تحویل به مشتری را از همین بخش پیگیری کنید.</p></div><b>{number.format(assignedMarketplaceOrders.length)} فعالیت</b></header>
+      {assignedMarketplaceOrders.length > 0
+        ? <>
+            {assignedMarketplaceOrders.some(order => Array.isArray(order.stops) && order.stops.length > 0) &&
+              <TransportStopsMap stops={assignedMarketplaceOrders.flatMap(order => order.stops || [])} routes={assignedMarketplaceOrders.map(order => order.stops || [])} />}
+            <div className="marketplace-driver-grid">{assignedMarketplaceOrders.map(order => <MarketplaceOrderCard key={order._id} order={order} />)}</div>
+          </>
+        : <div className="partner-empty"><p>هنوز سفارشی به شما واگذار نشده است. پس از پذیرش سفارش، آن را در همین قسمت مشاهده می‌کنید.</p></div>}
     </section>
     <nav className="transport-route-tabs" aria-label="دسته‌بندی مسیرها">
       {tabs.map(tab => <button key={tab.id} type="button" className={active === tab.id ? 'active' : ''} aria-pressed={active === tab.id} onClick={() => setActive(tab.id)}>

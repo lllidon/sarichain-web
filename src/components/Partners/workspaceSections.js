@@ -1,5 +1,6 @@
 export const sections = {
   overview: { label: 'داشبورد', icon: 'grid' },
+  activities: { label: 'فعالیت‌ها', icon: 'activities' },
   wallet: { label: 'کیف پول کارسا', icon: 'wallet' },
   orders: { label: 'خریدهای من', icon: 'orders' },
   fulfillment: { label: 'سفارش‌های قابل پردازش', icon: 'fulfillment' },

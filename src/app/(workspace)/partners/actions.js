@@ -229,7 +229,12 @@ export async function acceptMarketplaceOrder(formData) {
     });
   } catch { redirect(partnerHref('activities') + '&result=error'); }
   if (response.status === 401) redirect('/partners');
-  redirect(partnerHref('activities') + '&result=' + (response.ok ? 'driverAccepted' : response.status === 409 ? 'conflict' : 'error'));
+  const result = response.ok ? 'driverAccepted'
+    : response.status === 400 ? 'invalid'
+      : response.status === 403 ? 'forbidden'
+        : response.status === 404 ? 'notFound'
+          : response.status === 409 ? 'conflict' : 'error';
+  redirect(partnerHref('activities') + '&result=' + result);
 }
 
 export async function pickupMarketplaceOrder(formData) {
@@ -242,7 +247,11 @@ export async function pickupMarketplaceOrder(formData) {
     response = await partnerBackend('/web/workspace/driver/orders/' + orderId + '/pickup', { token, method: 'PATCH' });
   } catch { redirect(partnerHref('activities') + '&result=error'); }
   if (response.status === 401) redirect('/partners');
-  redirect(partnerHref('activities') + '&result=' + (response.ok ? 'driverPickup' : response.status === 409 ? 'conflict' : 'error'));
+  const result = response.ok ? 'driverPickup'
+    : response.status === 403 ? 'forbidden'
+      : response.status === 404 ? 'notFound'
+        : response.status === 409 ? 'conflict' : 'error';
+  redirect(partnerHref('activities') + '&result=' + result);
 }
 
 export async function completeMarketplaceOrder(formData) {
@@ -261,7 +270,12 @@ export async function completeMarketplaceOrder(formData) {
     });
   } catch { redirect(partnerHref('activities') + '&result=error'); }
   if (response.status === 401) redirect('/partners');
-  redirect(partnerHref('activities') + '&result=' + (response.ok ? 'driverDelivered' : response.status === 400 ? 'codeInvalid' : response.status === 409 ? 'conflict' : 'error'));
+  const result = response.ok ? 'driverDelivered'
+    : response.status === 400 ? 'codeInvalid'
+      : response.status === 403 ? 'forbidden'
+        : response.status === 404 ? 'notFound'
+          : response.status === 409 ? 'conflict' : 'error';
+  redirect(partnerHref('activities') + '&result=' + result);
 }
 
 export async function importProductOffers(formData) {
