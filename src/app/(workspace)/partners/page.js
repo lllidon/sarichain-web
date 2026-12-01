@@ -93,10 +93,6 @@ export default async function PartnersPage({ searchParams }) {
     if (transportResult?.ok) {
       const payload = await transportResult.json();
       activitiesData.transportItems = Array.isArray(payload.items) ? payload.items : [];
-    } else {
-      const problem = await transportResult?.json().catch(() => null);
-      activitiesData.transportError = typeof problem?.message === 'string'
-        ? problem.message : 'دریافت مأموریت‌های حمل مستقل انجام نشد.';
     }
     if (marketplaceResult?.ok) {
       const payload = await marketplaceResult.json();
