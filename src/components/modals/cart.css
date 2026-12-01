@@ -397,19 +397,7 @@
   .weekly-suggestions-sidebar .weekly-suggestion-grid { grid-template-columns: minmax(0,1fr); }
   .weekly-subscription-panel .weekly-subscription-actions { display: flex; flex-direction: column; }
   .weekly-subscription-panel .weekly-subscription-actions button { width: 100%; }
-}  .weekly-suggestions-sidebar .weekly-suggestion-grid { grid-template-columns:minmax(0,1fr); }
-  .weekly-suggestions-sidebar .weekly-suggestion-card {
-    grid-template-columns:38px minmax(0,1fr);
-    align-items:start;
-  }
-  .weekly-suggestions-sidebar .weekly-suggestion-card > a,
-  .weekly-suggestions-sidebar .weekly-coming-soon { grid-column:2; }
-  .weekly-products-main .weekly-product-grid { grid-template-columns:minmax(0,1fr); }
-  .weekly-product-card { grid-template-columns:104px minmax(0,1fr); }
-  .weekly-product-media { min-height:165px; height:100%; }
-  .weekly-product-image img { max-width:88px !important; max-height:105px !important; }
 }
-
 .checkout-destination { display:grid; gap:9px; margin:12px 0 16px; padding:12px; border:1px solid var(--cart-border); border-radius:12px; background:#fbfcf9; }
 .checkout-destination > strong { color:var(--cart-ink); font-size:13px; }
 .checkout-destination > p { margin:0; color:var(--cart-muted); font-size:11px; line-height:1.8; }
