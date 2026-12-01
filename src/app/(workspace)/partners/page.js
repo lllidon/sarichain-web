@@ -84,7 +84,7 @@ export default async function PartnersPage({ searchParams }) {
   }
   if (section === 'activities' && serviceTypes.includes('driver')) {
     try {
-      const result = await partnerBackend('/web/transport-orders', { token });
+      const result = await partnerBackend('/web/transport-orders', { token, signal: AbortSignal.timeout(4500) });
       if (result.status === 401) return <PartnerProfile returnToCart={returnToCart} initialMessage="نشست پایان یافته است. دوباره وارد شوید." />;
       if (result.ok) {
         const payload = await result.json();
@@ -116,13 +116,13 @@ export default async function PartnersPage({ searchParams }) {
   const sidebarCountRequests = await Promise.all([
     section === 'overview' && overviewData?.sellerOrders
       ? Promise.resolve(overviewData.sellerOrders)
-      : partnerBackend('/web/workspace/seller-orders', { token, query: 'page=1&limit=1&status=active' })
+      : partnerBackend('/web/workspace/seller-orders', { token, query: 'page=1&limit=1&status=active', signal: AbortSignal.timeout(3000) })
         .then(async response => response.ok ? response.json() : null).catch(() => null),
-    partnerBackend('/web/inspections', { token })
+    partnerBackend('/web/inspections', { token, signal: AbortSignal.timeout(3000) })
       .then(async response => response.ok ? response.json() : null).catch(() => null),
     serviceTypes.includes('driver')
       ? (section === 'activities' ? Promise.resolve({ items: activitiesData.transportItems })
-        : partnerBackend('/web/transport-orders', { token })
+        : partnerBackend('/web/transport-orders', { token, signal: AbortSignal.timeout(3000) })
           .then(async response => response.ok ? response.json() : null).catch(() => null))
       : Promise.resolve(null),
   ]);
