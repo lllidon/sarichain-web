@@ -55,7 +55,7 @@ export async function leaveWorkspace() {
 function decimal(value, places) {
   if (typeof value !== 'string') return NaN;
   const normalized = value.trim().replace(/[۰-۹٠-٩]/g, digit => String(digit.charCodeAt(0) & 15)).replace('٫', '.');
-  return new RegExp('^\d+(?:\\.\d{1,' + places + '})?$').test(normalized) ? Number(normalized) : NaN;
+  return new RegExp('^\\d+(?:\\.\\d{1,' + places + '})?$').test(normalized) ? Number(normalized) : NaN;
 }
 
 export async function saveProductOffer(_state, formData) {
