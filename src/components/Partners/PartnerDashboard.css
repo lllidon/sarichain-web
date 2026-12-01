@@ -685,3 +685,40 @@
 .partner-order-confirmation p { margin:5px 0 0; color:var(--dash-muted); font-size:.74rem; line-height:1.8; }
 .partner-order-confirmation > bdi { padding:8px 14px; border:1px dashed #7ba88c; border-radius:9px; background:#fff; color:#174d3c; font-size:1.35rem; font-weight:900; letter-spacing:.16em; white-space:nowrap; }
 @media(max-width:520px) { .partner-order-confirmation { align-items:flex-start; flex-direction:column; } }
+
+.marketplace-driver-section { display:grid; gap:14px; margin:18px 0 24px; padding:16px; border:1px solid var(--dash-line); border-radius:15px; background:#f7faf8; }
+.marketplace-driver-section > header { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
+.marketplace-driver-section > header h2 { margin:0; font-size:1rem; }
+.marketplace-driver-section > header p { margin:5px 0 0; color:var(--dash-muted); font-size:.75rem; line-height:1.8; }
+.marketplace-driver-section > header > b { padding:5px 9px; border-radius:99px; background:#e8f1eb; color:var(--dash-brand); font-size:.72rem; white-space:nowrap; }
+.marketplace-driver-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr)); gap:12px; }
+.marketplace-driver-order { display:grid; gap:12px; min-width:0; padding:14px; border:1px solid var(--dash-line); border-radius:13px; background:#fff; }
+.marketplace-driver-order > header { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.marketplace-driver-order > header > div { display:grid; gap:3px; }
+.marketplace-driver-order > header small { color:var(--dash-muted); font-size:.68rem; }
+.marketplace-driver-order > header strong { font-size:.85rem; }
+.marketplace-driver-status { padding:5px 8px; border-radius:99px; background:#eaf3ed; color:#245d3e; font-size:.67rem; white-space:nowrap; }
+.marketplace-driver-status.status-driver_assigned { background:#edf1fa; color:#3e5580; }
+.marketplace-driver-status.status-in_transit { background:#fff2df; color:#885b1c; }
+.marketplace-driver-customer { display:flex; justify-content:space-between; gap:8px; padding:9px; border-radius:9px; background:#f7f9f7; font-size:.76rem; }
+.marketplace-driver-customer span { color:var(--dash-muted); }
+.marketplace-driver-items { display:grid; gap:7px; }
+.marketplace-driver-items > div { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:2px 8px; font-size:.75rem; }
+.marketplace-driver-items > div small { grid-column:1/-1; color:var(--dash-muted); font-size:.67rem; }
+.marketplace-driver-route { display:grid; gap:8px; }
+.marketplace-driver-route > div { display:flex; align-items:flex-start; gap:9px; }
+.marketplace-driver-route > div > span { flex:0 0 9px; width:9px; height:9px; margin-top:5px; border-radius:50%; background:#4d9b6c; }
+.marketplace-driver-route > div > span.dropoff { background:#4686bd; }
+.marketplace-driver-route > div > div { display:grid; gap:3px; min-width:0; }
+.marketplace-driver-route strong { font-size:.72rem; }
+.marketplace-driver-route small { color:var(--dash-muted); font-size:.66rem; line-height:1.7; }
+.marketplace-driver-fee { display:flex; justify-content:space-between; gap:8px; padding-top:9px; border-top:1px solid #edf1ee; font-size:.73rem; }
+.marketplace-driver-fee span { color:var(--dash-muted); }
+.marketplace-driver-fee strong { color:var(--dash-brand); }
+.marketplace-driver-action { display:grid; gap:9px; padding-top:10px; border-top:1px solid #edf1ee; }
+.marketplace-driver-action label { display:grid; gap:5px; color:var(--dash-muted); font-size:.7rem; }
+.marketplace-driver-action input,.marketplace-driver-action select { width:100%; min-width:0; padding:9px 10px; border:1px solid var(--dash-line); border-radius:8px; background:#fff; color:var(--dash-text); font:inherit; }
+.marketplace-driver-action button { width:100%; }
+.marketplace-driver-action p { margin:0; color:var(--dash-muted); font-size:.72rem; }
+.marketplace-driver-action > small { color:var(--dash-muted); font-size:.68rem; line-height:1.7; }
+@media(max-width:520px) { .marketplace-driver-section { padding:11px; } .marketplace-driver-section > header { flex-direction:column; } }
