@@ -32,7 +32,7 @@ function DetailRow({ label, value }) {
 }
 
 function InspectionDetails({ request, busy, error, onClose, onVolunteer }) {
-  const location = request.location || {};
+  const location = request.location && typeof request.location === 'object' ? request.location : {};
   const coordinatesAvailable = location.latitude != null && location.longitude != null;
   const area = [location.city, location.province].filter(Boolean).join('، ');
   return <div className="inspection-opportunity-modal-backdrop">
@@ -54,7 +54,7 @@ function InspectionDetails({ request, busy, error, onClose, onVolunteer }) {
           <DetailRow label="محدوده" value={area || null}/>
           <DetailRow label="زمان ثبت درخواست" value={formatDate(request.createdAt)}/>
         </div>
-        {request.availability?.length > 0 && <section className="inspection-opportunity-detail-section">
+        {Array.isArray(request.availability) && request.availability.length > 0 && <section className="inspection-opportunity-detail-section">
           <h3>زمان‌های پیشنهادی بازدید</h3>
           <div className="inspection-opportunity-detail-slots">
             {request.availability.map((slot, index) => <span key={index}>{slot.date} · {slot.startTime} تا {slot.endTime}</span>)}
@@ -129,7 +129,7 @@ export default function InspectionOpportunitiesBoard() {
   }
 
   const profile = data?.inspectorProfile;
-  const requests = data?.availableRequests || [];
+  const requests = Array.isArray(data?.availableRequests) ? data.availableRequests : [];
 
   return <section className="inspection-opportunities">
     <header className="inspection-opportunities-heading">
