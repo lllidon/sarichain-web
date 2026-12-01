@@ -154,6 +154,9 @@
 }
 .partner-offer-results small, .partner-offer-summary dt { color: var(--dash-muted); font-size: .78rem; overflow-wrap: anywhere; }
 .partner-offer-selected { padding: 8px 10px; background: #e5f2ea; border-radius: 8px; }
+.partner-price-range { display: block; margin-top: 4px; color: var(--dash-muted); font-size: .78rem; line-height: 1.7; }
+.partner-price-range.is-warning { color: #8a5a16; }
+.partner-price-range.is-error { color: #b42318; }
 .partner-offer-form button:disabled { opacity: .6; cursor: default; }
 .partner-offer-summary { margin-block: 10px; }
 .partner-offer-summary dd { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
