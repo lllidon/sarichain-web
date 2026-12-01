@@ -309,7 +309,7 @@ export async function updateSellerOrderStatus(formData) {
   const orderId = formData.get('orderId');
   const status = formData.get('status');
   if (typeof orderId !== 'string' || !/^[a-f0-9]{64}$/i.test(orderId) ||
-      !['accepted', 'preparing', 'ready', 'handed_over'].includes(status)) {
+      !['accepted', 'preparing', 'ready'].includes(status)) {
     redirect(partnerHref('fulfillment') + '&result=invalid');
   }
   let response;
