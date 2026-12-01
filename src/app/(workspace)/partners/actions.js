@@ -55,7 +55,7 @@ export async function leaveWorkspace() {
 function decimal(value, places) {
   if (typeof value !== 'string') return NaN;
   const normalized = value.trim().replace(/[۰-۹٠-٩]/g, digit => String(digit.charCodeAt(0) & 15)).replace('٫', '.');
-  return new RegExp('^\\d+(?:\\.\\d{1,' + places + '})?$').test(normalized) ? Number(normalized) : NaN;
+  return new RegExp('^\d+(?:\\.\d{1,' + places + '})?$').test(normalized) ? Number(normalized) : NaN;
 }
 
 export async function saveProductOffer(_state, formData) {
@@ -213,7 +213,7 @@ export async function acceptMarketplaceOrder(formData) {
   const loadingDate = formData.get('loadingDate');
   const loadingSlot = formData.get('loadingSlot');
   if (typeof orderId !== 'string' || !/^[a-f0-9]{64}$/i.test(orderId) ||
-      typeof loadingDate !== 'string' || !/^\\d{4}-\\d{2}-\\d{2}$/.test(loadingDate) ||
+      typeof loadingDate !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(loadingDate) ||
       !['morning', 'afternoon', 'evening'].includes(loadingSlot)) {
     redirect(partnerHref('bulletin') + '&result=invalid');
   }
@@ -246,7 +246,7 @@ export async function completeMarketplaceOrder(formData) {
   const orderId = formData.get('orderId');
   const confirmationCode = formData.get('confirmationCode');
   if (typeof orderId !== 'string' || !/^[a-f0-9]{64}$/i.test(orderId) ||
-      typeof confirmationCode !== 'string' || !/^\\d{6}$/.test(confirmationCode)) {
+      typeof confirmationCode !== 'string' || !/^\d{6}$/.test(confirmationCode)) {
     redirect(partnerHref('bulletin') + '&result=invalid');
   }
   let response;
