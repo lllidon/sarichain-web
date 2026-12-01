@@ -40,12 +40,17 @@ export default function LocationMap({ point, center, onPick }) {
   }, [onPick]);
 
   useEffect(() => {
-    if (!instance || !center) return;
+    if (!instance) return;
+    if (center === null) {
+      instance.map.setView([32.5, 53.5], 5, { animate: true });
+      return;
+    }
+    if (!center) return;
     const latitude = Number(center.latitude);
     const longitude = Number(center.longitude);
     if (!Number.isFinite(latitude) || Math.abs(latitude) > 90 || !Number.isFinite(longitude) || Math.abs(longitude) > 180) return;
     instance.map.setView([latitude, longitude], Number(center.zoom) || 13, { animate: true });
-  }, [instance, center?.latitude, center?.longitude, center?.zoom]);
+  }, [instance, center?.latitude, center?.longitude, center?.zoom, center]);
 
   useEffect(() => {
     if (!instance) return;
