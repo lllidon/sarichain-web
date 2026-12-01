@@ -87,7 +87,7 @@ export default function ProductOfferForm({ products, categories, brands, locatio
           {hasConfiguredPriceRange
             ? <small className="partner-price-range">محدوده مجاز عرضه: {karshaNumber.format(priceRange.min)} تا {karshaNumber.format(priceRange.max)} کارسا برای هر {selected.unit}</small>
             : <small className="partner-price-range">بازه پیش‌فرض سامانه: ۰ تا ۲ کارسا برای هر {selected.unit}</small>}
-          {Boolean(normalizedPrice) && hasPriceRange && !priceInRange &&
+          {Boolean(normalizedPrice) && !priceInRange &&
             <small className="partner-price-range is-error" role="alert">قیمت باید بین {karshaNumber.format(priceRange.min)} و {karshaNumber.format(priceRange.max)} کارسا باشد.</small>}
           <small>هر ۱ کارسا معادل ۱۰۰٬۰۰۰ تومان است.</small>
           {tomanEquivalent && <small className="partner-price-equivalent">معادل تقریبی: {tomanEquivalent} تومان</small>}
