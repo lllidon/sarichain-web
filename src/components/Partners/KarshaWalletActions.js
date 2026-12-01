@@ -6,6 +6,30 @@ import './KarshaWalletActions.css';
 
 const fmt = new Intl.NumberFormat('fa-IR');
 const precise = new Intl.NumberFormat('fa-IR', { maximumFractionDigits: 8 });
+
+const KARSA_SCALE = 100000000n;
+const RATE_SCALE = 100n;
+
+function previewDepositConversion(value, unit, rateValue) {
+  const rateMinor = BigInt(Math.round(Number(rateValue) * Number(RATE_SCALE)));
+  if (rateMinor <= 0n || !value) return null;
+  if (unit === 'TOMAN') {
+    if (!/^\\d+$/.test(value)) return null;
+    const toman = BigInt(value);
+    if (toman <= 0n) return null;
+    const atoms = (toman * KARSA_SCALE * RATE_SCALE) / rateMinor;
+    if (atoms <= 0n) return null;
+    return { amountToman: Number(toman), amountKarsa: Number(atoms) / Number(KARSA_SCALE) };
+  }
+  if (!/^\\d+(?:\\.\\d{1,8})?$/.test(value)) return null;
+  const [whole, fraction = ''] = value.split('.');
+  const atoms = BigInt(whole) * KARSA_SCALE + BigInt((fraction + '00000000').slice(0, 8));
+  if (atoms <= 0n) return null;
+  const denominator = KARSA_SCALE * RATE_SCALE;
+  const toman = (atoms * rateMinor + denominator / 2n) / denominator;
+  if (toman <= 0n) return null;
+  return { amountToman: Number(toman), amountKarsa: Number(atoms) / Number(KARSA_SCALE) };
+}
 const labels = {
   pending: 'در انتظار بررسی', paid: 'پرداخت شده', approved: 'تأیید شده',
   rejected: 'رد شده', cancelled: 'لغو شده', expired: 'منقضی شده',
@@ -66,11 +90,7 @@ export default function KarshaWalletActions() {
 
   const enteredAmount = amount.trim() === '' ? NaN : Number(amount);
   const rate = Number(summary?.rateTomanPerKarsha || 0);
-  const depositPreview = Number.isFinite(enteredAmount) && enteredAmount > 0 && rate > 0
-    ? amountUnit === 'KARSA'
-      ? { amountKarsa: enteredAmount, amountToman: Math.round(enteredAmount * rate) }
-      : { amountToman: enteredAmount, amountKarsa: Math.floor((enteredAmount / rate) * 100000000) / 100000000 }
-    : null;
+  const depositPreview = previewDepositConversion(amount, amountUnit, rate);
 
   async function deposit(event) {
     event.preventDefault();
