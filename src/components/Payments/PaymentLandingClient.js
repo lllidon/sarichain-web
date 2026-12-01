@@ -85,6 +85,7 @@ export default function PaymentLandingClient({ token: initialToken }) {
           </dl>
           {payment.testMode&&<div className="test-payment-disclaimer"><strong>پرداخت آزمایشی</strong><span>این محیط به بانک یا شبکه شتاب متصل نیست. تأیید پرداخت فقط برای آزمایش ثبت شارژ در سامانه است.</span></div>}
           {result&&<div className={'test-payment-alert '+(payment.status==='confirmed'?'success':'neutral')} role="status">{result}</div>}
+          {payment.status==='pending'&&!pending&&<div className="test-payment-alert neutral" role="status">مهلت این درخواست به پایان رسیده است؛ برای شارژ مجدد به کیف پول برگردید.</div>}
           {payment.status==='pending'&&<div className="test-payment-actions">
             <button type="button" className="test-payment-confirm" disabled={Boolean(busy)||!pending} onClick={()=>resolve('confirm')}>{busy==='confirm'?'در حال تأیید…':'پرداخت آزمایشی'}</button>
             <button type="button" className="test-payment-cancel" disabled={Boolean(busy)||!pending} onClick={()=>resolve('cancel')}>{busy==='cancel'?'در حال لغو…':'انصراف و لغو پرداخت'}</button>

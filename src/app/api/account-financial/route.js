@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { NextResponse } from 'next/server';
 import { partnerBackend, partnerSessionCookie } from '../../../lib/partnerBackend';
 
@@ -30,7 +31,7 @@ export async function POST(request) {
   if (!['deposit','withdrawal'].includes(op)) return reply({}, 404);
   try {
     const body = await request.text();
-    const idempotencyKey = request.headers.get('idempotency-key') || crypto.randomUUID();
+    const idempotencyKey = request.headers.get('idempotency-key') || randomUUID();
     const path = op === 'deposit' ? '/web/karsha/deposits' : '/web/karsha/withdrawals';
     const result = await partnerBackend(path, { token, method: 'POST', body, headers: { 'Idempotency-Key': idempotencyKey } });
     return reply(await result.json().catch(() => ({})), result.status);
