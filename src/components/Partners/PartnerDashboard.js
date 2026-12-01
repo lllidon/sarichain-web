@@ -277,8 +277,8 @@ function SellerOrderCard({ order }) {
     {step && <form action={updateSellerOrderStatus} className="seller-order-action">
       <input type="hidden" name="orderId" value={order.id}/>
       <input type="hidden" name="status" value={step[1]}/>
-      <button className="partner-primary" disabled={step[1] === 'preparing' && !order.allowedToPrepare}>
-        {step[1] === 'preparing' && !order.allowedToPrepare ? 'در انتظار تأیید سفارش یا پرداخت' : step[2] === 'در انتظار بررسی' ? 'پذیرش سفارش' : step[3]}
+      <button className="partner-primary" disabled={!order.allowedToPrepare}>
+        {!order.allowedToPrepare ? 'در انتظار تأیید پرداخت کارسای مشتری' : step[2] === 'در انتظار بررسی' ? 'پذیرش سفارش' : step[3]}
       </button>
     </form>}
     {order.status === 'ready' && <p className="seller-order-done"><FontAwesomeIcon icon={faCircleCheck}/> کالا آماده بارگیری است و در فهرست سفارش‌های رانندگان قرار گرفته است.</p>}
