@@ -17,7 +17,7 @@ const icons = {
   bulletin: faBullhorn, orchards: faLeaf, advisory: faMessage, profile: faUserPen, inspections: faClipboardCheck,
 };
 const feedback = {
-  saved: 'رکورد ثبت شد.', locationSaved: 'موقعیت بارگیری عرضه به‌روزرسانی شد.', locationError: 'به‌روزرسانی موقعیت بارگیری انجام نشد.', partial: 'بخشی از ردیف‌ها به‌روزرسانی شد؛ ردیف‌های نامعتبر را بررسی کنید.', accepted: 'سفارش حمل با موفقیت پذیرفته شد.', removed: 'رکورد حذف شد.',
+  saved: 'رکورد ثبت شد.', locationSaved: 'موقعیت بارگیری عرضه به‌روزرسانی شد.', locationError: 'به‌روزرسانی موقعیت بارگیری انجام نشد.', partial: 'بخشی از ردیف‌ها به‌روزرسانی شد؛ ردیف‌های نامعتبر را بررسی کنید.', accepted: 'سفارش حمل با موفقیت پذیرفته شد.', driverAccepted: 'سفارش فروشگاهی به شما واگذار شد و زمان بارگیری ثبت شد.', driverPickup: 'دریافت کالا ثبت شد؛ کد تأیید برای مشتری صادر شده است.', driverDelivered: 'کد مشتری تأیید شد؛ سفارش تکمیل و تسویه کارسا انجام شد.', removed: 'رکورد حذف شد.',
   invalid: 'لطفاً اطلاعات فرم را بررسی کنید.', error: 'عملیات انجام نشد. دوباره تلاش کنید.',
 };
 const statuses = { pending: 'در انتظار بررسی', confirmed: 'تأیید شده', processing: 'در حال آماده‌سازی', shipped: 'ارسال شده' };
