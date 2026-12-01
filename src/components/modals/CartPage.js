@@ -193,7 +193,6 @@ export default function CartPage({ initialMessage = '' }) {
       if (!methods?.length) throw Error('برای این سبد گزینه حمل قابل محاسبه نیست. مشخصات فیزیکی کالا و موقعیت بارگیری تولیدکنندگان را بررسی کنید.');
       if (!controller.signal.aborted) {
         setOptions(methods);
-        if (methods.length === 1 && methods[0].id === 'pickup_at_farm') setMethod('pickup_at_farm');
       }
     }).catch(error => {
       if (!controller.signal.aborted) { setFailed(true); setQuoteError(error.message || 'محاسبه هزینه حمل انجام نشد.'); }
@@ -239,7 +238,7 @@ export default function CartPage({ initialMessage = '' }) {
 
   async function checkout() {
     const selfPickup = selected?.id === 'pickup_at_farm';
-    if (!account || cartBusy || changes.length || containsInactive || exceedsLimit || !items.length || !selected || !date || !slot || (!selfPickup && (!selectedAddressId || !destination))) return;
+    if (!account || cartBusy || addressLoading || changes.length || containsInactive || exceedsLimit || !items.length || !selected || !date || !slot || (!selfPickup && (!selectedAddressId || !destination))) return;
     setBusy(true);
     setMessage('');
     setLoginNeeded(false);
@@ -337,7 +336,7 @@ export default function CartPage({ initialMessage = '' }) {
         {exceedsLimit && <p className="checkout-warning">تعداد بعضی اقلام بیشتر از سقف مجاز است. تعداد را کاهش دهید.</p>}
         {containsInactive && <p className="checkout-warning">برای ادامه، اقلام ناموجود را از سبد حذف کنید.</p>}
         {(!account || loginNeeded) ? <Link className="checkout-submit" href="/login?returnTo=cart">ورود به حساب برای ثبت سفارش</Link> :
-          <button type="button" className="checkout-submit" disabled={cartBusy || changes.length > 0 || containsInactive || exceedsLimit || !selected || (selected.id !== 'pickup_at_farm' && (!selectedAddressId || !destination)) || confirmClear} onClick={checkout}>
+          <button type="button" className="checkout-submit" disabled={cartBusy || addressLoading || changes.length > 0 || containsInactive || exceedsLimit || !selected || (selected.id !== 'pickup_at_farm' && (!selectedAddressId || !destination)) || confirmClear} onClick={checkout}>
             {busy ? 'در حال ثبت…' : 'ثبت درخواست سفارش'}<FontAwesomeIcon icon={faArrowLeft} />
           </button>}
       </aside>
