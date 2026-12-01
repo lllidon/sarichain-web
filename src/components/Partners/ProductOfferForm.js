@@ -25,10 +25,17 @@ export default function ProductOfferForm({ products, categories, brands, locatio
   const changeField = event => setFields({ ...fields, [event.target.name]: event.target.value });
   const normalizedPrice = String(fields.price).replace(/[۰-۹]/g, digit => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(digit))).replace(/٫/g, '.').replace(/,/g, '');
   const priceKarsha = Number(normalizedPrice);
-  const priceRange = selected?.producerPriceRange;
-  const hasPriceRange = typeof priceRange?.min === 'number' && Number.isFinite(priceRange.min) &&
-    typeof priceRange?.max === 'number' && Number.isFinite(priceRange.max) && priceRange.min <= priceRange.max;
-  const priceInRange = normalizedPrice.trim() !== '' && hasPriceRange && Number.isFinite(priceKarsha) && priceKarsha >= Math.max(priceRange.min, 0.0001) && priceKarsha <= priceRange.max;
+  const configuredPriceRange = selected?.producerPriceRange;
+  const configuredMin = Number(configuredPriceRange?.min);
+  const configuredMax = Number(configuredPriceRange?.max);
+  const hasConfiguredPriceRange = configuredPriceRange != null && Number.isFinite(configuredMin) &&
+    Number.isFinite(configuredMax) && configuredMin >= 0 && configuredMin <= configuredMax;
+  const priceRange = hasConfiguredPriceRange
+    ? { min: configuredMin, max: configuredMax }
+    : { min: 0, max: 2 };
+  const hasPriceRange = true;
+  const priceInRange = normalizedPrice.trim() !== '' && Number.isFinite(priceKarsha) &&
+    priceKarsha >= priceRange.min && priceKarsha <= priceRange.max;
   const karshaNumber = new Intl.NumberFormat('fa-IR', { maximumFractionDigits: 4 });
   const tomanEquivalent = Number.isFinite(priceKarsha) && priceKarsha > 0
     ? new Intl.NumberFormat('fa-IR', { maximumFractionDigits: 0 }).format(priceKarsha * 100_000)
@@ -78,9 +85,9 @@ export default function ProductOfferForm({ products, categories, brands, locatio
             aria-invalid={Boolean(normalizedPrice) && (!hasPriceRange || !priceInRange)}
             placeholder={hasPriceRange ? `${karshaNumber.format(priceRange.min)} تا ${karshaNumber.format(priceRange.max)}` : 'محدوده قیمت تعیین نشده'}
             onChange={changeField} required />
-          {hasPriceRange
+          {hasConfiguredPriceRange
             ? <small className="partner-price-range">محدوده مجاز عرضه: {karshaNumber.format(priceRange.min)} تا {karshaNumber.format(priceRange.max)} کارسا برای هر {selected.unit}</small>
-            : <small className="partner-price-range is-warning" role="alert">مدیریت هنوز حداقل و حداکثر قیمت این محصول را تعیین نکرده است؛ امکان ثبت عرضه وجود ندارد.</small>}
+            : <small className="partner-price-range">بازه پیش‌فرض سامانه: ۰ تا ۲ کارسا برای هر {selected.unit}</small>}
           {Boolean(normalizedPrice) && hasPriceRange && !priceInRange &&
             <small className="partner-price-range is-error" role="alert">قیمت باید بین {karshaNumber.format(priceRange.min)} و {karshaNumber.format(priceRange.max)} کارسا باشد.</small>}
           <small>هر ۱ کارسا معادل ۱۰۰٬۰۰۰ تومان است.</small>
