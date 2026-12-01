@@ -48,7 +48,7 @@ export default async function PartnersPage({ searchParams }) {
   const upgradeCategories = upgradeCatalog ? Object.entries(upgradeCatalog.categories)
     .filter(([, category]) => category.parentId)
     .map(([id, category]) => ({ _id: id, name: category.name, parentId: category.parentId })) : [];
-  const allowedCategoryIds = new Set(profile.allowedProductCategoryIds || []);
+  const allowedCategoryIds = new Set(Array.isArray(profile.allowedProductCategoryIds) ? profile.allowedProductCategoryIds : []);
   const producerCategories = offerCatalog ? Object.fromEntries(Object.entries(offerCatalog.categories)
     .filter(([id]) => allowedCategoryIds.has(id))) : {};
   const producerProducts = offerCatalog ? offerCatalog.catalog.flatMap(product => [product, ...product.variants])
