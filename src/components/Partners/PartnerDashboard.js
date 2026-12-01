@@ -75,9 +75,9 @@ const orderEventLabels = {
   ready: 'کالا آماده بارگیری شد', handed_over: 'کالا به راننده تحویل شد',
 };
 
-function OrderStatus({ status }) {
+function OrderStatus({ status, label }) {
   return <span className={'partner-order-status ' + orderStatusTone(status)}>
-    {orderStatusLabels[status] || 'در حال پیگیری'}
+    {label || orderStatusLabels[status] || 'در حال پیگیری'}
   </span>;
 }
 
@@ -118,7 +118,7 @@ function Orders({ items, counts = {}, selectedStatus = 'current', selectedOrder 
       <header className="partner-order-detail-head">
         <div><span>جزئیات سفارش</span><h2><bdi>{orderDetail.orderNumber || orderDetail._id}</bdi></h2>
           <small>تاریخ ثبت: {orderDateTime(orderDetail.createdAt)}</small></div>
-        <OrderStatus status={status} />
+        <OrderStatus status={status} label={status === 'ready_for_pickup' && delivery.method === 'pickup_at_farm' ? 'آماده دریافت حضوری' : undefined} />
       </header>
       <section className="partner-order-progress">
         <div className="partner-order-progress-label"><strong>وضعیت فعلی سفارش</strong><b>{orderStatusLabels[status] || 'در حال پیگیری'}</b></div>
@@ -177,7 +177,7 @@ function Orders({ items, counts = {}, selectedStatus = 'current', selectedOrder 
           <header className="partner-order-card-head">
             <div><span>شماره سفارش</span><strong><bdi>{order.orderNumber || order._id?.slice(0, 14)}</bdi></strong>
               <small>{orderDateTime(order.createdAt)}</small></div>
-            <OrderStatus status={order.status} />
+            <OrderStatus status={order.status} label={order.status === 'ready_for_pickup' && order.delivery?.method === 'pickup_at_farm' ? 'آماده دریافت حضوری' : undefined} />
           </header>
           <div className="partner-order-card-meta">
             <span>مبلغ سفارش <strong>{money(order.total)}</strong></span>
@@ -187,7 +187,7 @@ function Orders({ items, counts = {}, selectedStatus = 'current', selectedOrder 
           {(order.items?.length || 0) > 3 && <small className="partner-order-more">و {number.format(order.items.length - 3)} قلم کالای دیگر</small>}
           <div className="partner-order-card-progress">
             <div className="partner-order-progress-track"><span style={{ width: orderProgress(order.status) + '%' }} /></div>
-            <span>{orderStatusLabels[order.status] || 'در حال پیگیری'}</span>
+            <span>{order.status === 'ready_for_pickup' && order.delivery?.method === 'pickup_at_farm' ? 'آماده دریافت حضوری' : orderStatusLabels[order.status] || 'در حال پیگیری'}</span>
           </div>
           <footer><Link href={partnerHref('orders') + '&status=' + selectedStatus + '&order=' + order._id}>مشاهده جزئیات سفارش ←</Link></footer>
         </li>)}
