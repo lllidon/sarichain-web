@@ -122,7 +122,7 @@ export default function KarshaWalletActions() {
     try {
       const value = Number(amountKarsa);
       if (!Number.isFinite(value) || value <= 0) throw new Error('مقدار کارسا را معتبر وارد کنید.');
-      if (!/^IR[0-9]{24}$/i.test(iban.replace(/\\s/g, ''))) throw new Error('شماره شبای معتبر وارد کنید.');
+      if (!/^IR[0-9]{24}$/i.test(iban.replace(/\s/g, ''))) throw new Error('شماره شبای معتبر وارد کنید.');
       if (!holder.trim()) throw new Error('نام صاحب حساب الزامی است.');
       await send('withdrawal', { amountKarsa: value, iban, accountHolder: holder });
       setAmountKarsa('');
