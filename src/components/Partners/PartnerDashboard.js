@@ -248,8 +248,7 @@ const reviewLabels = { pending: 'در انتظار بررسی', approved: 'تأ�
 const sellerSteps = [
   ['pending', 'accepted', 'در انتظار بررسی', 'پذیرفتن سفارش'],
   ['accepted', 'preparing', 'پذیرفته‌شده', 'شروع آماده‌سازی'],
-  ['preparing', 'ready', 'در حال آماده‌سازی', 'آماده تحویل به حمل'],
-  ['ready', 'handed_over', 'آماده تحویل به حمل', 'ثبت تحویل به حمل‌کننده'],
+  ['preparing', 'ready', 'در حال آماده‌سازی', 'اعلام آماده بودن برای بارگیری'],
 ];
 function SellerOrderCard({ order }) {
   const step = sellerSteps.find(row => row[0] === order.status);
@@ -270,7 +269,8 @@ function SellerOrderCard({ order }) {
         {step[1] === 'preparing' && !order.allowedToPrepare ? 'در انتظار تأیید سفارش یا پرداخت' : step[2] === 'در انتظار بررسی' ? 'پذیرش سفارش' : step[3]}
       </button>
     </form>}
-    {!step && <p className="seller-order-done"><FontAwesomeIcon icon={faCircleCheck}/> تحویل به حمل‌کننده ثبت شده است.</p>}
+    {order.status === 'ready' && <p className="seller-order-done"><FontAwesomeIcon icon={faCircleCheck}/> کالا آماده بارگیری است و در فهرست سفارش‌های رانندگان قرار گرفته است.</p>}
+    {order.status === 'handed_over' && <p className="seller-order-done"><FontAwesomeIcon icon={faCircleCheck}/> بارگیری و تحویل کالا توسط راننده ثبت شده است.</p>}
   </article>;
 }
 function SellerOrders({ data, selectedStatus = 'active' }) {
