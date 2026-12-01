@@ -70,6 +70,8 @@ const orderEventLabels = {
   'delivery.driver_assigned': 'راننده و زمان بارگیری تعیین شد',
   'delivery.picked_up': 'راننده کالا را دریافت و بارگیری کرد',
   'delivery.confirmed_by_customer': 'کد دریافت مشتری تأیید و سفارش تکمیل شد',
+  'delivery.customer_pickup_confirmed': 'مشتری دریافت حضوری کالا از محل تولیدکننده را تأیید کرد',
+  'customer.pickup.confirmation': 'تأیید دریافت حضوری و تسویه سفارش',
   'seller.fulfillment_status_changed': 'مرحله آماده‌سازی تولیدکننده به‌روزرسانی شد',
   accepted: 'تولیدکننده سفارش را پذیرفت', preparing: 'تولیدکننده آماده‌سازی را آغاز کرد',
   ready: 'کالا آماده بارگیری شد', handed_over: 'کالا به راننده تحویل شد',
