@@ -252,6 +252,33 @@ export async function acceptMarketplaceOrder(formData) {
   redirect(partnerHref('activities') + '&result=' + result);
 }
 
+export async function confirmFarmPickup(formData) {
+  const token = (await cookies()).get(partnerSessionCookie)?.value;
+  if (!token) redirect('/partners');
+  const orderId = formData.get('orderId');
+  if (typeof orderId !== 'string' || !/^[a-f0-9]{64}$/.test(orderId)) {
+    redirect(partnerHref('orders') + '&result=invalid');
+  }
+  let response;
+  try {
+    response = await partnerBackend('/web/orders/' + orderId + '/confirm-pickup', {
+      token, method: 'POST',
+    });
+  } catch (error) {
+    console.error('[farm-pickup] customer confirmation failed', {
+      orderId, error: error instanceof Error ? error.message : String(error),
+    });
+    redirect(partnerHref('orders') + '&order=' + orderId + '&result=error');
+  }
+  if (response.status === 401) redirect('/partners');
+  const result = response.ok ? 'pickupConfirmed'
+    : response.status === 400 ? 'invalid'
+      : response.status === 403 ? 'forbidden'
+        : response.status === 404 ? 'notFound'
+          : response.status === 409 ? 'conflict' : 'error';
+  redirect(partnerHref('orders') + '&order=' + orderId + '&result=' + result);
+}
+
 export async function acceptLogisticsShipment(formData) {
   const token = (await cookies()).get(partnerSessionCookie)?.value;
   if (!token) redirect('/partners');

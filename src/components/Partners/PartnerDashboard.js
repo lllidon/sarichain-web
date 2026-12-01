@@ -2,7 +2,7 @@ import { formatPrice } from '../Products/price';
 import Link from 'next/link';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faArrowLeft, faBorderAll, faBox, faBullhorn, faClipboardList, faLeaf, faMessage, faUserPen, faWallet, faTruckFast, faCircleCheck, faClipboardCheck, faArrowUpRightFromSquare } from '@fortawesome/free-solid-svg-icons';
-import { importProductOffers, leaveWorkspace, saveProductOfferLocation, saveWorkspaceEntry, updateSellerOrderStatus } from '../../app/(workspace)/partners/actions';
+import { importProductOffers, leaveWorkspace, saveProductOfferLocation, saveWorkspaceEntry, updateSellerOrderStatus, confirmFarmPickup } from '../../app/(workspace)/partners/actions';
 import { locationTypes, partnerHref, sections } from './workspaceSections';
 import ProductOfferForm from './ProductOfferForm';
 import WorkspaceLocationForm from './WorkspaceLocationForm';
@@ -18,7 +18,7 @@ const icons = {
   bulletin: faBullhorn, activities: faClipboardCheck, orchards: faLeaf, advisory: faMessage, profile: faUserPen, inspections: faClipboardCheck,
 };
 const feedback = {
-  saved: 'رکورد ثبت شد.', locationSaved: 'موقعیت بارگیری عرضه به‌روزرسانی شد.', locationError: 'به‌روزرسانی موقعیت بارگیری انجام نشد.', partial: 'بخشی از ردیف‌ها به‌روزرسانی شد؛ ردیف‌های نامعتبر را بررسی کنید.', accepted: 'سفارش حمل با موفقیت پذیرفته شد.', driverAccepted: 'سفارش فروشگاهی به شما واگذار شد و زمان بارگیری ثبت شد.', driverPickup: 'دریافت کالا ثبت شد؛ کد تأیید برای مشتری صادر شده است.', pickupNotDue: 'تاریخ بارگیری هنوز نرسیده است؛ در روز تعیین‌شده دریافت کالا را ثبت کنید.', driverDelivered: 'کد مشتری تأیید شد؛ سفارش تکمیل و تسویه کارسا انجام شد.', codeInvalid: 'کد دریافت با اطلاعات سفارش مطابقت ندارد؛ کد را از مشتری دوباره دریافت کنید.', removed: 'رکورد حذف شد.',
+  pickupConfirmed: 'دریافت سفارش از محل تولیدکننده ثبت شد و تسویه انجام گرفت.', saved: 'رکورد ثبت شد.', locationSaved: 'موقعیت بارگیری عرضه به‌روزرسانی شد.', locationError: 'به‌روزرسانی موقعیت بارگیری انجام نشد.', partial: 'بخشی از ردیف‌ها به‌روزرسانی شد؛ ردیف‌های نامعتبر را بررسی کنید.', accepted: 'سفارش حمل با موفقیت پذیرفته شد.', driverAccepted: 'سفارش فروشگاهی به شما واگذار شد و زمان بارگیری ثبت شد.', driverPickup: 'دریافت کالا ثبت شد؛ کد تأیید برای مشتری صادر شده است.', pickupNotDue: 'تاریخ بارگیری هنوز نرسیده است؛ در روز تعیین‌شده دریافت کالا را ثبت کنید.', driverDelivered: 'کد مشتری تأیید شد؛ سفارش تکمیل و تسویه کارسا انجام شد.', codeInvalid: 'کد دریافت با اطلاعات سفارش مطابقت ندارد؛ کد را از مشتری دوباره دریافت کنید.', removed: 'رکورد حذف شد.',
   invalid: 'اطلاعات فرم یا تاریخ بارگیری معتبر نیست.', notFound: 'سفارش پیدا نشد یا دیگر در دسترس نیست.', error: 'عملیات انجام نشد. دوباره تلاش کنید.',
 };
 const statuses = { pending: 'در انتظار بررسی', confirmed: 'تأیید شده', processing: 'در حال آماده‌سازی', shipped: 'ارسال شده' };
@@ -142,6 +142,13 @@ function Orders({ items, counts = {}, selectedStatus = 'current', selectedOrder 
       {status === 'in_transit' && delivery.confirmationCode && <section className="partner-order-confirmation">
         <div><strong>کد تأیید دریافت سفارش</strong><p>پس از تحویل کامل کالا، این کد را فقط به راننده تحویل دهید.</p></div>
         <bdi dir="ltr">{delivery.confirmationCode}</bdi>
+      </section>}
+      {status === 'ready_for_pickup' && delivery.method === 'pickup_at_farm' && <section className="partner-order-confirmation">
+        <div><strong>سفارش آماده دریافت حضوری است</strong><p>پس از مراجعه به محل تولیدکننده و دریافت کامل کالا، دریافت سفارش را تأیید کنید. برای این روش هزینه حمل دریافت نمی‌شود.</p></div>
+        <form action={confirmFarmPickup}>
+          <input type="hidden" name="orderId" value={orderDetail._id}/>
+          <button type="submit" className="partner-primary">تأیید دریافت از درب باغ</button>
+        </form>
       </section>}
       <section className="partner-order-detail-section">
         <h3>تاریخچه سفارش</h3>
