@@ -69,6 +69,9 @@ const orderEventLabels = {
   'delivery.driver_assigned': 'راننده و زمان بارگیری تعیین شد',
   'delivery.picked_up': 'راننده کالا را دریافت و بارگیری کرد',
   'delivery.confirmed_by_customer': 'کد دریافت مشتری تأیید و سفارش تکمیل شد',
+  'seller.fulfillment_status_changed': 'مرحله آماده‌سازی تولیدکننده به‌روزرسانی شد',
+  accepted: 'تولیدکننده سفارش را پذیرفت', preparing: 'تولیدکننده آماده‌سازی را آغاز کرد',
+  ready: 'کالا آماده بارگیری شد', handed_over: 'کالا به راننده تحویل شد',
 };
 
 function OrderStatus({ status }) {
