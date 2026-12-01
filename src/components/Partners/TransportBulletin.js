@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faClock, faMapMarkerAlt, faBox, faRoute, faWeightHanging } from '@fortawesome/free-solid-svg-icons';
-import { acceptTransportOrder } from '../../app/(workspace)/partners/actions';
+import { acceptTransportOrder, acceptMarketplaceOrder, pickupMarketplaceOrder, completeMarketplaceOrder } from '../../app/(workspace)/partners/actions';
 import { partnerHref } from './workspaceSections';
 import { demoTransportOrders } from './demoTransportOrders';
 import TransportStopsMap from './TransportStopsMap';
@@ -53,6 +53,62 @@ function OrderCard({ order }) {
   </article>;
 }
 
+
+const marketplaceStatus = {
+  ready_for_pickup: 'آماده پذیرش راننده',
+  driver_assigned: 'راننده و زمان بارگیری مشخص شد',
+  in_transit: 'در مسیر تحویل به مشتری',
+};
+
+function MarketplaceOrderCard({ order }) {
+  const fee = Number(order.delivery?.fee || 0);
+  return <article className="marketplace-driver-order">
+    <header>
+      <div><small>سفارش فروشگاهی</small><strong><bdi>{order.orderNumber || order._id}</bdi></strong></div>
+      <span className={'marketplace-driver-status status-' + order.status}>{marketplaceStatus[order.status] || order.status}</span>
+    </header>
+    <div className="marketplace-driver-customer">
+      <strong>{order.customer?.fullName || 'مشتری ساری‌چین'}</strong>
+      {order.customer?.phone && <span>{order.customer.phone}</span>}
+    </div>
+    <div className="marketplace-driver-items">
+      {(order.items || []).map((item, index) => <div key={index}>
+        <span>{item.name}</span><b>{number.format(item.quantity)} {item.unitName || 'واحد'}</b>
+        <small>{item.sellerName || 'تولیدکننده'}</small>
+      </div>)}
+    </div>
+    <div className="marketplace-driver-route">
+      {(order.stops || []).map((stop, index) => <div key={index}>
+        <span className={stop.kind === 'pickup' ? 'pickup' : 'dropoff'} />
+        <div><strong>{stop.kind === 'pickup' ? 'بارگیری' : 'تحویل'} · {stop.label}</strong>
+          <small>{[stop.province, stop.city, stop.address].filter(Boolean).join('، ')}</small></div>
+      </div>)}
+    </div>
+    <div className="marketplace-driver-fee">
+      <span>کرایه حمل قابل تسویه</span><strong>{number.format(fee)} کارسا</strong>
+    </div>
+    {order.status === 'ready_for_pickup' && <form action={acceptMarketplaceOrder} className="marketplace-driver-action">
+      <input type="hidden" name="orderId" value={order._id} />
+      <label>تاریخ بارگیری<input type="date" name="loadingDate" required defaultValue={order.delivery?.dispatchDate || ''} /></label>
+      <label>بازه بارگیری<select name="loadingSlot" defaultValue={order.delivery?.slot || 'morning'}>
+        <option value="morning">۹ تا ۱۲</option><option value="afternoon">۱۲ تا ۱۵</option><option value="evening">۱۵ تا ۱۸</option>
+      </select></label>
+      <button className="partner-primary" type="submit">پذیرش سفارش و تعیین بارگیری</button>
+    </form>}
+    {order.status === 'driver_assigned' && <form action={pickupMarketplaceOrder} className="marketplace-driver-action">
+      <input type="hidden" name="orderId" value={order._id} />
+      <p>زمان بارگیری: {order.delivery?.loadingDate || '—'} · {order.delivery?.loadingSlot === 'morning' ? '۹ تا ۱۲' : order.delivery?.loadingSlot === 'afternoon' ? '۱۲ تا ۱۵' : '۱۵ تا ۱۸'}</p>
+      <button className="partner-primary" type="submit">ثبت دریافت و بارگیری کالا</button>
+    </form>}
+    {order.status === 'in_transit' && <form action={completeMarketplaceOrder} className="marketplace-driver-action">
+      <input type="hidden" name="orderId" value={order._id} />
+      <label>کد دریافت اعلام‌شده توسط مشتری<input name="confirmationCode" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" minLength={6} maxLength={6} placeholder="کد ۶ رقمی مشتری" required /></label>
+      <button className="partner-primary" type="submit">تأیید کد و تکمیل سفارش</button>
+      <small>با تأیید کد، سفارش نهایی و تسویه کارسا انجام می‌شود.</small>
+    </form>}
+  </article>;
+}
+
 export default function TransportBulletin({ items = [] }) {
   const [active, setActive] = useState('intracity');
   const realByCategory = useMemo(() => ({
@@ -60,7 +116,8 @@ export default function TransportBulletin({ items = [] }) {
     intercity: items.filter(order => order.quote?.category === 'intercity' && Number(order.quote?.distanceKm) <= 50),
     interprovincial: items.filter(order => order.quote?.category === 'interprovincial'),
   }), [items]);
-  const realCount = items.length;
+  const realCount = items.filter(order => order.kind !== 'marketplace_order').length;
+  const marketplaceOrders = items.filter(order => order.kind === 'marketplace_order');
   const selectedReal = realByCategory[active];
   const isDemo = selectedReal.length === 0;
   const visible = isDemo ? demoTransportOrders[active] : selectedReal;
@@ -73,6 +130,11 @@ export default function TransportBulletin({ items = [] }) {
       <Link href={partnerHref('profile')}>تنظیم فعالیت حمل‌ونقل</Link>
     </header>
     {isDemo && <div className="transport-demo-notice" role="status"><b>داده تستی</b><span>{realCount ? 'برای این دسته مسیر هنوز سفارش واقعی ثبت نشده است؛ نمونه‌ها فقط جهت نمایش رابط کاربری هستند.' : 'در حال حاضر سفارش حمل واقعی برای نمایش وجود ندارد؛ نمونه‌های زیر صرفاً داده نمایشی هستند و قابل پذیرش یا واگذاری نیستند.'}</span></div>}
+    {marketplaceOrders.length > 0 && <section className="marketplace-driver-section">
+      <header><div><h2>سفارش‌های فروشگاهی آماده حمل</h2><p>سفارش‌هایی که تولیدکنندگان آماده بارگیری کرده‌اند؛ پس از تحویل، کد مشتری را برای تسویه وارد کنید.</p></div><b>{number.format(marketplaceOrders.length)} سفارش</b></header>
+      <TransportStopsMap stops={marketplaceOrders.flatMap(order => order.stops || [])} routes={marketplaceOrders.map(order => order.stops || [])} />
+      <div className="marketplace-driver-grid">{marketplaceOrders.map(order => <MarketplaceOrderCard key={order._id} order={order} />)}</div>
+    </section>}
     <nav className="transport-route-tabs" aria-label="دسته‌بندی مسیرها">
       {tabs.map(tab => <button key={tab.id} type="button" className={active === tab.id ? 'active' : ''} aria-pressed={active === tab.id} onClick={() => setActive(tab.id)}>
         {tab.label}<span>{number.format(realByCategory[tab.id].length || demoTransportOrders[tab.id].length)}</span>
