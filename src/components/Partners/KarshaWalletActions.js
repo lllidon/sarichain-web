@@ -25,7 +25,7 @@ export default function KarshaWalletActions(){
     {method==='test_gateway'&&<small className="karsha-financial-hint">این محیط به بانک متصل نیست و فقط جریان آزمایشی پرداخت را اجرا می‌کند.</small>}
    </form>
    <form className="karsha-financial-card" onSubmit={withdraw}><header><span className="karsha-financial-icon">↗</span><div><h3>نقد کردن کارسا</h3><p>درخواست واریز معادل تومانی به حساب بانکی</p></div></header>
-    <label>مقدار کارسا<input type="number" min="0.00000001" step="0.00000001" max={summary?.availableKarsa||undefined} value={amountKarsa} onChange={e=>setAmountKarsa(e.target.value)} required placeholder="حداقل ۱ کارسا"/></label>
+    <label>مقدار کارسا<input type="number" min="1" step="0.00000001" max={summary?.availableKarsa||undefined} value={amountKarsa} onChange={e=>setAmountKarsa(e.target.value)} required placeholder="حداقل ۱ کارسا"/></label>
     <label>شماره شبا<input dir="ltr" value={iban} onChange={e=>setIban(e.target.value.toUpperCase())} maxLength={26} required placeholder="IR000000000000000000000000"/></label>
     <label>نام صاحب حساب<input value={holder} onChange={e=>setHolder(e.target.value)} maxLength={120} required/></label>
     <button className="partner-primary" disabled={Boolean(busy)}>{busy==='withdrawal'?'در حال ثبت…':'ثبت درخواست نقد کردن'}</button>
