@@ -25,6 +25,11 @@ export default function ProductOfferForm({ products, categories, brands, locatio
   const changeField = event => setFields({ ...fields, [event.target.name]: event.target.value });
   const normalizedPrice = String(fields.price).replace(/[۰-۹]/g, digit => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(digit))).replace(/٫/g, '.').replace(/,/g, '');
   const priceKarsha = Number(normalizedPrice);
+  const priceRange = selected?.producerPriceRange;
+  const hasPriceRange = typeof priceRange?.min === 'number' && Number.isFinite(priceRange.min) &&
+    typeof priceRange?.max === 'number' && Number.isFinite(priceRange.max) && priceRange.min <= priceRange.max;
+  const priceInRange = normalizedPrice.trim() !== '' && hasPriceRange && Number.isFinite(priceKarsha) && priceKarsha >= priceRange.min && priceKarsha <= priceRange.max;
+  const karshaNumber = new Intl.NumberFormat('fa-IR', { maximumFractionDigits: 4 });
   const tomanEquivalent = Number.isFinite(priceKarsha) && priceKarsha > 0
     ? new Intl.NumberFormat('fa-IR', { maximumFractionDigits: 0 }).format(priceKarsha * 100_000)
     : null;
@@ -56,7 +61,7 @@ export default function ProductOfferForm({ products, categories, brands, locatio
     <ul className="partner-offer-results" aria-label="محصولات کاتالوگ">
       {matches.slice(0, limit).map(product => <li key={product.id}>
         <button type="button" aria-pressed={selected?.id === product.id}
-          onClick={() => setSelected(product)}>
+          onClick={() => { setSelected(product); setFields(current => ({ ...current, price: '' })); }}>
           <strong>{product.name}</strong>
           <small>{[product.code, product.brand, categories[product.category]?.name].filter(Boolean).join(' · ')}</small>
         </button>
@@ -69,7 +74,15 @@ export default function ProductOfferForm({ products, categories, brands, locatio
       <p className="partner-offer-selected" role="status"><strong>محصول انتخاب‌شده</strong> {selected.name} · <bdi>{selected.code}</bdi></p>
       <div className="partner-offer-filters">
         <label>قیمت هر {selected.unit} (کارسا)
-          <input name="price" type="text" inputMode="decimal" maxLength={16} value={fields.price} onChange={changeField} required />
+          <input name="price" type="text" inputMode="decimal" maxLength={16} value={fields.price}
+            aria-invalid={Boolean(normalizedPrice) && (!hasPriceRange || !priceInRange)}
+            placeholder={hasPriceRange ? `${karshaNumber.format(priceRange.min)} تا ${karshaNumber.format(priceRange.max)}` : 'محدوده قیمت تعیین نشده'}
+            onChange={changeField} required />
+          {hasPriceRange
+            ? <small className="partner-price-range">محدوده مجاز عرضه: {karshaNumber.format(priceRange.min)} تا {karshaNumber.format(priceRange.max)} کارسا برای هر {selected.unit}</small>
+            : <small className="partner-price-range is-warning" role="alert">مدیریت هنوز حداقل و حداکثر قیمت این محصول را تعیین نکرده است؛ امکان ثبت عرضه وجود ندارد.</small>}
+          {Boolean(normalizedPrice) && hasPriceRange && !priceInRange &&
+            <small className="partner-price-range is-error" role="alert">قیمت باید بین {karshaNumber.format(priceRange.min)} و {karshaNumber.format(priceRange.max)} کارسا باشد.</small>}
           <small>هر ۱ کارسا معادل ۱۰۰٬۰۰۰ تومان است.</small>
           {tomanEquivalent && <small className="partner-price-equivalent">معادل تقریبی: {tomanEquivalent} تومان</small>}
         </label>
@@ -92,6 +105,6 @@ export default function ProductOfferForm({ products, categories, brands, locatio
       </label>
     </> : <p>برای ورود مشخصات عرضه، یک محصول انتخاب کنید.</p>}
     {error && <p className="partner-dash-feedback" role="alert">{error}</p>}
-    <button type="submit" className="partner-primary" disabled={!selected || !fields.locationId || pending}>{pending ? 'در حال ثبت…' : 'ثبت عرضه'}</button>
+    <button type="submit" className="partner-primary" disabled={!selected || !hasPriceRange || !priceInRange || !fields.locationId || pending}>{pending ? 'در حال ثبت…' : 'ثبت عرضه'}</button>
   </form>;
 }
