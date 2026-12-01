@@ -219,7 +219,7 @@ export async function acceptMarketplaceOrder(formData) {
   }
   let response;
   try {
-    response = await partnerBackend('/web/workspace/driver-orders/' + orderId + '/accept', {
+    response = await partnerBackend('/web/workspace/driver/orders/' + orderId + '/accept', {
       token, method: 'PATCH', body: JSON.stringify({ loadingDate, loadingSlot }),
     });
   } catch { redirect(partnerHref('bulletin') + '&result=error'); }
@@ -234,7 +234,7 @@ export async function pickupMarketplaceOrder(formData) {
   if (typeof orderId !== 'string' || !/^[a-f0-9]{64}$/i.test(orderId)) redirect(partnerHref('bulletin') + '&result=invalid');
   let response;
   try {
-    response = await partnerBackend('/web/workspace/driver-orders/' + orderId + '/pickup', { token, method: 'PATCH' });
+    response = await partnerBackend('/web/workspace/driver/orders/' + orderId + '/pickup', { token, method: 'PATCH' });
   } catch { redirect(partnerHref('bulletin') + '&result=error'); }
   if (response.status === 401) redirect('/partners');
   redirect(partnerHref('bulletin') + '&result=' + (response.ok ? 'driverPickup' : response.status === 409 ? 'conflict' : 'error'));
@@ -251,7 +251,7 @@ export async function completeMarketplaceOrder(formData) {
   }
   let response;
   try {
-    response = await partnerBackend('/web/workspace/driver-orders/' + orderId + '/deliver', {
+    response = await partnerBackend('/web/workspace/driver/orders/' + orderId + '/deliver', {
       token, method: 'PATCH', body: JSON.stringify({ confirmationCode }),
     });
   } catch { redirect(partnerHref('bulletin') + '&result=error'); }
