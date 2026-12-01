@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState, useEffect, useRef, useState } from 'react';
+import { useActionState, useCallback, useEffect, useRef, useState } from 'react';
 import { saveWorkspaceLocation } from '../../app/(workspace)/partners/actions';
 import { ProfileLocation } from './PartnerProfile';
 import LocationMap from './LocationMap';
@@ -10,6 +10,11 @@ export default function WorkspaceLocationForm({ profile }) {
   const [error, action, pending] = useActionState(saveWorkspaceLocation, null);
   const [fields, setFields] = useState({ title: '', type: '', details: '' });
   const [point, setPoint] = useState({ latitude: '', longitude: '' });
+  const [mapCenter, setMapCenter] = useState(null);
+  const changeMapCenter = useCallback(center => {
+    setMapCenter(center);
+    setPoint({ latitude: '', longitude: '' });
+  }, []);
   const [image, setImage] = useState(null);
   const [preview, setPreview] = useState('');
   const [imageError, setImageError] = useState('');
@@ -49,9 +54,9 @@ export default function WorkspaceLocationForm({ profile }) {
         <option value="">انتخاب نوع</option>
         {Object.entries(locationTypes).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
       </select></label>
-      <ProfileLocation profile={profile} required />
+      <ProfileLocation profile={profile} required onCityChange={changeMapCenter} />
     </div>
-    <LocationMap point={point} onPick={setPoint} />
+    <LocationMap point={point} center={mapCenter} onPick={setPoint} />
     <div className="partner-offer-filters">
       <label>عرض جغرافیایی<input type="number" name="latitude" dir="ltr" min="-90" max="90" step="0.000001" required value={point.latitude}
         onChange={event => setPoint({ ...point, latitude: event.target.value })} /></label>
