@@ -40,7 +40,7 @@ export default async function PartnersPage({ searchParams }) {
   let data;
   let dataError = '';
   let overviewData = null;
-  let activitiesData = { transportItems: [], transportError: '' };
+  let activitiesData = { transportItems: [], transportError: '', marketplaceError: '' };
   const canOffer = section === 'products' && profile.capabilities?.sell === true;
   if (section === 'products' && !profile.capabilities?.sell) redirect('/partners?section=profile');
   const offerCatalog = canOffer ? await readCatalog() : null;
@@ -83,18 +83,33 @@ export default async function PartnersPage({ searchParams }) {
     }
   }
   if (section === 'activities' && serviceTypes.includes('driver')) {
-    try {
-      const result = await partnerBackend('/web/transport-orders', { token, signal: AbortSignal.timeout(4500) });
-      if (result.status === 401) return <PartnerProfile returnToCart={returnToCart} initialMessage="نشست پایان یافته است. دوباره وارد شوید." />;
-      if (result.ok) {
-        const payload = await result.json();
-        activitiesData.transportItems = Array.isArray(payload.items) ? payload.items : [];
-      } else {
-        const problem = await result.json().catch(() => null);
-        activitiesData.transportError = typeof problem?.message === 'string' ? problem.message : 'دریافت مأموریت‌های حمل انجام نشد.';
-      }
-    } catch {
-      activitiesData.transportError = 'ارتباط با سرور حمل‌ونقل برقرار نشد. دوباره تلاش کنید.';
+    const [transportResult, marketplaceResult] = await Promise.all([
+      partnerBackend('/web/transport-orders', { token, signal: AbortSignal.timeout(4500) }).catch(() => null),
+      partnerBackend('/web/workspace/driver/orders', { token, signal: AbortSignal.timeout(4500) }).catch(() => null),
+    ]);
+    if (transportResult?.status === 401 || marketplaceResult?.status === 401) {
+      return <PartnerProfile returnToCart={returnToCart} initialMessage="نشست پایان یافته است. دوباره وارد شوید." />;
+    }
+    if (transportResult?.ok) {
+      const payload = await transportResult.json();
+      activitiesData.transportItems = Array.isArray(payload.items) ? payload.items : [];
+    } else {
+      const problem = await transportResult?.json().catch(() => null);
+      activitiesData.transportError = typeof problem?.message === 'string'
+        ? problem.message : 'دریافت مأموریت‌های حمل مستقل انجام نشد.';
+    }
+    if (marketplaceResult?.ok) {
+      const payload = await marketplaceResult.json();
+      const marketplaceItems = Array.isArray(payload.items) ? payload.items : [];
+      activitiesData.transportItems.push(...marketplaceItems.map(order => ({ ...order, kind: 'marketplace_order' })));
+    } else {
+      const problem = await marketplaceResult?.json().catch(() => null);
+      activitiesData.marketplaceError = typeof problem?.message === 'string'
+        ? problem.message : 'دریافت سفارش‌های فروشگاهی آماده حمل انجام نشد.';
+    }
+    if (!transportResult?.ok && !marketplaceResult?.ok) {
+      activitiesData.transportError = 'دریافت مأموریت‌ها و سفارش‌های آماده حمل از سرور ناموفق بود. دوباره تلاش کنید.';
+      activitiesData.marketplaceError = '';
     }
   }
   if (section === 'overview') {
@@ -122,8 +137,19 @@ export default async function PartnersPage({ searchParams }) {
       .then(async response => response.ok ? response.json() : null).catch(() => null),
     serviceTypes.includes('driver')
       ? (section === 'activities' ? Promise.resolve({ items: activitiesData.transportItems })
-        : partnerBackend('/web/transport-orders', { token, signal: AbortSignal.timeout(3000) })
-          .then(async response => response.ok ? response.json() : null).catch(() => null))
+        : Promise.all([
+            partnerBackend('/web/transport-orders', { token, signal: AbortSignal.timeout(3000) }),
+            partnerBackend('/web/workspace/driver/orders', { token, signal: AbortSignal.timeout(3000) }),
+          ]).then(async ([transportResponse, marketplaceResponse]) => {
+            const [transportPayload, marketplacePayload] = await Promise.all([
+              transportResponse.ok ? transportResponse.json() : null,
+              marketplaceResponse.ok ? marketplaceResponse.json() : null,
+            ]);
+            return { items: [
+              ...(Array.isArray(transportPayload?.items) ? transportPayload.items : []),
+              ...(Array.isArray(marketplacePayload?.items) ? marketplacePayload.items.map(order => ({ ...order, kind: 'marketplace_order' })) : []),
+            ] };
+          }).catch(() => null))
       : Promise.resolve(null),
   ]);
   const sellerOrdersForBadge = sidebarCountRequests[0];
@@ -132,7 +158,9 @@ export default async function PartnersPage({ searchParams }) {
   sidebarCounts.fulfillment = Math.max(0, Number(sellerOrdersForBadge?.counts?.active ?? sellerOrdersForBadge?.total ?? 0) || 0);
   sidebarCounts.activities =
     (Array.isArray(inspectionsForBadge?.availableRequests) ? inspectionsForBadge.availableRequests.length : 0) +
-    (Array.isArray(transportForBadge?.items) ? transportForBadge.items.filter(item => item.kind === 'job' && item.status === 'approved').length : 0);
+    (Array.isArray(transportForBadge?.items) ? transportForBadge.items.filter(item =>
+      (item.kind === 'job' && item.status === 'approved') ||
+      (item.kind === 'marketplace_order' && ['ready_for_pickup', 'driver_assigned', 'in_transit'].includes(item.status))).length : 0);
 
   let orderDetail;
   if (section === 'orders' && orderId) {
