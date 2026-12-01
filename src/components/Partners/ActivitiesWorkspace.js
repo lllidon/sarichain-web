@@ -14,14 +14,25 @@ const serviceLabels = {
   other: 'سایر خدمات',
 };
 
+function isNextControlFlowError(error) {
+  const digest = typeof error?.digest === 'string' ? error.digest : '';
+  return digest.startsWith('NEXT_REDIRECT;') ||
+    digest.startsWith('NEXT_NOT_FOUND') ||
+    digest.startsWith('NEXT_HTTP_ERROR_FALLBACK;');
+}
+
 class ActivitiesPanelBoundary extends Component {
   state = { hasError: false };
 
-  static getDerivedStateFromError() {
+  static getDerivedStateFromError(error) {
+    // Next.js uses thrown control-flow signals for redirect/not-found.
+    // They must reach the App Router instead of being rendered as panel errors.
+    if (isNextControlFlowError(error)) throw error;
     return { hasError: true };
   }
 
   componentDidCatch(error) {
+    if (isNextControlFlowError(error)) throw error;
     console.error('[partner-activities] Panel render failed:', error);
   }
 

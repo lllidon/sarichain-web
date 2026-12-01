@@ -201,13 +201,13 @@ export async function acceptTransportOrder(formData) {
   const token = (await cookies()).get(partnerSessionCookie)?.value;
   if (!token) redirect('/partners');
   const id = formData.get('id');
-  if (typeof id !== 'string' || !/^[a-f0-9]{24}$/i.test(id)) redirect(partnerHref('bulletin') + '&result=invalid');
+  if (typeof id !== 'string' || !/^[a-f0-9]{24}$/i.test(id)) redirect(partnerHref('activities') + '&result=invalid');
   let response;
   try {
     response = await partnerBackend('/web/transport-orders/' + id + '/accept', { token, method: 'PATCH' });
-  } catch { redirect(partnerHref('bulletin') + '&result=error'); }
+  } catch { redirect(partnerHref('activities') + '&result=error'); }
   if (response.status === 401) redirect('/partners');
-  redirect(partnerHref('bulletin') + '&result=' + (response.ok ? 'accepted' : 'error'));
+  redirect(partnerHref('activities') + '&result=' + (response.ok ? 'accepted' : 'error'));
 }
 
 
@@ -220,29 +220,29 @@ export async function acceptMarketplaceOrder(formData) {
   if (typeof orderId !== 'string' || !/^[a-f0-9]{64}$/i.test(orderId) ||
       typeof loadingDate !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(loadingDate) ||
       !['morning', 'afternoon', 'evening'].includes(loadingSlot)) {
-    redirect(partnerHref('bulletin') + '&result=invalid');
+    redirect(partnerHref('activities') + '&result=invalid');
   }
   let response;
   try {
     response = await partnerBackend('/web/workspace/driver/orders/' + orderId + '/accept', {
       token, method: 'PATCH', body: JSON.stringify({ loadingDate, loadingSlot }),
     });
-  } catch { redirect(partnerHref('bulletin') + '&result=error'); }
+  } catch { redirect(partnerHref('activities') + '&result=error'); }
   if (response.status === 401) redirect('/partners');
-  redirect(partnerHref('bulletin') + '&result=' + (response.ok ? 'driverAccepted' : response.status === 409 ? 'conflict' : 'error'));
+  redirect(partnerHref('activities') + '&result=' + (response.ok ? 'driverAccepted' : response.status === 409 ? 'conflict' : 'error'));
 }
 
 export async function pickupMarketplaceOrder(formData) {
   const token = (await cookies()).get(partnerSessionCookie)?.value;
   if (!token) redirect('/partners');
   const orderId = formData.get('orderId');
-  if (typeof orderId !== 'string' || !/^[a-f0-9]{64}$/i.test(orderId)) redirect(partnerHref('bulletin') + '&result=invalid');
+  if (typeof orderId !== 'string' || !/^[a-f0-9]{64}$/i.test(orderId)) redirect(partnerHref('activities') + '&result=invalid');
   let response;
   try {
     response = await partnerBackend('/web/workspace/driver/orders/' + orderId + '/pickup', { token, method: 'PATCH' });
-  } catch { redirect(partnerHref('bulletin') + '&result=error'); }
+  } catch { redirect(partnerHref('activities') + '&result=error'); }
   if (response.status === 401) redirect('/partners');
-  redirect(partnerHref('bulletin') + '&result=' + (response.ok ? 'driverPickup' : response.status === 409 ? 'conflict' : 'error'));
+  redirect(partnerHref('activities') + '&result=' + (response.ok ? 'driverPickup' : response.status === 409 ? 'conflict' : 'error'));
 }
 
 export async function completeMarketplaceOrder(formData) {
@@ -252,16 +252,16 @@ export async function completeMarketplaceOrder(formData) {
   const confirmationCode = formData.get('confirmationCode');
   if (typeof orderId !== 'string' || !/^[a-f0-9]{64}$/i.test(orderId) ||
       typeof confirmationCode !== 'string' || !/^\d{6}$/.test(confirmationCode)) {
-    redirect(partnerHref('bulletin') + '&result=invalid');
+    redirect(partnerHref('activities') + '&result=invalid');
   }
   let response;
   try {
     response = await partnerBackend('/web/workspace/driver/orders/' + orderId + '/deliver', {
       token, method: 'PATCH', body: JSON.stringify({ confirmationCode }),
     });
-  } catch { redirect(partnerHref('bulletin') + '&result=error'); }
+  } catch { redirect(partnerHref('activities') + '&result=error'); }
   if (response.status === 401) redirect('/partners');
-  redirect(partnerHref('bulletin') + '&result=' + (response.ok ? 'driverDelivered' : response.status === 400 ? 'codeInvalid' : response.status === 409 ? 'conflict' : 'error'));
+  redirect(partnerHref('activities') + '&result=' + (response.ok ? 'driverDelivered' : response.status === 400 ? 'codeInvalid' : response.status === 409 ? 'conflict' : 'error'));
 }
 
 export async function importProductOffers(formData) {
