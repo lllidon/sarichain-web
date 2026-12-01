@@ -12,10 +12,10 @@ function sameOrigin(request) {
 }
 export async function GET(request) {
   const op = request.nextUrl.searchParams.get('op');
-  if (op === 'summary' || op === 'deposits' || op === 'withdrawals') {
+  if (op === 'summary' || op === 'deposits' || op === 'withdrawals' || op === 'instructions') {
     const token = request.cookies.get(partnerSessionCookie)?.value;
     if (!token) return reply({}, 401);
-    const path = op === 'summary' ? '/web/karsha/financial-summary' : '/web/karsha/' + op;
+    const path = op === 'summary' ? '/web/karsha/financial-summary' : op === 'instructions' ? '/web/karsha/deposit-instructions' : '/web/karsha/' + op;
     try {
       const result = await partnerBackend(path, { token });
       return reply(await result.json().catch(() => ({})), result.status);
