@@ -69,7 +69,7 @@ export async function saveProductOffer(_state, formData) {
   const locationId = formData.get('locationId');
   const invalid = 'محصول، قیمت، موجودی و تاریخ برداشت را بررسی کنید.';
   if (typeof productId !== 'string' || !/^[a-f0-9]{24}$/.test(productId) ||
-      !Number.isFinite(price) || price < 0.0001 || price > 1_000_000 ||
+      !Number.isFinite(price) || price < 0 || price > 1_000_000 ||
       !Number.isFinite(stock) || stock < 0 || stock > 1_000_000_000 ||
       typeof harvestDate !== 'string' || (harvestDate && !/^\d{4}-\d{2}-\d{2}$/.test(harvestDate)) ||
       typeof notes !== 'string' || notes.length > 1000 ||
