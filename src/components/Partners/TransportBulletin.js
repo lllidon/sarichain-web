@@ -135,11 +135,16 @@ export default function TransportBulletin({ items = [], marketplaceError = '' })
     {marketplaceError && <div className="transport-feed-warning" role="status">
       <strong>دریافت سفارش‌های فروشگاهی ناموفق بود</strong><span>{marketplaceError}</span>
     </div>}
-    {marketplaceOrders.length > 0 && <section className="marketplace-driver-section">
+    <section className="marketplace-driver-section">
       <header><div><h2>سفارش‌های فروشگاهی آماده حمل</h2><p>سفارش‌هایی که تولیدکنندگان آماده بارگیری کرده‌اند؛ پس از تحویل، کد مشتری را برای تسویه وارد کنید.</p></div><b>{number.format(marketplaceOrders.length)} سفارش</b></header>
-      <TransportStopsMap stops={marketplaceOrders.flatMap(order => order.stops || [])} routes={marketplaceOrders.map(order => order.stops || [])} />
-      <div className="marketplace-driver-grid">{marketplaceOrders.map(order => <MarketplaceOrderCard key={order._id} order={order} />)}</div>
-    </section>}
+      {marketplaceOrders.length > 0
+        ? <>
+            {marketplaceOrders.some(order => Array.isArray(order.stops) && order.stops.length > 0) &&
+              <TransportStopsMap stops={marketplaceOrders.flatMap(order => order.stops || [])} routes={marketplaceOrders.map(order => order.stops || [])} />}
+            <div className="marketplace-driver-grid">{marketplaceOrders.map(order => <MarketplaceOrderCard key={order._id} order={order} />)}</div>
+          </>
+        : <div className="partner-empty"><p>در حال حاضر سفارش فروشگاهیِ آماده بارگیری با پرداخت تأییدشده و اعتبار امانی قابل واگذاری به حساب شما وجود ندارد.</p></div>}
+    </section>
     <nav className="transport-route-tabs" aria-label="دسته‌بندی مسیرها">
       {tabs.map(tab => <button key={tab.id} type="button" className={active === tab.id ? 'active' : ''} aria-pressed={active === tab.id} onClick={() => setActive(tab.id)}>
         {tab.label}<span>{number.format(realByCategory[tab.id].length)}</span>
