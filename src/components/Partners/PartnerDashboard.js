@@ -380,7 +380,7 @@ function KarshaWallet({ wallet }) {
   const precise = new Intl.NumberFormat('fa-IR', { maximumFractionDigits: 8 });
   const transactionLabels = {
     credit: 'افزایش کارسا', migration: 'انتقال موجودی قبلی', onboarding: 'هدیه تکمیل مدارک', debit: 'کاهش کارسا',
-    purchase: 'پرداخت خرید', conversion: 'تبدیل به تومان', decay: 'کاهش ماهانه',
+    purchase: 'پرداخت خرید', purchase_refund: 'بازگشت وجه خرید', sale_income: 'درآمد فروش محصول', delivery_income: 'درآمد حمل سفارش', conversion: 'تبدیل به تومان', decay: 'کاهش ماهانه',
     admin_adjustment: 'اصلاح مدیریتی', admin_debit: 'کاهش مدیریتی',
   };
   const signed = value => (Number(value) > 0 ? '+' : '') + precise.format(Number(value || 0));
