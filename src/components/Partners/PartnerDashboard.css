@@ -725,3 +725,20 @@
 .marketplace-driver-action p { margin:0; color:var(--dash-muted); font-size:.72rem; }
 .marketplace-driver-action > small { color:var(--dash-muted); font-size:.68rem; line-height:1.7; }
 @media(max-width:520px) { .marketplace-driver-section { padding:11px; } .marketplace-driver-section > header { flex-direction:column; } }
+
+
+.transport-feed-warning {
+  display: grid;
+  gap: 5px;
+  padding: 12px 15px;
+  border: 1px solid #efd6a6;
+  border-radius: 11px;
+  color: #76521a;
+  background: #fff9ec;
+  font-size: .8rem;
+  line-height: 1.8;
+}
+
+.transport-feed-warning strong {
+  font-size: .82rem;
+}

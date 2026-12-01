@@ -32,14 +32,16 @@ export default async function PartnersPage({ searchParams }) {
     // The login form offers a way to retry when the backend is unavailable.
   }
   if (!profile) return <PartnerProfile returnToCart={returnToCart} initialMessage="دریافت پروفایل انجام نشد. دوباره تلاش کنید." />;
+  const serviceTypes = Array.isArray(profile.serviceTypes) ? profile.serviceTypes : [];
 
   if (returnToCart) redirect('/cart');
+  if (section === 'bulletin') redirect('/partners?section=activities');
 
   let data;
   let dataError = '';
   let overviewData = null;
+  let activitiesData = { transportItems: [], transportError: '', marketplaceError: '' };
   const canOffer = section === 'products' && profile.capabilities?.sell === true;
-  if (section === 'bulletin' && !profile.capabilities?.drive) redirect('/partners?section=profile');
   if (section === 'products' && !profile.capabilities?.sell) redirect('/partners?section=profile');
   const offerCatalog = canOffer ? await readCatalog() : null;
   const upgradeCatalog = section === 'profile' ? await readCatalog() : null;
@@ -62,7 +64,7 @@ export default async function PartnersPage({ searchParams }) {
     : [];
   const locations = canOffer ? partnerBackend('/web/workspace/orchards/options', { token })
     .then(response => response.ok ? response.json() : null).catch(() => null) : null;
-  const isList = section !== 'overview' && section !== 'profile' && section !== 'inspections';
+  const isList = section !== 'overview' && section !== 'profile' && section !== 'inspections' && section !== 'activities';
   if (isList) {
     try {
       const path = section === 'orders' ? '/web/orders' : section === 'bulletin' ? '/web/transport-orders' : section === 'wallet' ? '/web/karsha' : section === 'fulfillment' ? '/web/workspace/seller-orders' : '/web/workspace/' + section;
@@ -71,13 +73,6 @@ export default async function PartnersPage({ searchParams }) {
       if (result.status === 401) return <PartnerProfile returnToCart={returnToCart} initialMessage="نشست پایان یافته است. دوباره وارد شوید." />;
       if (result.ok) {
         data = await result.json();
-        if (section === 'bulletin' && profile.capabilities?.drive) {
-          const driverJobs = await partnerBackend('/web/workspace/driver/orders', { token, query: 'page=1&limit=50' }).catch(() => null);
-          if (driverJobs?.ok) {
-            const driverData = await driverJobs.json();
-            data = { ...data, items: [...(data.items || []), ...(driverData.items || [])] };
-          }
-        }
       } else {
         const problem = await result.json().catch(() => null);
         dataError = typeof problem?.message === 'string'
@@ -89,6 +84,32 @@ export default async function PartnersPage({ searchParams }) {
       dataError = failure?.name === 'TimeoutError' || failure?.name === 'AbortError'
         ? 'پاسخ سرور بیش از زمان مجاز طول کشید. وضعیت اجرای بک‌اند را بررسی کنید.'
         : 'ارتباط با بک‌اند برقرار نشد. آدرس BACKEND_URL و روشن بودن سرویس بک‌اند را بررسی کنید.';
+    }
+  }
+  if (section === 'activities' && serviceTypes.includes('driver')) {
+    const [transportResult, marketplaceResult] = await Promise.all([
+      partnerBackend('/web/transport-orders', { token, signal: AbortSignal.timeout(4500) }).catch(() => null),
+      partnerBackend('/web/workspace/driver/orders', { token, signal: AbortSignal.timeout(4500) }).catch(() => null),
+    ]);
+    if (transportResult?.status === 401 || marketplaceResult?.status === 401) {
+      return <PartnerProfile returnToCart={returnToCart} initialMessage="نشست پایان یافته است. دوباره وارد شوید." />;
+    }
+    if (transportResult?.ok) {
+      const payload = await transportResult.json();
+      activitiesData.transportItems = Array.isArray(payload.items) ? payload.items : [];
+    }
+    if (marketplaceResult?.ok) {
+      const payload = await marketplaceResult.json();
+      const marketplaceItems = Array.isArray(payload.items) ? payload.items : [];
+      activitiesData.transportItems.push(...marketplaceItems.map(order => ({ ...order, kind: 'marketplace_order' })));
+    } else {
+      const problem = await marketplaceResult?.json().catch(() => null);
+      activitiesData.marketplaceError = typeof problem?.message === 'string'
+        ? problem.message : 'دریافت سفارش‌های فروشگاهی آماده حمل انجام نشد.';
+    }
+    if (!transportResult?.ok && !marketplaceResult?.ok) {
+      activitiesData.transportError = 'دریافت مأموریت‌ها و سفارش‌های آماده حمل از سرور ناموفق بود. دوباره تلاش کنید.';
+      activitiesData.marketplaceError = '';
     }
   }
   if (section === 'overview') {
@@ -117,7 +138,7 @@ export default async function PartnersPage({ searchParams }) {
   }
   return <PartnerDashboard profile={profile} section={section} data={data} dataError={dataError} page={page} result={feedback}
     selectedStatus={status} selectedFulfillmentStatus={fulfillmentStatus} selectedOrder={orderId} orderDetail={orderDetail} offerCatalogAvailable={Boolean(offerCatalog && !offerCatalog.unavailable)} producerCategories={producerCategories}
-    producerProducts={producerProducts} producerBrands={producerBrands} locations={await locations} overviewData={overviewData} unavailable={isList && !data}>
+    producerProducts={producerProducts} producerBrands={producerBrands} locations={await locations} overviewData={overviewData} activitiesData={activitiesData} unavailable={isList && !data}>
     {section === 'profile' && <PartnerProfileEditor initialProfile={profile} categories={upgradeCategories} />}
   </PartnerDashboard>;
 }

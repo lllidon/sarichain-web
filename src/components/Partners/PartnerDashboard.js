@@ -7,6 +7,7 @@ import { locationTypes, partnerHref, sections } from './workspaceSections';
 import ProductOfferForm from './ProductOfferForm';
 import WorkspaceLocationForm from './WorkspaceLocationForm';
 import TransportBulletin from './TransportBulletin';
+import ActivitiesWorkspace from './ActivitiesWorkspace';
 import PartnerOfferExcelActions from './PartnerOfferExcelActions';
 import InspectionWorkspace from './InspectionWorkspace';
 import './PartnerDashboard.css';
@@ -14,7 +15,7 @@ import KarshaWalletActions from './KarshaWalletActions';
 
 const icons = {
   grid: faBorderAll, orders: faClipboardList, fulfillment: faTruckFast, products: faBox, wallet: faWallet,
-  bulletin: faBullhorn, orchards: faLeaf, advisory: faMessage, profile: faUserPen, inspections: faClipboardCheck,
+  bulletin: faBullhorn, activities: faClipboardCheck, orchards: faLeaf, advisory: faMessage, profile: faUserPen, inspections: faClipboardCheck,
 };
 const feedback = {
   saved: 'رکورد ثبت شد.', locationSaved: 'موقعیت بارگیری عرضه به‌روزرسانی شد.', locationError: 'به‌روزرسانی موقعیت بارگیری انجام نشد.', partial: 'بخشی از ردیف‌ها به‌روزرسانی شد؛ ردیف‌های نامعتبر را بررسی کنید.', accepted: 'سفارش حمل با موفقیت پذیرفته شد.', driverAccepted: 'سفارش فروشگاهی به شما واگذار شد و زمان بارگیری ثبت شد.', driverPickup: 'دریافت کالا ثبت شد؛ کد تأیید برای مشتری صادر شده است.', driverDelivered: 'کد مشتری تأیید شد؛ سفارش تکمیل و تسویه کارسا انجام شد.', codeInvalid: 'کد دریافت با اطلاعات سفارش مطابقت ندارد؛ کد را از مشتری دوباره دریافت کنید.', removed: 'رکورد حذف شد.',
@@ -420,11 +421,11 @@ function KarshaWallet({ wallet }) {
   </div>;
 }
 
-export default function PartnerDashboard({ profile, section, result, data, dataError, unavailable, page, offerCatalogAvailable, producerCategories, producerProducts, producerBrands, locations, overviewData, selectedStatus, selectedFulfillmentStatus, selectedOrder, orderDetail, children }) {
+export default function PartnerDashboard({ profile, section, result, data, dataError, unavailable, page, offerCatalogAvailable, producerCategories, producerProducts, producerBrands, locations, overviewData, activitiesData, selectedStatus, selectedFulfillmentStatus, selectedOrder, orderDetail, children }) {
   const info = sections[section];
   const visibleSections = Object.entries(sections).filter(([key]) => key !== 'products' || profile.capabilities?.sell)
-    .filter(([key]) => key !== 'bulletin' || profile.capabilities?.drive);
-  const message = result === 'updated' ? 'مرحله سفارش با موفقیت به‌روزرسانی شد.' : result === 'conflict' ? 'این مرحله هنوز قابل انجام نیست؛ وضعیت سفارش یا پرداخت را بررسی کنید.' : result === 'forbidden' ? 'دسترسی لازم برای این عملیات فعال نیست.' : result === 'saved' && section === 'bulletin' ? 'درخواست حمل برای بررسی مدیریت ثبت شد.'
+    .filter(([key]) => key !== 'bulletin');
+  const message = result === 'updated' ? 'مرحله سفارش با موفقیت به‌روزرسانی شد.' : result === 'conflict' ? 'این مرحله هنوز قابل انجام نیست؛ وضعیت سفارش یا پرداخت را بررسی کنید.' : result === 'forbidden' ? 'دسترسی لازم برای این عملیات فعال نیست.' : result === 'saved' && ['bulletin', 'activities'].includes(section) ? 'درخواست حمل برای بررسی مدیریت ثبت شد.'
     : typeof result === 'string' && Object.hasOwn(feedback, result) ? feedback[result] : '';
   return <div className="catalog-page partners-page partner-dashboard" dir="rtl">
     <div className="catalog-wrap">
@@ -459,6 +460,7 @@ export default function PartnerDashboard({ profile, section, result, data, dataE
           </header>
           {message && <p className="partner-dash-feedback" role={result === 'error' || result === 'invalid' ? 'alert' : 'status'}>{message}</p>}
           {section === 'overview' && <DashboardOverview profile={profile} overviewData={overviewData} />}
+          {section === 'activities' && <ActivitiesWorkspace profile={profile} transportItems={activitiesData?.transportItems || []} transportError={activitiesData?.transportError || ''} marketplaceError={activitiesData?.marketplaceError || ''} />}
           {section === 'inspections' && <InspectionWorkspace />}
           {section === 'profile' && children}
           {section === 'wallet' && <KarshaWallet wallet={data} />}
