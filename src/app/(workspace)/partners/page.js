@@ -32,6 +32,7 @@ export default async function PartnersPage({ searchParams }) {
     // The login form offers a way to retry when the backend is unavailable.
   }
   if (!profile) return <PartnerProfile returnToCart={returnToCart} initialMessage="دریافت پروفایل انجام نشد. دوباره تلاش کنید." />;
+  const serviceTypes = Array.isArray(profile.serviceTypes) ? profile.serviceTypes : [];
 
   if (returnToCart) redirect('/cart');
   if (section === 'bulletin') redirect('/partners?section=activities');
@@ -81,7 +82,7 @@ export default async function PartnersPage({ searchParams }) {
         : 'ارتباط با بک‌اند برقرار نشد. آدرس BACKEND_URL و روشن بودن سرویس بک‌اند را بررسی کنید.';
     }
   }
-  if (section === 'activities' && profile.serviceTypes?.includes('driver')) {
+  if (section === 'activities' && serviceTypes.includes('driver')) {
     try {
       const result = await partnerBackend('/web/transport-orders', { token });
       if (result.status === 401) return <PartnerProfile returnToCart={returnToCart} initialMessage="نشست پایان یافته است. دوباره وارد شوید." />;
@@ -101,7 +102,7 @@ export default async function PartnersPage({ searchParams }) {
       partnerBackend('/web/workspace/seller-orders', { token, query: 'page=1&limit=100&status=active' }),
       profile.producerType ? partnerBackend('/web/workspace/products', { token, query: 'page=1&limit=100' }) : Promise.resolve(null),
       profile.producerType ? partnerBackend('/web/workspace/orchards', { token, query: 'page=1&limit=100' }) : Promise.resolve(null),
-      profile.serviceTypes?.includes('driver') ? partnerBackend('/web/workspace/transport/vehicle', { token }) : Promise.resolve(null),
+      serviceTypes.includes('driver') ? partnerBackend('/web/workspace/transport/vehicle', { token }) : Promise.resolve(null),
     ];
     const [sellerResult, offersResult, locationsResult, vehicleResult] = await Promise.all(requests.map(p => p.catch(() => null)));
     overviewData = {
@@ -119,7 +120,7 @@ export default async function PartnersPage({ searchParams }) {
         .then(async response => response.ok ? response.json() : null).catch(() => null),
     partnerBackend('/web/inspections', { token })
       .then(async response => response.ok ? response.json() : null).catch(() => null),
-    profile.serviceTypes?.includes('driver')
+    serviceTypes.includes('driver')
       ? (section === 'activities' ? Promise.resolve({ items: activitiesData.transportItems })
         : partnerBackend('/web/transport-orders', { token })
           .then(async response => response.ok ? response.json() : null).catch(() => null))
