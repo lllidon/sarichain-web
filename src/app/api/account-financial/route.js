@@ -8,7 +8,7 @@ function reply(data, status = 200) {
 function sameOrigin(request) {
   const origin = request.headers.get('origin');
   const host = request.headers.get('host') ?? request.nextUrl.host;
-  return request.headers.get('sec-fetch-site') !== 'cross-site' && (!origin || origin === 'http://' + host || origin === 'https://' + host);
+  return Boolean(origin) && request.headers.get('sec-fetch-site') !== 'cross-site' && (origin === 'http://' + host || origin === 'https://' + host);
 }
 export async function GET(request) {
   const op = request.nextUrl.searchParams.get('op');
