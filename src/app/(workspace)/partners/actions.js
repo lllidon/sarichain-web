@@ -256,7 +256,7 @@ export async function completeMarketplaceOrder(formData) {
     });
   } catch { redirect(partnerHref('bulletin') + '&result=error'); }
   if (response.status === 401) redirect('/partners');
-  redirect(partnerHref('bulletin') + '&result=' + (response.ok ? 'driverDelivered' : response.status === 409 ? 'conflict' : 'error'));
+  redirect(partnerHref('bulletin') + '&result=' + (response.ok ? 'driverDelivered' : response.status === 400 ? 'codeInvalid' : response.status === 409 ? 'conflict' : 'error'));
 }
 
 export async function importProductOffers(formData) {
