@@ -222,7 +222,7 @@ export async function acceptMarketplaceOrder(formData) {
   const loadingDate = formData.get('loadingDate');
   const loadingSlot = formData.get('loadingSlot');
   if (typeof orderId !== 'string' || !/^[a-f0-9]{64}$/i.test(orderId) ||
-      typeof loadingDate !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(loadingDate) ||
+      typeof loadingDate !== 'string' || !/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(loadingDate) ||
       !['morning', 'afternoon', 'evening'].includes(loadingSlot)) {
     console.warn('[driver-orders] accept rejected: invalid form data', {
       orderIdValid: typeof orderId === 'string' && /^[a-f0-9]{64}$/i.test(orderId),
