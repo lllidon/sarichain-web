@@ -133,7 +133,7 @@ function Orders({ items, counts = {}, selectedStatus = 'current', selectedOrder 
         <h3>اطلاعات ارسال و پرداخت</h3>
         <dl>
           <div><dt>روش ارسال</dt><dd>{delivery.label || delivery.method || 'ثبت نشده'}</dd></div>
-          <div><dt>نشانی تحویل</dt><dd>{delivery.addressSnapshot?.address || delivery.addressSnapshot?.title || 'در سفارش ثبت نشده'}</dd></div>
+          <div><dt>نشانی تحویل</dt><dd>{delivery.method === 'pickup_at_farm' ? 'دریافت حضوری از محل تولیدکنندگان سفارش' : delivery.addressSnapshot?.address || delivery.addressSnapshot?.title || 'در سفارش ثبت نشده'}</dd></div>
           <div><dt>وضعیت ارسال</dt><dd>{orderStatusLabels[orderDetail.meta?.shipping?.status] || orderSubStatusLabels[orderDetail.meta?.shipping?.status] || orderDetail.meta?.shipping?.status || 'در انتظار تعیین'}</dd></div>
           <div><dt>وضعیت تأمین کالا</dt><dd>{orderSubStatusLabels[orderDetail.meta?.inventory?.status || orderDetail.inventoryStatus] || orderDetail.meta?.inventory?.status || orderDetail.inventoryStatus || 'در انتظار تأمین'}</dd></div>
           <div><dt>وضعیت پرداخت</dt><dd>{orderSubStatusLabels[orderDetail.meta?.payment?.status] || orderDetail.meta?.payment?.status || 'در انتظار پرداخت'}</dd></div>
