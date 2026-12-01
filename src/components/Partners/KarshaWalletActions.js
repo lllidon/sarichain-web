@@ -14,14 +14,14 @@ function previewDepositConversion(value, unit, rateValue) {
   const rateMinor = BigInt(Math.round(Number(rateValue) * Number(RATE_SCALE)));
   if (rateMinor <= 0n || !value) return null;
   if (unit === 'TOMAN') {
-    if (!/^\\d+$/.test(value)) return null;
+    if (!/^[0-9]+$/.test(value)) return null;
     const toman = BigInt(value);
     if (toman <= 0n) return null;
     const atoms = (toman * KARSA_SCALE * RATE_SCALE) / rateMinor;
     if (atoms <= 0n) return null;
     return { amountToman: Number(toman), amountKarsa: Number(atoms) / Number(KARSA_SCALE) };
   }
-  if (!/^\\d+(?:\\.\\d{1,8})?$/.test(value)) return null;
+  if (!/^[0-9]+(?:[.][0-9]{1,8})?$/.test(value)) return null;
   const [whole, fraction = ''] = value.split('.');
   const atoms = BigInt(whole) * KARSA_SCALE + BigInt((fraction + '00000000').slice(0, 8));
   if (atoms <= 0n) return null;
