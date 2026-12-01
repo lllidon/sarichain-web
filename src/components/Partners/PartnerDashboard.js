@@ -130,6 +130,10 @@ function Orders({ items, counts = {}, selectedStatus = 'current', selectedOrder 
           <div><dt>وضعیت پرداخت</dt><dd>{orderSubStatusLabels[orderDetail.meta?.payment?.status] || orderDetail.meta?.payment?.status || 'در انتظار پرداخت'}</dd></div>
         </dl>
       </section>
+      {status === 'in_transit' && delivery.confirmationCode && <section className="partner-order-confirmation">
+        <div><strong>کد تأیید دریافت سفارش</strong><p>پس از تحویل کامل کالا، این کد را فقط به راننده تحویل دهید.</p></div>
+        <bdi dir="ltr">{delivery.confirmationCode}</bdi>
+      </section>}
       <section className="partner-order-detail-section">
         <h3>تاریخچه سفارش</h3>
         {events.length ? <ol className="partner-order-timeline">
