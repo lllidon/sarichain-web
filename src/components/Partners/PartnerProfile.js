@@ -28,7 +28,7 @@ function SelectOptions({ options }) {
   return Object.entries(options).map(([value, label]) => <option key={value} value={value}>{label}</option>);
 }
 
-export function ProfileLocation({ profile, required = false }) {
+export function ProfileLocation({ profile, required = false, onCityChange }) {
   const [provinces, setProvinces] = useState([]);
   const [province, setProvince] = useState(profile.provinceCode || '');
   const [city, setCity] = useState(profile.cityCode || '');
@@ -66,6 +66,21 @@ export function ProfileLocation({ profile, required = false }) {
     })();
     return () => controller.abort();
   }, [province]);
+
+  useEffect(() => {
+    if (!onCityChange) return;
+    const selectedProvince = provinces.find(row => row.code === province);
+    const selectedCity = cities?.find(row => row.code === city);
+    if (city && selectedCity && Number.isFinite(selectedCity.latitude) && Number.isFinite(selectedCity.longitude)) {
+      onCityChange({ latitude: selectedCity.latitude, longitude: selectedCity.longitude, zoom: 13 });
+      return;
+    }
+    if (selectedProvince && Number.isFinite(selectedProvince.latitude) && Number.isFinite(selectedProvince.longitude)) {
+      onCityChange({ latitude: selectedProvince.latitude, longitude: selectedProvince.longitude, zoom: city ? 10 : 8 });
+      return;
+    }
+    onCityChange(null);
+  }, [province, city, provinces, cities, onCityChange]);
 
   return (
     <>
