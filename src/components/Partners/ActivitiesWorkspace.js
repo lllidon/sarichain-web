@@ -24,7 +24,7 @@ export default function ActivitiesWorkspace({ profile = {}, transportItems = [],
   const services = Array.isArray(profile?.serviceTypes) ? profile.serviceTypes : [];
   const safeTransportItems = Array.isArray(transportItems) ? transportItems : [];
   const allowTransport = services.includes('driver');
-  const otherServices = services.filter(type => !['driver', 'supervisor', 'quality'].includes(type));
+  const otherServices = services.filter(type => typeof type === 'string' && !['driver', 'supervisor', 'quality'].includes(type));
   const tabs = [
     { id: 'inspection', label: 'نظارت' },
     ...(allowTransport ? [{ id: 'transport', label: 'حمل‌ونقل' }] : []),
