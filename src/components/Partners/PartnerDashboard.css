@@ -751,3 +751,20 @@
   border-radius:50%;
   background:currentColor;
 }
+
+
+.transport-feed-warning {
+  display: grid;
+  gap: 5px;
+  padding: 12px 15px;
+  border: 1px solid #efd6a6;
+  border-radius: 11px;
+  color: #76521a;
+  background: #fff9ec;
+  font-size: .8rem;
+  line-height: 1.8;
+}
+
+.transport-feed-warning strong {
+  font-size: .82rem;
+}
