@@ -28,7 +28,7 @@ export default function ProductOfferForm({ products, categories, brands, locatio
   const priceRange = selected?.producerPriceRange;
   const hasPriceRange = typeof priceRange?.min === 'number' && Number.isFinite(priceRange.min) &&
     typeof priceRange?.max === 'number' && Number.isFinite(priceRange.max) && priceRange.min <= priceRange.max;
-  const priceInRange = normalizedPrice.trim() !== '' && hasPriceRange && Number.isFinite(priceKarsha) && priceKarsha >= priceRange.min && priceKarsha <= priceRange.max;
+  const priceInRange = normalizedPrice.trim() !== '' && hasPriceRange && Number.isFinite(priceKarsha) && priceKarsha >= Math.max(priceRange.min, 0.0001) && priceKarsha <= priceRange.max;
   const karshaNumber = new Intl.NumberFormat('fa-IR', { maximumFractionDigits: 4 });
   const tomanEquivalent = Number.isFinite(priceKarsha) && priceKarsha > 0
     ? new Intl.NumberFormat('fa-IR', { maximumFractionDigits: 0 }).format(priceKarsha * 100_000)
