@@ -82,7 +82,7 @@ export default function ProductOfferForm({ products, categories, brands, locatio
         <label>قیمت هر {selected.unit} (کارسا)
           <input name="price" type="text" inputMode="decimal" maxLength={16} value={fields.price}
             aria-invalid={Boolean(normalizedPrice) && !priceInRange}
-            placeholder={hasPriceRange ? `${karshaNumber.format(priceRange.min)} تا ${karshaNumber.format(priceRange.max)}` : 'محدوده قیمت تعیین نشده'}
+            placeholder={`${karshaNumber.format(priceRange.min)} تا ${karshaNumber.format(priceRange.max)}`}
             onChange={changeField} required />
           {hasConfiguredPriceRange
             ? <small className="partner-price-range">محدوده مجاز عرضه: {karshaNumber.format(priceRange.min)} تا {karshaNumber.format(priceRange.max)} کارسا برای هر {selected.unit}</small>
