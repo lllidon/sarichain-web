@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import 'leaflet/dist/leaflet.css';
 
-export default function LocationMap({ point, onPick }) {
+export default function LocationMap({ point, center, onPick }) {
   const host = useRef(null);
   const marker = useRef(null);
   const [instance, setInstance] = useState(null);
@@ -19,8 +19,14 @@ export default function LocationMap({ point, onPick }) {
       const initialLatitude = point.latitude === '' ? NaN : Number(point.latitude);
       const initialLongitude = point.longitude === '' ? NaN : Number(point.longitude);
       const hasInitialPoint = Number.isFinite(initialLatitude) && Math.abs(initialLatitude) <= 90 && Number.isFinite(initialLongitude) && Math.abs(initialLongitude) <= 180;
+      const centerLatitude = Number(center?.latitude);
+      const centerLongitude = Number(center?.longitude);
+      const hasInitialCenter = Number.isFinite(centerLatitude) && Math.abs(centerLatitude) <= 90 && Number.isFinite(centerLongitude) && Math.abs(centerLongitude) <= 180;
+      const initialCenter = hasInitialCenter ? [centerLatitude, centerLongitude]
+        : hasInitialPoint ? [initialLatitude, initialLongitude] : [32.5, 53.5];
+      const initialZoom = hasInitialCenter ? Number(center.zoom) || 13 : hasInitialPoint ? 14 : 5;
       map = L.map(host.current, { scrollWheelZoom: false, maxBounds: [[-85, -180], [85, 180]] })
-        .setView(hasInitialPoint ? [initialLatitude, initialLongitude] : [32.5, 53.5], hasInitialPoint ? 14 : 5);
+        .setView(initialCenter, initialZoom);
       const tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
         maxZoom: 19, noWrap: true,
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
@@ -32,6 +38,14 @@ export default function LocationMap({ point, onPick }) {
     }).catch(() => { if (!disposed) setUnavailable(true); });
     return () => { disposed = true; map?.remove(); marker.current = null; };
   }, [onPick]);
+
+  useEffect(() => {
+    if (!instance || !center) return;
+    const latitude = Number(center.latitude);
+    const longitude = Number(center.longitude);
+    if (!Number.isFinite(latitude) || Math.abs(latitude) > 90 || !Number.isFinite(longitude) || Math.abs(longitude) > 180) return;
+    instance.map.setView([latitude, longitude], Number(center.zoom) || 13, { animate: true });
+  }, [instance, center?.latitude, center?.longitude, center?.zoom]);
 
   useEffect(() => {
     if (!instance) return;
