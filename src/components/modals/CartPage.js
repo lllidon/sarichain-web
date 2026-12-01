@@ -89,9 +89,16 @@ function DeliveryOptions({ options, selected, setSelected, date, setDate, slot, 
         return <label key={method.id} className="checkout-method">
           <input type="radio" name="cart-delivery-method" checked={method.id === selected.id}
             onChange={() => { setSelected(method.id); setDate(''); setSlot(''); }} />
-          <span><strong>{method.label}</strong><small>تحویل برآوردی {showDate((method.windows.find(window => window.dispatchDate === date) ?? method.windows[0]).deliveryDate)}</small><small>زمان تخمینی است و پس از تأیید ظرفیت حمل قطعی می‌شود.</small><small>{method.routeLabel} · حدود {number.format(method.distanceKm)} کیلومتر</small><small>{method.routingPending ? 'فاصله تخمینی؛ مسیریابی جاده‌ای در دسترس نیست' : 'برآورد بر اساس مسیر جاده‌ای'}</small>
-            <small>حمل: {formatPrice(cost(method.breakdown.transportKar))}{method.breakdown.coldChainKar > 0 ? ` · زنجیره سرد: ${formatPrice(cost(method.breakdown.coldChainKar))}` : ''}{method.breakdown.handlingKar > 0 ? ` · تجمیع: ${formatPrice(cost(method.breakdown.handlingKar))}` : ''}{method.fragile ? ' · بار حساس' : ''}</small>
-            {saving > 0 && <small className="checkout-savings">{formatPrice(cost(saving))} صرفه‌جویی نسبت به ارسال سریع</small>}
+          <span><strong>{method.label}</strong>
+            {method.id === 'pickup_at_farm'
+              ? <small>مراجعه حضوری در {showDate((method.windows.find(window => window.dispatchDate === date) ?? method.windows[0]).deliveryDate)}</small>
+              : <><small>تحویل برآوردی {showDate((method.windows.find(window => window.dispatchDate === date) ?? method.windows[0]).deliveryDate)}</small><small>زمان تخمینی است و پس از تأیید ظرفیت حمل قطعی می‌شود.</small></>}
+            <small>{method.routeLabel}{method.id !== 'pickup_at_farm' ? ' · حدود ' + number.format(method.distanceKm) + ' کیلومتر' : ''}</small>
+            {method.id === 'pickup_at_farm'
+              ? <small>بدون هزینه حمل؛ دریافت حضوری از محل تولیدکنندگان سفارش</small>
+              : <><small>{method.routingPending ? 'فاصله تخمینی؛ مسیریابی جاده‌ای در دسترس نیست' : 'برآورد بر اساس مسیر جاده‌ای'}</small>
+                <small>حمل: {formatPrice(cost(method.breakdown.transportKar))}{method.breakdown.coldChainKar > 0 ? ` · زنجیره سرد: ${formatPrice(cost(method.breakdown.coldChainKar))}` : ''}{method.breakdown.handlingKar > 0 ? ` · تجمیع: ${formatPrice(cost(method.breakdown.handlingKar))}` : ''}{method.fragile ? ' · بار حساس' : ''}</small></>}
+            {saving > 0 && method.id !== 'pickup_at_farm' && <small className="checkout-savings">{formatPrice(cost(saving))} صرفه‌جویی نسبت به ارسال سریع</small>}
           </span>
           <b>{formatPrice(cost(method.fee))}</b>
         </label>;
@@ -165,23 +172,25 @@ export default function CartPage({ initialMessage = '' }) {
   const quoteSignature = JSON.stringify(quoteLines);
   useEffect(() => {
     if (!hasItems) return;
-    if (!destination || !Number.isFinite(Number(destination.latitude)) || !Number.isFinite(Number(destination.longitude))) {
-      setOptions(null); setFailed(false); setQuoteError(selectedAddress ? 'موقعیت جغرافیایی این نشانی ثبت نشده است. از بخش اطلاعات حساب، نشانی را ویرایش و موقعیت تحویل را روی نقشه مشخص کنید.' : 'ابتدا یکی از نشانی‌های ذخیره‌شده را انتخاب کنید یا از بخش اطلاعات حساب نشانی جدید بسازید.');
-      return;
-    }
     const controller = new AbortController();
     setOptions(null); setFailed(false); setQuoteError('');
-    fetch('/web/delivery-options', {
-      method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ items: JSON.parse(quoteSignature), destination: { latitude: Number(destination.latitude), longitude: Number(destination.longitude) } }),
-      signal: AbortSignal.any([controller.signal, AbortSignal.timeout(20000)]),
-    }).then(async response => {
+    const quoteRequest = destination && Number.isFinite(Number(destination.latitude)) && Number.isFinite(Number(destination.longitude))
+      ? fetch('/web/delivery-options', {
+          method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ items: JSON.parse(quoteSignature), destination: { latitude: Number(destination.latitude), longitude: Number(destination.longitude) } }),
+          signal: AbortSignal.any([controller.signal, AbortSignal.timeout(20000)]),
+        })
+      : fetch('/web/delivery-options', { cache: 'no-store', signal: controller.signal });
+    quoteRequest.then(async response => {
       const result = await response.json().catch(() => ({}));
       if (!response.ok) throw Error(Array.isArray(result.message) ? result.message.join('، ') : result.message || 'محاسبه هزینه حمل انجام نشد.');
       return result;
     }).then(({ methods }) => {
       if (!methods?.length) throw Error('برای این سبد گزینه حمل قابل محاسبه نیست. مشخصات فیزیکی کالا و موقعیت بارگیری تولیدکنندگان را بررسی کنید.');
-      if (!controller.signal.aborted) setOptions(methods);
+      if (!controller.signal.aborted) {
+        setOptions(methods);
+        if (methods.length === 1 && methods[0].id === 'pickup_at_farm') setMethod('pickup_at_farm');
+      }
     }).catch(error => {
       if (!controller.signal.aborted) { setFailed(true); setQuoteError(error.message || 'محاسبه هزینه حمل انجام نشد.'); }
     });
@@ -225,7 +234,8 @@ export default function CartPage({ initialMessage = '' }) {
   }
 
   async function checkout() {
-    if (!account || cartBusy || changes.length || containsInactive || exceedsLimit || !items.length || !selected || !date || !slot || !selectedAddressId || !destination) return;
+    const selfPickup = selected?.id === 'pickup_at_farm';
+    if (!account || cartBusy || changes.length || containsInactive || exceedsLimit || !items.length || !selected || !date || !slot || (!selfPickup && (!selectedAddressId || !destination))) return;
     setBusy(true);
     setMessage('');
     setLoginNeeded(false);
@@ -235,8 +245,8 @@ export default function CartPage({ initialMessage = '' }) {
         productId: item.productId, quantity: item.quantity, unitId: item.pack.id, offerId: item.offerId,
       })), orderRequest, {
         method: selected.id, dispatchDate: date, slot,
-        addressId: selectedAddressId,
-        destination: { latitude: Number(destination.latitude), longitude: Number(destination.longitude) },
+        ...(!selfPickup && { addressId: selectedAddressId,
+          destination: { latitude: Number(destination.latitude), longitude: Number(destination.longitude) } }),
         quotedFee: selected.fee, quotedRouteMode: selected.routeMode, quotedDistanceKm: selected.distanceKm,
       }, account.revision);
       setMessage('درخواست ثبت شد. کد پیگیری ' + result.id);
@@ -281,7 +291,7 @@ export default function CartPage({ initialMessage = '' }) {
         <h3 id="checkout-summary-title">خلاصهٔ سبد و ارسال</h3>
         <section className="checkout-destination">
           <strong>نشانی تحویل سفارش</strong>
-          <p>نشانی را در تنظیمات حساب ذخیره و موقعیت جغرافیایی آن را یک‌بار روی نقشه مشخص کنید. در این صفحه فقط نشانی مقصد را انتخاب می‌کنید.</p>
+          <p>برای ارسال به نشانی، مقصد را انتخاب کنید. اگر دریافت از درب باغ را انتخاب کنید، نیازی به ثبت نشانی مقصد نیست.</p>
           {addressLoading ? <p role="status">در حال دریافت نشانی‌های شما…</p> : <>
             <label className="checkout-address-select">انتخاب نشانی
               <select value={selectedAddressId} onChange={event => { setSelectedAddressId(event.target.value); setOptions(null); setDate(''); setSlot(''); }}>
@@ -296,6 +306,7 @@ export default function CartPage({ initialMessage = '' }) {
               <small>{destination ? 'موقعیت جغرافیایی ثبت شده است.' : 'موقعیت جغرافیایی این نشانی ثبت نشده است.'}</small>
             </div>}
           </>}
+          {!selectedAddress && <p className="checkout-address-hint">برای دریافت از درب باغ، انتخاب نشانی مقصد لازم نیست؛ برای ارسال به نشانی، یکی از نشانی‌ها را انتخاب کنید.</p>}
           {addressError && <p className="checkout-warning" role="alert">{addressError}</p>}
           <Link className="checkout-address-settings" href="/partners?section=profile">مدیریت نشانی‌ها و اطلاعات مشتری</Link>
         </section>
@@ -322,7 +333,7 @@ export default function CartPage({ initialMessage = '' }) {
         {exceedsLimit && <p className="checkout-warning">تعداد بعضی اقلام بیشتر از سقف مجاز است. تعداد را کاهش دهید.</p>}
         {containsInactive && <p className="checkout-warning">برای ادامه، اقلام ناموجود را از سبد حذف کنید.</p>}
         {(!account || loginNeeded) ? <Link className="checkout-submit" href="/login?returnTo=cart">ورود به حساب برای ثبت سفارش</Link> :
-          <button type="button" className="checkout-submit" disabled={cartBusy || changes.length > 0 || containsInactive || exceedsLimit || !selected || !selectedAddressId || !destination || confirmClear} onClick={checkout}>
+          <button type="button" className="checkout-submit" disabled={cartBusy || changes.length > 0 || containsInactive || exceedsLimit || !selected || (selected.id !== 'pickup_at_farm' && (!selectedAddressId || !destination)) || confirmClear} onClick={checkout}>
             {busy ? 'در حال ثبت…' : 'ثبت درخواست سفارش'}<FontAwesomeIcon icon={faArrowLeft} />
           </button>}
       </aside>
