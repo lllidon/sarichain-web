@@ -96,7 +96,7 @@ function DeliveryOptions({ options, selected, setSelected, date, setDate, slot, 
             <small>{method.routeLabel}{method.id !== 'pickup_at_farm' ? ' · حدود ' + number.format(method.distanceKm) + ' کیلومتر' : ''}</small>
             {method.id === 'pickup_at_farm'
               ? <><small>بدون هزینه حمل؛ دریافت حضوری از محل تولیدکنندگان سفارش</small>
-                {method.pickupLocations?.map((location, index) => <small key={location.label + index}>محل دریافت {number.format(index + 1)}: {location.label}</small>)}</>
+                {method.pickupLocations?.map((location, index) => <small key={location.label + index}>محل دریافت {number.format(index + 1)}: {location.label}{location.details ? ' — ' + location.details : ''}</small>)}</>
               : <><small>{method.routingPending ? 'فاصله تخمینی؛ مسیریابی جاده‌ای در دسترس نیست' : 'برآورد بر اساس مسیر جاده‌ای'}</small>
                 <small>حمل: {formatPrice(cost(method.breakdown.transportKar))}{method.breakdown.coldChainKar > 0 ? ` · زنجیره سرد: ${formatPrice(cost(method.breakdown.coldChainKar))}` : ''}{method.breakdown.handlingKar > 0 ? ` · تجمیع: ${formatPrice(cost(method.breakdown.handlingKar))}` : ''}{method.fragile ? ' · بار حساس' : ''}</small></>}
             {saving > 0 && method.id !== 'pickup_at_farm' && <small className="checkout-savings">{formatPrice(cost(saving))} صرفه‌جویی نسبت به ارسال سریع</small>}
