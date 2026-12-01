@@ -31,6 +31,7 @@ const orderStatusLabels = {
   confirmed: 'تأیید شده',
   awaiting_inventory: 'در انتظار تأمین کالا',
   processing: 'در حال آماده‌سازی',
+  ready_for_pickup: 'آماده بارگیری راننده', driver_assigned: 'راننده تعیین شده',
   shipped: 'ارسال شده',
   in_transit: 'در مسیر تحویل',
   awaiting_delivery: 'آماده تحویل',
@@ -42,10 +43,10 @@ const orderStatusLabels = {
 };
 const orderStatusTone = status => ['completed'].includes(status) ? 'done'
   : ['cancelled', 'canceled', 'returned', 'refunded'].includes(status) ? 'stopped'
-  : ['shipped', 'in_transit', 'awaiting_delivery'].includes(status) ? 'shipping' : 'active';
+  : ['ready_for_pickup', 'driver_assigned', 'shipped', 'in_transit', 'awaiting_delivery'].includes(status) ? 'shipping' : 'active';
 const orderProgress = status => ({
   pending: 12, confirmed: 28, awaiting_inventory: 42, processing: 62,
-  shipped: 82, in_transit: 91, awaiting_delivery: 96, completed: 100,
+  ready_for_pickup: 74, driver_assigned: 82, shipped: 86, in_transit: 92, awaiting_delivery: 96, completed: 100,
 }[status] ?? 8);
 const money = value => formatPrice({ min: Number(value || 0), max: Number(value || 0) });
 const orderDateTime = value => value ? dateTime.format(new Date(value)) : '—';
@@ -54,6 +55,7 @@ const orderSubStatusLabels = {
   not_reserved: 'هنوز تأمین نشده', staged: 'تأمین و به انبار واسط منتقل شده',
   posted_to_accounting: 'در حسابداری ثبت شده', synced: 'همگام‌سازی شده',
   released: 'رزرو آزاد شده', delivered: 'تحویل شده', in_transit: 'در مسیر تحویل',
+  ready_for_pickup: 'آماده بارگیری راننده', driver_assigned: 'راننده تعیین شده',
 };
 const orderEventLabels = {
   'order.created': 'سفارش ثبت شد',
@@ -64,6 +66,9 @@ const orderEventLabels = {
   'inventory.seller_stock_reservation.completed': 'تأمین کالا و انتقال به انبار واسط انجام شد',
   'accounting.posting.started': 'ثبت حسابداری آغاز شد',
   'inventory.reservation_release.completed': 'رزرو موجودی آزاد شد',
+  'delivery.driver_assigned': 'راننده و زمان بارگیری تعیین شد',
+  'delivery.picked_up': 'راننده کالا را دریافت و بارگیری کرد',
+  'delivery.confirmed_by_customer': 'کد دریافت مشتری تأیید و سفارش تکمیل شد',
 };
 
 function OrderStatus({ status }) {
