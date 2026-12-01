@@ -765,3 +765,23 @@
   .partner-activities-promo { align-items: flex-start; flex-direction: column; }
   .partner-activities-promo > a { align-self: flex-start; }
 }
+
+
+.partner-dash-sidebar nav a .partner-nav-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  margin-inline-start: auto;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: #e7f1eb;
+  color: #17613f;
+  font-size: .72rem;
+  font-weight: 800;
+  line-height: 1;
+}
+.partner-dash-sidebar nav a[aria-current] .partner-nav-count {
+  background: #cfe5d7;
+}

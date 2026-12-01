@@ -136,9 +136,43 @@ export default async function PartnersPage({ searchParams }) {
       orderDetail = null;
     }
   }
+  // Keep the actionable counts in sync with the same server-side feeds used by the workspace.
+  const [sellerBadgeResult, transportBadgeResult, marketplaceBadgeResult] = await Promise.all([
+    profile.producerType || profile.capabilities?.sell
+      ? (section === 'fulfillment' || section === 'overview'
+          ? Promise.resolve(null)
+          : partnerBackend('/web/workspace/seller-orders', { token, query: 'page=1&limit=1&status=active' }).catch(() => null))
+      : Promise.resolve(null),
+    serviceTypes.includes('driver') && section !== 'activities'
+      ? partnerBackend('/web/transport-orders', { token }).catch(() => null)
+      : Promise.resolve(null),
+    serviceTypes.includes('driver') && section !== 'activities'
+      ? partnerBackend('/web/workspace/driver/orders', { token }).catch(() => null)
+      : Promise.resolve(null),
+  ]);
+  const [sellerOrdersForBadge, transportForBadge, marketplaceForBadge] = await Promise.all([
+    sellerBadgeResult?.ok ? sellerBadgeResult.json().catch(() => null) : Promise.resolve(null),
+    transportBadgeResult?.ok ? transportBadgeResult.json().catch(() => null) : Promise.resolve(null),
+    marketplaceBadgeResult?.ok ? marketplaceBadgeResult.json().catch(() => null) : Promise.resolve(null),
+  ]);
+  const sellerBadgeData = section === 'fulfillment' ? data
+    : section === 'overview' ? overviewData?.sellerOrders : sellerOrdersForBadge;
+  const transportBadgeItems = section === 'activities' ? activitiesData.transportItems
+    : [
+        ...(Array.isArray(transportForBadge?.items) ? transportForBadge.items : []),
+        ...(Array.isArray(marketplaceForBadge?.items) ? marketplaceForBadge.items : []),
+      ];
+  const sidebarCounts = {
+    fulfillment: Math.max(0, Number(sellerBadgeData?.counts?.active ?? sellerBadgeData?.total ?? 0) || 0),
+    activities: transportBadgeItems.filter(item =>
+      (item?.kind === 'job' && item.status === 'approved') ||
+      (item?.kind === 'marketplace_order' && ['ready_for_pickup', 'driver_assigned', 'in_transit'].includes(item.status))
+    ).length,
+  };
+
   return <PartnerDashboard profile={profile} section={section} data={data} dataError={dataError} page={page} result={feedback}
     selectedStatus={status} selectedFulfillmentStatus={fulfillmentStatus} selectedOrder={orderId} orderDetail={orderDetail} offerCatalogAvailable={Boolean(offerCatalog && !offerCatalog.unavailable)} producerCategories={producerCategories}
-    producerProducts={producerProducts} producerBrands={producerBrands} locations={await locations} overviewData={overviewData} activitiesData={activitiesData} unavailable={isList && !data}>
+    producerProducts={producerProducts} producerBrands={producerBrands} locations={await locations} overviewData={overviewData} activitiesData={activitiesData} sidebarCounts={sidebarCounts} unavailable={isList && !data}>
     {section === 'profile' && <PartnerProfileEditor initialProfile={profile} categories={upgradeCategories} />}
   </PartnerDashboard>;
 }
