@@ -742,3 +742,26 @@
 .transport-feed-warning strong {
   font-size: .82rem;
 }
+
+
+.partner-activities-promo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 18px 20px;
+  border: 1px solid #dce9e0;
+  border-radius: 14px;
+  background: linear-gradient(120deg, #eef7f0, #fbfdfb);
+}
+.partner-activities-promo > div { min-width: 0; }
+.partner-activities-promo > div > span { color: #27744e; font-size: .72rem; font-weight: 800; }
+.partner-activities-promo h3 { margin: 4px 0; color: #20392d; font-size: 1.02rem; }
+.partner-activities-promo p { margin: 0; color: var(--dash-muted); font-size: .78rem; line-height: 1.8; }
+.partner-activities-promo-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+.partner-activities-promo-tags span { padding: 4px 8px; border-radius: 999px; background: #e2eee6; color: #35684d; font-size: .68rem; }
+.partner-activities-promo > a { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 8px; padding: 10px 13px; border-radius: 9px; background: #23764e; color: #fff; font-size: .78rem; font-weight: 800; text-decoration: none; }
+@media (max-width: 700px) {
+  .partner-activities-promo { align-items: flex-start; flex-direction: column; }
+  .partner-activities-promo > a { align-self: flex-start; }
+}
