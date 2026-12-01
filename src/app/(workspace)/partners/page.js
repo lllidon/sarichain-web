@@ -40,7 +40,7 @@ export default async function PartnersPage({ searchParams }) {
   let data;
   let dataError = '';
   let overviewData = null;
-  let activitiesData = { transportItems: [], transportError: '', marketplaceError: '' };
+  let activitiesData = { transportItems: [], transportError: '', marketplaceError: '', logisticsOffers: { singleOrders: [], consolidatedShipments: [], activeConsolidatedShipments: [] }, logisticsError: '' };
   const canOffer = section === 'products' && profile.capabilities?.sell === true;
   if (section === 'products' && !profile.capabilities?.sell) redirect('/partners?section=profile');
   const offerCatalog = canOffer ? await readCatalog() : null;
@@ -87,11 +87,12 @@ export default async function PartnersPage({ searchParams }) {
     }
   }
   if (section === 'activities' && serviceTypes.includes('driver')) {
-    const [transportResult, marketplaceResult] = await Promise.all([
+    const [transportResult, marketplaceResult, logisticsResult] = await Promise.all([
       partnerBackend('/web/transport-orders', { token, signal: AbortSignal.timeout(4500) }).catch(() => null),
       partnerBackend('/web/workspace/driver/orders', { token, signal: AbortSignal.timeout(4500) }).catch(() => null),
+      partnerBackend('/logistics/driver/offers', { token, signal: AbortSignal.timeout(6500) }).catch(() => null),
     ]);
-    if (transportResult?.status === 401 || marketplaceResult?.status === 401) {
+    if (transportResult?.status === 401 || marketplaceResult?.status === 401 || logisticsResult?.status === 401) {
       return <PartnerProfile returnToCart={returnToCart} initialMessage="نشست پایان یافته است. دوباره وارد شوید." />;
     }
     if (transportResult?.ok) {
@@ -106,6 +107,18 @@ export default async function PartnersPage({ searchParams }) {
       const problem = await marketplaceResult?.json().catch(() => null);
       activitiesData.marketplaceError = typeof problem?.message === 'string'
         ? problem.message : 'دریافت سفارش‌های فروشگاهی آماده حمل انجام نشد.';
+    }
+    if (logisticsResult?.ok) {
+      const payload = await logisticsResult.json();
+      activitiesData.logisticsOffers = {
+        singleOrders: Array.isArray(payload.singleOrders) ? payload.singleOrders : [],
+        consolidatedShipments: Array.isArray(payload.consolidatedShipments) ? payload.consolidatedShipments : [],
+        activeConsolidatedShipments: Array.isArray(payload.activeConsolidatedShipments) ? payload.activeConsolidatedShipments : [],
+      };
+    } else {
+      const problem = await logisticsResult?.json().catch(() => null);
+      activitiesData.logisticsError = typeof problem?.message === 'string'
+        ? problem.message : 'دریافت پیشنهادهای تجمیعی لجستیک انجام نشد.';
     }
     if (!transportResult?.ok && !marketplaceResult?.ok) {
       activitiesData.transportError = 'دریافت مأموریت‌ها و سفارش‌های آماده حمل از سرور ناموفق بود. دوباره تلاش کنید.';

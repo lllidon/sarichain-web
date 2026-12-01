@@ -54,7 +54,7 @@ const tabMeta = {
   other: { icon: '✳', description: 'خدمات تکمیلی ثبت‌شده در پروفایل' },
 };
 
-export default function ActivitiesWorkspace({ profile = {}, transportItems = [], transportError = '', marketplaceError = '' }) {
+export default function ActivitiesWorkspace({ profile = {}, transportItems = [], transportError = '', marketplaceError = '', logisticsOffers = {}, logisticsError = '' }) {
   const services = Array.isArray(profile?.serviceTypes) ? profile.serviceTypes : [];
   const safeTransportItems = Array.isArray(transportItems) ? transportItems : [];
   const allowTransport = services.includes('driver');
@@ -138,7 +138,7 @@ export default function ActivitiesWorkspace({ profile = {}, transportItems = [],
                 <span aria-hidden="true">!</span><p>{transportError}</p>
                 <Link href={partnerHref('activities')}>تلاش دوباره</Link>
               </div>
-            : <TransportBulletin items={safeTransportItems} marketplaceError={marketplaceError}/>)}
+            : <TransportBulletin items={safeTransportItems} marketplaceError={marketplaceError} logisticsOffers={logisticsOffers} logisticsError={logisticsError}/>)}
         {active === 'other' && <section className="partner-activities-other">
           <div className="partner-activities-other-heading">
             <span className="partner-activities-gate-icon" aria-hidden="true">✳</span>

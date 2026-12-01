@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faClock, faMapMarkerAlt, faBox, faRoute, faWeightHanging } from '@fortawesome/free-solid-svg-icons';
-import { acceptTransportOrder, acceptMarketplaceOrder, pickupMarketplaceOrder, completeMarketplaceOrder } from '../../app/(workspace)/partners/actions';
+import { acceptTransportOrder, acceptMarketplaceOrder, acceptLogisticsShipment, pickupMarketplaceOrder, completeMarketplaceOrder } from '../../app/(workspace)/partners/actions';
 import { partnerHref } from './workspaceSections';
 import TransportStopsMap from './TransportStopsMap';
 
@@ -135,7 +135,15 @@ function MarketplaceOrderCard({ order }) {
   </article>;
 }
 
-export default function TransportBulletin({ items = [], marketplaceError = '' }) {
+function todayTehranDate() {
+  const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tehran', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
+  const values = Object.fromEntries(parts.map(({ type, value }) => [type, value]));
+  return values.year + '-' + values.month + '-' + values.day;
+}
+
+const vehicleLabels = { motorcycle: 'موتورسیکلت', car: 'سواری', pickup: 'وانت', van: 'ون', truckette: 'کامیونت', truck: 'کامیون' };
+
+export default function TransportBulletin({ items = [], marketplaceError = '', logisticsOffers = {}, logisticsError = '' }) {
   const [active, setActive] = useState('intracity');
   const safeItems = useMemo(() => Array.isArray(items)
     ? items.filter(order => order && typeof order === 'object' && !order.isDemo && !order.isSample).map(order => ({
@@ -151,6 +159,8 @@ export default function TransportBulletin({ items = [], marketplaceError = '' })
     interprovincial: safeItems.filter(order => order.quote.category === 'interprovincial'),
   }), [safeItems]);
   const marketplaceOrders = safeItems.filter(order => order.kind === 'marketplace_order');
+  const consolidatedOffers = Array.isArray(logisticsOffers?.consolidatedShipments) ? logisticsOffers.consolidatedShipments : [];
+  const activeConsolidated = Array.isArray(logisticsOffers?.activeConsolidatedShipments) ? logisticsOffers.activeConsolidatedShipments : [];
   const availableMarketplaceOrders = marketplaceOrders.filter(order => order.status === 'ready_for_pickup');
   const assignedMarketplaceOrders = marketplaceOrders.filter(order => ['driver_assigned', 'in_transit'].includes(order.status));
   const selectedReal = realByCategory[active];
@@ -166,6 +176,47 @@ export default function TransportBulletin({ items = [], marketplaceError = '' })
     {marketplaceError && <div className="transport-feed-warning" role="status">
       <strong>دریافت سفارش‌های فروشگاهی ناموفق بود</strong><span>{marketplaceError}</span>
     </div>}
+    {logisticsError && <div className="transport-feed-warning" role="status">
+      <strong>دریافت پیشنهادهای تجمیعی ناموفق بود</strong><span>{logisticsError}</span>
+    </div>}
+    {activeConsolidated.length > 0 && <section className="marketplace-driver-section marketplace-driver-active-section">
+      <header><div><h2>مأموریت‌های تجمیعی پذیرفته‌شده</h2><p>سفارش‌های هر محموله در ادامه به‌صورت مستقل برای ثبت بارگیری و تحویل نمایش داده می‌شوند.</p></div><b>{number.format(activeConsolidated.length)} محموله</b></header>
+      <div className="marketplace-driver-grid">{activeConsolidated.map(shipment => <article className="marketplace-driver-order" key={shipment.id}>
+        <header><div><small>محموله تجمیعی</small><strong><bdi>{shipment.id.slice(-8)}</bdi></strong></div><span className="marketplace-driver-status status-driver_assigned">در حال اجرا</span></header>
+        <div className="transport-bulletin-facts">
+          <span>{number.format(shipment.orderCount)} سفارش</span>
+          <span>{number.format(shipment.totalWeightKg)} کیلوگرم</span>
+          <span>{number.format(shipment.totalVolumeM3)} مترمکعب</span>
+          <span>{number.format(shipment.pickupCount)} مبدأ · {number.format(shipment.destinationCount)} مقصد</span>
+        </div>
+        <div className="marketplace-driver-fee"><span>کرایه قابل دریافت راننده</span><strong>{number.format(shipment.driverPayoutTotalKar)} کارسا</strong></div>
+        <p>وسیله: {vehicleLabels[shipment.vehicleType] || shipment.vehicleType || '—'} · بارگیری: {shipment.loadingDate || '—'} · {shipment.loadingSlot === 'morning' ? '۹ تا ۱۲' : shipment.loadingSlot === 'afternoon' ? '۱۲ تا ۱۵' : shipment.loadingSlot === 'evening' ? '۱۵ تا ۱۸' : '—'}</p>
+      </article>)}</div>
+    </section>}
+    <section className="marketplace-driver-section">
+      <header><div><h2>محموله‌های تجمیعی پیشنهادی</h2><p>چند سفارش هم‌مسیر در یک مأموریت؛ کرایه راننده برای کل محموله محاسبه شده است.</p></div><b>{number.format(consolidatedOffers.length)} محموله</b></header>
+      {consolidatedOffers.length > 0
+        ? <div className="marketplace-driver-grid">{consolidatedOffers.map(shipment => <article className="marketplace-driver-order" key={shipment.id}>
+            <header><div><small>پیشنهاد حمل تجمیعی</small><strong><bdi>{shipment.id.slice(-8)}</bdi></strong></div><span className="marketplace-driver-status status-ready_for_pickup">آماده پذیرش</span></header>
+            <div className="transport-bulletin-facts">
+              <span>{number.format(shipment.orderCount)} سفارش</span>
+              <span>{number.format(shipment.totalWeightKg)} کیلوگرم</span>
+              <span>{number.format(shipment.totalVolumeM3)} مترمکعب</span>
+              <span>{number.format(shipment.pickupCount)} مبدأ · {number.format(shipment.destinationCount)} مقصد</span>
+            </div>
+            <div className="marketplace-driver-fee"><span>کرایه قابل دریافت راننده</span><strong>{number.format(shipment.driverPayoutTotalKar)} کارسا</strong></div>
+            <p>وسیله مناسب: {vehicleLabels[shipment.vehicleType] || shipment.vehicleType || '—'} · پیشنهاد تا {shipment.expiresAt ? dateTime.format(new Date(shipment.expiresAt)) : 'پایان مهلت پذیرش'}</p>
+            <form action={acceptLogisticsShipment} className="marketplace-driver-action">
+              <input type="hidden" name="shipmentId" value={shipment.id}/>
+              <label>تاریخ بارگیری<input type="date" name="loadingDate" required defaultValue={todayTehranDate()}/></label>
+              <label>بازه بارگیری<select name="loadingSlot" defaultValue="morning">
+                <option value="morning">۹ تا ۱۲</option><option value="afternoon">۱۲ تا ۱۵</option><option value="evening">۱۵ تا ۱۸</option>
+              </select></label>
+              <button className="partner-primary" type="submit">پذیرش مأموریت {number.format(shipment.orderCount)} سفارش</button>
+            </form>
+          </article>)}</div>
+        : <div className="partner-empty"><p>در حال حاضر محموله تجمیعی واجد شرایط برای وسیله نقلیه شما وجود ندارد.</p></div>}
+    </section>
     <section className="marketplace-driver-section">
       <header><div><h2>سفارش‌های آماده پذیرش</h2><p>سفارش‌هایی که تولیدکنندگان آماده بارگیری کرده‌اند و هنوز به راننده‌ای واگذار نشده‌اند.</p></div><b>{number.format(availableMarketplaceOrders.length)} سفارش</b></header>
       {availableMarketplaceOrders.length > 0

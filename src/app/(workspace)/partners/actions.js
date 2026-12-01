@@ -252,6 +252,37 @@ export async function acceptMarketplaceOrder(formData) {
   redirect(partnerHref('activities') + '&result=' + result);
 }
 
+export async function acceptLogisticsShipment(formData) {
+  const token = (await cookies()).get(partnerSessionCookie)?.value;
+  if (!token) redirect('/partners');
+  const shipmentId = formData.get('shipmentId');
+  const loadingDate = formData.get('loadingDate');
+  const loadingSlot = formData.get('loadingSlot');
+  if (typeof shipmentId !== 'string' || !/^[a-f0-9]{24}$/i.test(shipmentId) ||
+      typeof loadingDate !== 'string' || !/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(loadingDate) ||
+      !['morning', 'afternoon', 'evening'].includes(loadingSlot)) {
+    redirect(partnerHref('activities') + '&result=invalid');
+  }
+  let response;
+  try {
+    response = await partnerBackend('/logistics/driver/shipments/' + shipmentId + '/accept', {
+      token, method: 'POST', body: JSON.stringify({ loadingDate, loadingSlot }),
+    });
+  } catch (error) {
+    console.error('[logistics] consolidated shipment acceptance failed', {
+      shipmentId, error: error instanceof Error ? error.message : String(error),
+    });
+    redirect(partnerHref('activities') + '&result=error');
+  }
+  if (response.status === 401) redirect('/partners');
+  const result = response.ok ? 'logisticsShipmentAccepted'
+    : response.status === 400 ? 'invalid'
+      : response.status === 403 ? 'forbidden'
+        : response.status === 404 ? 'notFound'
+          : response.status === 409 ? 'conflict' : 'error';
+  redirect(partnerHref('activities') + '&result=' + result);
+}
+
 export async function pickupMarketplaceOrder(formData) {
   console.info('[driver-orders] pickup server action invoked');
   const token = (await cookies()).get(partnerSessionCookie)?.value;
