@@ -106,7 +106,7 @@ function MarketplaceOrderCard({ order }) {
   </article>;
 }
 
-export default function TransportBulletin({ items = [] }) {
+export default function TransportBulletin({ items = [], marketplaceError = '' }) {
   const [active, setActive] = useState('intracity');
   const safeItems = useMemo(() => Array.isArray(items)
     ? items.filter(order => order && typeof order === 'object' && !order.isDemo && !order.isSample).map(order => ({
@@ -132,6 +132,9 @@ export default function TransportBulletin({ items = [] }) {
         <p>مبدأها و مقصدهای چندگانه را روی نقشه ببینید و بار مناسب مسیر خود را انتخاب کنید. مسافت‌ها تخمینی و مستقیم‌اند، نه مسافت جاده‌ای.</p></div>
       <Link href={partnerHref('profile')}>تنظیم فعالیت حمل‌ونقل</Link>
     </header>
+    {marketplaceError && <div className="transport-feed-warning" role="status">
+      <strong>دریافت سفارش‌های فروشگاهی ناموفق بود</strong><span>{marketplaceError}</span>
+    </div>}
     {marketplaceOrders.length > 0 && <section className="marketplace-driver-section">
       <header><div><h2>سفارش‌های فروشگاهی آماده حمل</h2><p>سفارش‌هایی که تولیدکنندگان آماده بارگیری کرده‌اند؛ پس از تحویل، کد مشتری را برای تسویه وارد کنید.</p></div><b>{number.format(marketplaceOrders.length)} سفارش</b></header>
       <TransportStopsMap stops={marketplaceOrders.flatMap(order => order.stops || [])} routes={marketplaceOrders.map(order => order.stops || [])} />
