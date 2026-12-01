@@ -57,6 +57,14 @@ const marketplaceStatus = {
   in_transit: 'در مسیر تحویل به مشتری',
 };
 
+function dateInputValue(value) {
+  if (typeof value !== 'string') return '';
+  const match = value.match(/^(\d{4}-\d{2}-\d{2})/);
+  if (!match) return '';
+  const parsed = new Date(match[1] + 'T00:00:00Z');
+  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === match[1] ? match[1] : '';
+}
+
 function MarketplaceOrderCard({ order }) {
   const fee = Number(order.delivery?.fee || 0);
   return <article className="marketplace-driver-order">
@@ -84,10 +92,13 @@ function MarketplaceOrderCard({ order }) {
     <div className="marketplace-driver-fee">
       <span>کرایه حمل قابل تسویه</span><strong>{number.format(fee)} کارسا</strong>
     </div>
-    {order.status === 'ready_for_pickup' && <form action={acceptMarketplaceOrder} className="marketplace-driver-action">
+    {order.status === 'ready_for_pickup' && <form action={acceptMarketplaceOrder} noValidate
+      onSubmit={() => console.info('[driver-orders] accept form submit event', { orderId: order._id })}
+      className="marketplace-driver-action">
       <input type="hidden" name="orderId" value={order._id} />
-      <label>تاریخ بارگیری<input type="date" name="loadingDate" required defaultValue={order.delivery?.dispatchDate || ''} /></label>
-      <label>بازه بارگیری<select name="loadingSlot" defaultValue={order.delivery?.slot || 'morning'}>
+      <label>تاریخ بارگیری<input type="date" name="loadingDate" required
+        defaultValue={dateInputValue(order.delivery?.dispatchDate || order.delivery?.loadingDate)} /></label>
+      <label>بازه بارگیری<select name="loadingSlot" defaultValue={order.delivery?.slot || order.delivery?.loadingSlot || 'morning'}>
         <option value="morning">۹ تا ۱۲</option><option value="afternoon">۱۲ تا ۱۵</option><option value="evening">۱۵ تا ۱۸</option>
       </select></label>
       <button className="partner-primary" type="submit">پذیرش سفارش و تعیین بارگیری</button>

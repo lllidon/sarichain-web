@@ -212,22 +212,37 @@ export async function acceptTransportOrder(formData) {
 
 
 export async function acceptMarketplaceOrder(formData) {
+  console.info('[driver-orders] accept server action invoked');
   const token = (await cookies()).get(partnerSessionCookie)?.value;
-  if (!token) redirect('/partners');
+  if (!token) {
+    console.warn('[driver-orders] accept rejected: partner session missing');
+    redirect('/partners');
+  }
   const orderId = formData.get('orderId');
   const loadingDate = formData.get('loadingDate');
   const loadingSlot = formData.get('loadingSlot');
   if (typeof orderId !== 'string' || !/^[a-f0-9]{64}$/i.test(orderId) ||
       typeof loadingDate !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(loadingDate) ||
       !['morning', 'afternoon', 'evening'].includes(loadingSlot)) {
+    console.warn('[driver-orders] accept rejected: invalid form data', {
+      orderIdValid: typeof orderId === 'string' && /^[a-f0-9]{64}$/i.test(orderId),
+      loadingDate, loadingSlot,
+    });
     redirect(partnerHref('activities') + '&result=invalid');
   }
+  console.info('[driver-orders] sending accept request to backend', { orderId, loadingDate, loadingSlot });
   let response;
   try {
     response = await partnerBackend('/web/workspace/driver/orders/' + orderId + '/accept', {
       token, method: 'PATCH', body: JSON.stringify({ loadingDate, loadingSlot }),
     });
-  } catch { redirect(partnerHref('activities') + '&result=error'); }
+  } catch (error) {
+    console.error('[driver-orders] backend accept request failed', {
+      orderId, error: error instanceof Error ? error.message : String(error),
+    });
+    redirect(partnerHref('activities') + '&result=error');
+  }
+  console.info('[driver-orders] backend accept response', { orderId, status: response.status, ok: response.ok });
   if (response.status === 401) redirect('/partners');
   const result = response.ok ? 'driverAccepted'
     : response.status === 400 ? 'invalid'
