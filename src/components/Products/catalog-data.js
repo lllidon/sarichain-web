@@ -76,6 +76,7 @@ export const readCatalog = cache(async (mode) => {
       const item = {
         id: product._id, code: product.sku, name: product.name, category: categories[product.categoryId] ? product.categoryId : (parent?.category || 'uncategorized'),
         offers: product.offers ?? [],
+        producerPriceRange: product.producerPriceRange ?? null,
         isVariant: product.kind === 'variant',
         parentCode: parent?.code,
         maxOrderQuantity: product.maxOrderQuantity ?? null,
