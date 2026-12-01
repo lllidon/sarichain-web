@@ -10,6 +10,7 @@ import TransportBulletin from './TransportBulletin';
 import PartnerOfferExcelActions from './PartnerOfferExcelActions';
 import InspectionWorkspace from './InspectionWorkspace';
 import './PartnerDashboard.css';
+import KarshaWalletActions from './KarshaWalletActions';
 
 const icons = {
   grid: faBorderAll, orders: faClipboardList, fulfillment: faTruckFast, products: faBox, wallet: faWallet,
@@ -385,6 +386,7 @@ function KarshaWallet({ wallet }) {
       <article><span>کاهش ماهانه مرکب</span><strong>{precise.format((wallet?.monthlyDecayRate ?? 0) * 100)}٪</strong></article>
       <article><span>ماهگرد بعدی</span><strong>{wallet?.nextDecayAt ? dateTime.format(new Date(wallet.nextDecayAt)) : '—'}</strong></article>
     </section>
+    <KarshaWalletActions />
     <section className="karsha-wallet-lots">
       <header><h3>واریزهای مصرف‌نشده</h3><small>مصرف به ترتیب قدیمی‌ترین واریز (FIFO)</small></header>
       {!wallet?.lots?.length ? <p className="partner-empty">هنوز سهمیه کارسای فعالی ثبت نشده است.</p> :
