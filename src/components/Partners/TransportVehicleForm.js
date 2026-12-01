@@ -118,6 +118,7 @@ export default function TransportVehicleForm({ profile, onVehicleLoaded, onVehic
             <label className="transport-field">ظرفیت حجمی اتاق (مترمکعب)<input name="capacityM3" defaultValue={saved.capacityM3 || ''} type="number" min="0.01" max="10000" step="0.01" placeholder="در صورت اطلاع، مثلاً ۱۲" /></label>
             <label className="transport-field">نوع اتاق / کاربری<select name="bodyType" defaultValue={saved.bodyType || ''}><option value="">انتخاب کنید</option><option>روباز</option><option>مسقف</option><option>یخچال‌دار</option><option>کمپرسی</option><option>چادری</option><option>کفی</option><option>مخزن‌دار</option><option>سایر</option></select></label>
           </div>
+          <small>برای دریافت محموله‌های زنجیره سرد، نوع اتاق باید «یخچال‌دار» ثبت شده باشد و این قابلیت در سیاست ناوگان نیز فعال باشد.</small>
         </section>
 
         <section className="transport-panel">
