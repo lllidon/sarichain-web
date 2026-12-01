@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 const documentLabels = {
   nationalId: 'تصویر کارت ملی',
@@ -21,6 +21,85 @@ async function api(path, options = {}) {
   const data = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(typeof data.message === 'string' ? data.message : 'درخواست انجام نشد.');
   return data;
+}
+
+function categoryTree(categories) {
+  const nodes = new Map(categories.map(category => [category._id, { ...category, children: [] }]));
+  const roots = [];
+  for (const node of nodes.values()) {
+    const parent = node.parentId ? nodes.get(String(node.parentId)) : null;
+    if (parent && parent !== node) parent.children.push(node);
+    else roots.push(node);
+  }
+  const sort = items => {
+    items.sort((a, b) => a.name.localeCompare(b.name, 'fa'));
+    items.forEach(item => sort(item.children));
+  };
+  sort(roots);
+  return roots.filter(node => selectableCategoryIds(node).length > 0);
+}
+
+function selectableCategoryIds(node) {
+  const ids = Number(node.level) >= 2 && Number(node.level) <= 3 ? [node._id] : [];
+  for (const child of node.children || []) ids.push(...selectableCategoryIds(child));
+  return ids;
+}
+
+function CategoryTreeItem({ category, selected, onToggle }) {
+  const checkbox = useRef(null);
+  const ids = selectableCategoryIds(category);
+  const selectedCount = ids.filter(id => selected.includes(id)).length;
+  const checked = ids.length > 0 && selectedCount === ids.length;
+  const partial = selectedCount > 0 && !checked;
+
+  useEffect(() => {
+    if (checkbox.current) checkbox.current.indeterminate = partial;
+  }, [partial]);
+
+  return <li className={'account-category-node level-' + category.level}>
+    <div className="account-category-row">
+      {ids.length > 0
+        ? <input ref={checkbox} type="checkbox" checked={checked}
+            aria-label={'انتخاب دسته‌بندی ' + category.name}
+            onChange={() => onToggle(ids, !checked)} />
+        : <span className="account-category-checkbox-placeholder" aria-hidden="true" />}
+      <span className="account-category-name">{category.name}</span>
+      {category.children.length > 0 && <small>{selectedCount.toLocaleString('fa-IR')} از {ids.length.toLocaleString('fa-IR')}</small>}
+    </div>
+    {category.children.length > 0 && <ul className="account-category-children">
+      {category.children.map(child => <CategoryTreeItem key={child._id} category={child} selected={selected} onToggle={onToggle} />)}
+    </ul>}
+  </li>;
+}
+
+function CategoryTreePicker({ categories, selected, onChange, legend }) {
+  const tree = useMemo(() => categoryTree(categories), [categories]);
+  const allIds = useMemo(() => tree.flatMap(selectableCategoryIds), [tree]);
+  const visibleSelectedCount = allIds.filter(id => selected.includes(id)).length;
+
+  function toggleMany(ids, checked) {
+    const next = new Set(selected);
+    ids.forEach(id => checked ? next.add(id) : next.delete(id));
+    onChange(Array.from(next));
+  }
+
+  return <fieldset className="account-upgrade-categories">
+    <legend>{legend}</legend>
+    <div className="account-category-toolbar">
+      <span>{visibleSelectedCount.toLocaleString('fa-IR')} دسته از {allIds.length.toLocaleString('fa-IR')} انتخاب شده</span>
+      <div className="account-category-actions">
+        <button type="button" className="account-category-action" disabled={!allIds.length || visibleSelectedCount === allIds.length}
+          onClick={() => onChange(allIds)}>انتخاب همه</button>
+        <button type="button" className="account-category-action" disabled={!selected.length}
+          onClick={() => onChange([])}>حذف همه انتخاب‌ها</button>
+      </div>
+    </div>
+    {tree.length
+      ? <ul className="account-category-tree">
+          {tree.map(category => <CategoryTreeItem key={category._id} category={category} selected={selected} onToggle={toggleMany} />)}
+        </ul>
+      : <small className="account-category-empty">دسته‌بندی فعالی برای انتخاب وجود ندارد.</small>}
+  </fieldset>;
 }
 
 function UpgradeForm({ kind, categories, onSubmitted }) {
@@ -82,14 +161,8 @@ function UpgradeForm({ kind, categories, onSubmitted }) {
       <label>نوع فعالیت<select value={producerType} onChange={event => setProducerType(event.target.value)}>
         <option value="orchard">باغدار</option><option value="farm">کشاورز</option><option value="dairy">دامدار / گاودار</option><option value="greenhouse">گلخانه‌دار</option><option value="other">سایر</option>
       </select></label>
-      <fieldset className="account-upgrade-categories"><legend>دسته‌بندی‌هایی که قصد عرضه محصول در آن‌ها را دارید</legend>
-        {categories.map(category => <label key={category._id}>
-          <input type="checkbox" checked={selectedCategories.includes(category._id)}
-            onChange={event => setSelectedCategories(current => event.target.checked ? [...current, category._id] : current.filter(id => id !== category._id))}/>
-          {category.name}
-        </label>)}
-        {!categories.length && <small>دسته‌بندی‌ها در دسترس نیستند؛ بعداً دوباره تلاش کنید.</small>}
-      </fieldset>
+      <CategoryTreePicker categories={categories} selected={selectedCategories} onChange={setSelectedCategories}
+        legend="دسته‌بندی‌هایی که قصد عرضه محصول در آن‌ها را دارید" />
     </>}
     <div className="account-upgrade-docs"><strong>مدارک الزامی</strong>
       {requiredDocs.map(type => <label key={type}>{documentLabels[type]}
@@ -128,17 +201,8 @@ function ProducerCategoryEditor({ profile, categories, onSubmitted, pending }) {
   return <form className="account-upgrade-form" onSubmit={submit}>
     <h4>مدیریت دسته‌بندی‌های مجاز عرضه</h4>
     <p>دسته‌بندی‌های موردنظر را انتخاب کنید. اضافه یا حذف آن‌ها پس از تأیید مدیریت اعمال می‌شود و تا آن زمان مجوزهای فعلی شما تغییر نمی‌کند.</p>
-    <fieldset className="account-upgrade-categories">
-      <legend>دسته‌بندی‌های درخواستی</legend>
-      {categories.map(category => <label key={category._id}>
-        <input type="checkbox" checked={selected.includes(category._id)}
-          onChange={event => setSelected(currentIds => event.target.checked
-            ? [...currentIds, category._id]
-            : currentIds.filter(id => id !== category._id))}/>
-        {category.name}
-        {current.includes(category._id) && <small> · مجاز فعلی</small>}
-      </label>)}
-    </fieldset>
+    <CategoryTreePicker categories={categories} selected={selected} onChange={setSelected}
+      legend="دسته‌بندی‌های درخواستی" />
     {error && <p className="partner-error" role="alert">{error}</p>}
     {message && <p className="partner-message" role="status">{message}</p>}
     {pending
