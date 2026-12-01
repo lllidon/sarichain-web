@@ -64,15 +64,15 @@
 .account-upgrade-categories legend { padding:0 4px; font-size:12px; font-weight:700; }
 .account-category-toolbar { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:9px; color:var(--catalog-muted); font-size:11px; }
 .account-category-actions { display:flex; flex-wrap:wrap; gap:6px; }
-.account-category-action { padding:6px 9px; border:1px solid var(--catalog-line); border-radius:7px; background:var(--catalog-card); color:var(--catalog-green); font:inherit; font-size:11px; cursor:pointer; }
+.account-category-action { padding:6px 9px; border:1px solid var(--catalog-line); border-radius:7px; background:#fbfcfa; color:var(--catalog-green); font:inherit; font-size:11px; cursor:pointer; }
 .account-category-action:disabled { opacity:.45; cursor:not-allowed; }
 .account-category-tree,.account-category-children { display:grid; gap:7px; margin:0; padding:0; list-style:none; }
 .account-category-tree { max-height:420px; overflow:auto; padding:2px; }
 .account-category-node { min-width:0; }
 .account-category-row { display:flex; align-items:center; gap:8px; min-height:38px; padding:7px 9px; border:1px solid var(--catalog-line); border-radius:8px; background:#fff; }
-.account-category-node.level-1 > .account-category-row { background:var(--catalog-soft); border-color:#dce8df; font-weight:700; }
+.account-category-node.level-1 > .account-category-row { background:#f2f6f1; border-color:#dce8df; font-weight:700; }
 .account-category-node.level-2 > .account-category-row { background:#fff; }
-.account-category-node.level-3 > .account-category-row { background:var(--catalog-card); }
+.account-category-node.level-3 > .account-category-row { background:#fafbf9; }
 .account-category-row input[type=checkbox] { flex:0 0 17px; width:17px; height:17px; margin:0; accent-color:var(--catalog-green); cursor:pointer; }
 .account-category-checkbox-placeholder { flex:0 0 17px; width:17px; }
 .account-category-name { min-width:0; line-height:1.7; }
