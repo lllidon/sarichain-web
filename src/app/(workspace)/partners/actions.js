@@ -84,7 +84,12 @@ export async function saveProductOffer(_state, formData) {
   }
   if (result.status === 401) redirect('/partners');
   if (result.status === 403) return 'برای ثبت این عرضه مجوز ندارید؛ تأیید نقش تولیدکننده و دسته‌بندی‌های مجاز حساب خود را بررسی کنید. در صورت نیاز، از بخش پروفایل درخواست تغییر دسته‌بندی ثبت کنید.';
-  if (result.status === 400) return invalid;
+  if (result.status === 400) {
+    const problem = await result.json().catch(() => null);
+    if (typeof problem?.message === 'string') return problem.message;
+    if (Array.isArray(problem?.message)) return problem.message.join('، ');
+    return invalid;
+  }
   if (!result.ok) return 'ثبت عرضه انجام نشد. دوباره تلاش کنید.';
   redirect(partnerHref('products') + '&result=saved');
 }
