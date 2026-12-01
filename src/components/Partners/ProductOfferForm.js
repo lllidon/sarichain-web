@@ -33,7 +33,6 @@ export default function ProductOfferForm({ products, categories, brands, locatio
   const priceRange = hasConfiguredPriceRange
     ? { min: configuredMin, max: configuredMax }
     : { min: 0, max: 2 };
-  const hasPriceRange = true;
   const priceInRange = normalizedPrice.trim() !== '' && Number.isFinite(priceKarsha) &&
     priceKarsha >= priceRange.min && priceKarsha <= priceRange.max;
   const karshaNumber = new Intl.NumberFormat('fa-IR', { maximumFractionDigits: 4 });
@@ -82,7 +81,7 @@ export default function ProductOfferForm({ products, categories, brands, locatio
       <div className="partner-offer-filters">
         <label>قیمت هر {selected.unit} (کارسا)
           <input name="price" type="text" inputMode="decimal" maxLength={16} value={fields.price}
-            aria-invalid={Boolean(normalizedPrice) && (!hasPriceRange || !priceInRange)}
+            aria-invalid={Boolean(normalizedPrice) && !priceInRange}
             placeholder={hasPriceRange ? `${karshaNumber.format(priceRange.min)} تا ${karshaNumber.format(priceRange.max)}` : 'محدوده قیمت تعیین نشده'}
             onChange={changeField} required />
           {hasConfiguredPriceRange
@@ -112,6 +111,6 @@ export default function ProductOfferForm({ products, categories, brands, locatio
       </label>
     </> : <p>برای ورود مشخصات عرضه، یک محصول انتخاب کنید.</p>}
     {error && <p className="partner-dash-feedback" role="alert">{error}</p>}
-    <button type="submit" className="partner-primary" disabled={!selected || !hasPriceRange || !priceInRange || !fields.locationId || pending}>{pending ? 'در حال ثبت…' : 'ثبت عرضه'}</button>
+    <button type="submit" className="partner-primary" disabled={!selected || !priceInRange || !fields.locationId || pending}>{pending ? 'در حال ثبت…' : 'ثبت عرضه'}</button>
   </form>;
 }
