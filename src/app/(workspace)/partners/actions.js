@@ -253,19 +253,38 @@ export async function acceptMarketplaceOrder(formData) {
 }
 
 export async function pickupMarketplaceOrder(formData) {
+  console.info('[driver-orders] pickup server action invoked');
   const token = (await cookies()).get(partnerSessionCookie)?.value;
-  if (!token) redirect('/partners');
+  if (!token) {
+    console.warn('[driver-orders] pickup rejected: partner session missing');
+    redirect('/partners');
+  }
   const orderId = formData.get('orderId');
-  if (typeof orderId !== 'string' || !/^[a-f0-9]{64}$/i.test(orderId)) redirect(partnerHref('activities') + '&result=invalid');
+  if (typeof orderId !== 'string' || !/^[a-f0-9]{64}$/i.test(orderId)) {
+    console.warn('[driver-orders] pickup rejected: invalid order id');
+    redirect(partnerHref('activities') + '&result=invalid');
+  }
+  console.info('[driver-orders] sending pickup request to backend', { orderId });
   let response;
   try {
     response = await partnerBackend('/web/workspace/driver/orders/' + orderId + '/pickup', { token, method: 'PATCH' });
-  } catch { redirect(partnerHref('activities') + '&result=error'); }
+  } catch (error) {
+    console.error('[driver-orders] backend pickup request failed', {
+      orderId, error: error instanceof Error ? error.message : String(error),
+    });
+    redirect(partnerHref('activities') + '&result=error');
+  }
+  console.info('[driver-orders] backend pickup response', { orderId, status: response.status, ok: response.ok });
   if (response.status === 401) redirect('/partners');
+  let errorBody = null;
+  if (!response.ok) errorBody = await response.clone().json().catch(() => null);
+  const isPickupDatePending = response.status === 409 &&
+    String(errorBody?.message || '').includes('تاریخ تعیین‌شده بارگیری هنوز نرسیده است');
   const result = response.ok ? 'driverPickup'
-    : response.status === 403 ? 'forbidden'
-      : response.status === 404 ? 'notFound'
-        : response.status === 409 ? 'conflict' : 'error';
+    : isPickupDatePending ? 'pickupNotDue'
+      : response.status === 403 ? 'forbidden'
+        : response.status === 404 ? 'notFound'
+          : response.status === 409 ? 'conflict' : 'error';
   redirect(partnerHref('activities') + '&result=' + result);
 }
 

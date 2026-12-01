@@ -65,8 +65,19 @@ function dateInputValue(value) {
   return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === match[1] ? match[1] : '';
 }
 
+function isPickupDateReached(value) {
+  if (typeof value !== 'string' || !/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(value)) return false;
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Tehran', year: 'numeric', month: '2-digit', day: '2-digit',
+  }).formatToParts(new Date());
+  const todayParts = Object.fromEntries(parts.map(({ type, value: part }) => [type, part]));
+  const today = `${todayParts.year}-${todayParts.month}-${todayParts.day}`;
+  return value <= today;
+}
+
 function MarketplaceOrderCard({ order }) {
   const fee = Number(order.delivery?.fee || 0);
+  const canConfirmPickup = isPickupDateReached(order.delivery?.loadingDate);
   return <article className="marketplace-driver-order">
     <header>
       <div><small>سفارش فروشگاهی</small><strong><bdi>{order.orderNumber || order._id}</bdi></strong></div>
@@ -103,10 +114,17 @@ function MarketplaceOrderCard({ order }) {
       </select></label>
       <button className="partner-primary" type="submit">پذیرش سفارش و تعیین بارگیری</button>
     </form>}
-    {order.status === 'driver_assigned' && <form action={pickupMarketplaceOrder} className="marketplace-driver-action">
+    {order.status === 'driver_assigned' && <form action={pickupMarketplaceOrder}
+      onSubmit={() => console.info('[driver-orders] pickup form submit event', { orderId: order._id, loadingDate: order.delivery?.loadingDate })}
+      className="marketplace-driver-action">
       <input type="hidden" name="orderId" value={order._id} />
       <p>زمان بارگیری: {order.delivery?.loadingDate || '—'} · {order.delivery?.loadingSlot === 'morning' ? '۹ تا ۱۲' : order.delivery?.loadingSlot === 'afternoon' ? '۱۲ تا ۱۵' : '۱۵ تا ۱۸'}</p>
-      <button className="partner-primary" type="submit">ثبت دریافت و بارگیری کالا</button>
+      {!canConfirmPickup && <p className="marketplace-driver-waiting" role="status">
+        ثبت دریافت کالا از تاریخ تعیین‌شده بارگیری امکان‌پذیر است. لطفاً در روز {order.delivery?.loadingDate || 'تعیین‌شده'} دوباره مراجعه کنید.
+      </p>}
+      <button className="partner-primary" type="submit" disabled={!canConfirmPickup}>
+        {canConfirmPickup ? 'ثبت دریافت و بارگیری کالا' : 'در انتظار تاریخ بارگیری'}
+      </button>
     </form>}
     {order.status === 'in_transit' && <form action={completeMarketplaceOrder} className="marketplace-driver-action">
       <input type="hidden" name="orderId" value={order._id} />
