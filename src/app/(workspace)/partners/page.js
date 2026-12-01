@@ -68,7 +68,7 @@ export default async function PartnersPage({ searchParams }) {
       if (result.ok) {
         data = await result.json();
         if (section === 'bulletin' && profile.capabilities?.drive) {
-          const driverJobs = await partnerBackend('/web/workspace/driver-orders', { token, query: 'page=1&limit=50' }).catch(() => null);
+          const driverJobs = await partnerBackend('/web/workspace/driver/orders', { token, query: 'page=1&limit=50' }).catch(() => null);
           if (driverJobs?.ok) {
             const driverData = await driverJobs.json();
             data = { ...data, items: [...(data.items || []), ...(driverData.items || [])] };
