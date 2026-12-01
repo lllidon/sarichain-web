@@ -51,7 +51,7 @@ const orderProgress = status => ({
 const money = value => formatPrice({ min: Number(value || 0), max: Number(value || 0) });
 const orderDateTime = value => value ? dateTime.format(new Date(value)) : '—';
 const orderSubStatusLabels = {
-  pending: 'در انتظار بررسی', unselected: 'انتخاب نشده', not_requested: 'درخواستی ثبت نشده',
+  pending: 'در انتظار بررسی', paid: 'پرداخت کارسایی انجام شده؛ در انتظار تحویل', refunded: 'اعتبار بازگردانده شد', unselected: 'انتخاب نشده', not_requested: 'درخواستی ثبت نشده',
   not_reserved: 'هنوز تأمین نشده', staged: 'تأمین و به انبار واسط منتقل شده',
   posted_to_accounting: 'در حسابداری ثبت شده', synced: 'همگام‌سازی شده',
   released: 'رزرو آزاد شده', delivered: 'تحویل شده', in_transit: 'در مسیر تحویل',
