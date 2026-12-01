@@ -128,6 +128,13 @@ flowchart TD
 - `src/lib/visitorTracking.js` sends UUID-idempotent events to `/api/tracking/events`; the same-origin route adds the HttpOnly cookie IDs and forwards the marketplace token server-side. The backend validates the token and derives `memberId`; client-provided identity is never trusted. Page paths omit query strings; only external referrer host and allowlisted UTM attribution are stored for authenticated members, while same-origin referrer paths are not retained. Search terms are screened for phone/email-like content.
 - `src/app/web/[resource]/route.js` rotates tracking identity on login/logout and forwards session identity to the backend for server-verified order-created events. Do not connect anonymous guest history to member identity or add campaigns/discounts/messages in phase one.
 
+## Producer offer price guardrails and location map
+
+- Management sets the allowed producer offer price per sale unit in the product catalog's existing minimum/maximum Karsha fields. producerPriceRange is passed from the backend catalog API into the producer product picker.
+- src/components/Partners/ProductOfferForm.js displays the configured range, prevents out-of-range submission and disables offers when management has not configured both bounds. Backend validation remains authoritative for direct requests and Excel imports.
+- src/components/Partners/WorkspaceLocationForm.js connects ProfileLocation to LocationMap. Selecting a city moves the Leaflet map to its city-center coordinates at a city-level zoom; when city coordinates are unavailable, the selected province center is used. The user still chooses the exact farm/warehouse point.
+- Location center coordinates are returned by backend /web/locations/provinces and /web/locations/cities; the map does not geocode on every selection.
+
 ## Change-impact guide
 - Homepage sections and composition: `src/app/(home)/page.js` and colocated `home.css`.
 - Global metadata, RTL and root styling: `src/app/layout.js`, `src/App.css`. The shared `src/components/Footer.js` is rendered once from the root layout on every page; page-specific footers were removed from the homepage and storefront layout. Its Dehaat contact details, social handles and copyright are maintained in that component. The footer uses the monochrome white asset `public/img/sarichain-logo-white.svg`, styled in `src/components/Footer.css`.
