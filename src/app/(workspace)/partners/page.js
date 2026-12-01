@@ -55,7 +55,7 @@ export default async function PartnersPage({ searchParams }) {
     .filter(([id]) => allowedCategoryIds.has(id))) : {};
   const producerProducts = offerCatalog ? offerCatalog.catalog.flatMap(product => [product, ...product.variants])
     .filter(product => allowedCategoryIds.has(product.category))
-    .map(({ id, name, code, brand, brandId, category, unit }) => ({ id, name, code, brand, brandId, category, unit })) : [];
+    .map(({ id, name, code, brand, brandId, category, unit, producerPriceRange }) => ({ id, name, code, brand, brandId, category, unit, producerPriceRange })) : [];
   const producerBrandIds = new Set(producerProducts.map(product => product.brandId).filter(Boolean));
   const producerBrands = offerCatalog
     ? offerCatalog.brands.filter(brand => producerBrandIds.has(brand._id))
