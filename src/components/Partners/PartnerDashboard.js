@@ -187,6 +187,10 @@ function Orders({ items, counts = {}, selectedStatus = 'current', selectedOrder 
           </div>
           <OrderItems items={(order.items || []).slice(0, 3)} compact />
           {(order.items?.length || 0) > 3 && <small className="partner-order-more">و {number.format(order.items.length - 3)} قلم کالای دیگر</small>}
+          {order.status === 'in_transit' && order.delivery?.confirmationCode && <section className="partner-order-confirmation partner-order-confirmation-card" aria-label="کد تحویل مرسوله">
+            <div><strong>کد تحویل مرسوله</strong><p>پس از تحویل کامل کالا، این کد را فقط به راننده اعلام کنید.</p></div>
+            <bdi dir="ltr">{order.delivery.confirmationCode}</bdi>
+          </section>}
           <div className="partner-order-card-progress">
             <div className="partner-order-progress-track"><span style={{ width: orderProgress(order.status) + '%' }} /></div>
             <span>{order.status === 'ready_for_pickup' && order.delivery?.method === 'pickup_at_farm' ? 'آماده دریافت حضوری' : orderStatusLabels[order.status] || 'در حال پیگیری'}</span>

@@ -687,6 +687,9 @@
 .partner-order-confirmation strong { color:#1e5c3e; font-size:.88rem; }
 .partner-order-confirmation p { margin:5px 0 0; color:var(--dash-muted); font-size:.74rem; line-height:1.8; }
 .partner-order-confirmation > bdi { padding:8px 14px; border:1px dashed #7ba88c; border-radius:9px; background:#fff; color:#174d3c; font-size:1.35rem; font-weight:900; letter-spacing:.16em; white-space:nowrap; }
+.partner-order-card > .partner-order-confirmation-card { margin:0 17px 12px; padding:11px 13px; }
+.partner-order-card > .partner-order-confirmation-card > div { min-width:0; }
+.partner-order-card > .partner-order-confirmation-card > bdi { font-size:1.15rem; }
 @media(max-width:520px) { .partner-order-confirmation { align-items:flex-start; flex-direction:column; } }
 
 .marketplace-driver-section { display:grid; gap:14px; margin:18px 0 24px; padding:16px; border:1px solid var(--dash-line); border-radius:15px; background:#f7faf8; }
