@@ -53,7 +53,7 @@ export default function BusinessApplicationCenter({ profile }) {
     activityDescription: '',
   });
   const [editingItem, setEditingItem] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
