@@ -7,6 +7,7 @@ import { faBasketShopping } from '@fortawesome/free-solid-svg-icons';
 import '../Products/CategoriesPage.css';
 import './PartnerProfile.css';
 import AccountUpgradeCenter from './AccountUpgradeCenter';
+import BusinessApplicationCenter from './BusinessApplicationCenter';
 import LocationMap from './LocationMap';
 
 const buyers = { consumer: 'خریدار نهایی', retailer: 'مغازه‌دار', wholesaler: 'خریدار عمده', other: 'سایر' };
@@ -54,7 +55,7 @@ export function ProfileLocation({ profile, required = false, onCityChange }) {
         const rows = [];
         let page = 1;
         while (!controller.signal.aborted) {
-          const data = await request(`cities?provinceCode=${encodeURIComponent(province)}&page=${page}&limit=100`, { signal: controller.signal });
+          const data = await request('cities?provinceCode=' + encodeURIComponent(province) + '&page=' + page + '&limit=100', { signal: controller.signal });
           rows.push(...data.items);
           if (!data.items.length || rows.length >= data.total) break;
           page++;
@@ -87,11 +88,11 @@ export function ProfileLocation({ profile, required = false, onCityChange }) {
       <label>استان<select aria-label="استان" value={province} required={required} onChange={event => {
         setProvince(event.target.value); setCity(''); setEdited(true);
       }}>
-        <option value="">{profile.province && !profile.provinceCode ? `${profile.province} (ثبت قبلی)` : 'انتخاب استان'}</option>
+        <option value="">{profile.province && !profile.provinceCode ? profile.province + ' (ثبت قبلی)' : 'انتخاب استان'}</option>
         {provinces.map(row => <option value={row.code} key={row.code}>{row.name}</option>)}
       </select></label>
       <label>شهر<select aria-label="شهر" value={city} required={required} disabled={!province || !cities} onChange={event => { setCity(event.target.value); setEdited(true); }}>
-        <option value="">{profile.city && !profile.cityCode && !edited ? `${profile.city} (ثبت قبلی)`
+        <option value="">{profile.city && !profile.cityCode && !edited ? profile.city + ' (ثبت قبلی)'
           : province && !cities && !error ? 'در حال دریافت…' : 'انتخاب شهر'}</option>
         {cities?.map(row => <option key={row.code} value={row.code}>{row.name}</option>)}
       </select></label>
@@ -236,18 +237,17 @@ function ProfileForm({ profile, categories = [], onSaved, onExpired }) {
         <ProfileLocation profile={profile} />
         <label className="partner-wide">نشانی<textarea name="address" rows={2} defaultValue={profile.address} maxLength={500} /></label>
       </fieldset>
-
       <fieldset disabled={busy} className="partner-fields">
         <legend><FontAwesomeIcon icon={faBasketShopping} /> خرید</legend>
         <label>نوع خرید<select name="customerType" defaultValue={profile.customerType || ''}><option value="">انتخاب کنید</option><SelectOptions options={buyers} /></select></label>
         <Link href="/categories" className="partner-text-link">مشاهده محصولات</Link>
       </fieldset>
-
       {error && <p className="partner-message partner-error" role="alert">{error}</p>}
       <button className="partner-primary" disabled={busy} type="submit">{busy ? 'در حال ذخیره…' : 'ذخیره پروفایل'}</button>
     </form>
     <DeliveryAddresses initialAddresses={profile.deliveryAddresses ?? []} onExpired={onExpired} />
     <AccountUpgradeCenter profile={profile} categories={categories} />
+    <BusinessApplicationCenter profile={profile} />
     </>
   );
 }
@@ -274,9 +274,7 @@ export default function PartnerProfile({ initialMessage = '', returnToCart = fal
     <div className="catalog-page partners-page" dir="rtl">
       <div className="catalog-wrap">
         <nav className="catalog-breadcrumb" aria-label="مسیر صفحه"><Link href="/">صفحه اصلی</Link><span aria-hidden="true">/</span><span aria-current="page">همکاران</span></nav>
-        <header className="partner-header">
-          <h1>پنل مشتریان و همکاران ساری‌چین</h1>
-        </header>
+        <header className="partner-header"><h1>پنل مشتریان و همکاران ساری‌چین</h1></header>
         <form className="partner-login" action="/web/login" method="post">
           <h2>ورود به حساب مشتری و همکار</h2>
           {returnToCart && <input type="hidden" name="returnTo" value="cart" />}
