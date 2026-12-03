@@ -20,12 +20,13 @@ export async function PATCH(request, { params }) {
   }
   const token = request.cookies.get(partnerSessionCookie)?.value;
   if (!token) return NextResponse.json({}, { status: 401, headers: { 'Cache-Control': 'private, no-store' } });
-  if (request.headers.get('content-type')?.split(';')[0].trim() !== 'application/json') {
+  const contentType = request.headers.get('content-type')?.split(';')[0].trim();
+  if (contentType !== 'application/json' && contentType !== 'multipart/form-data') {
     return NextResponse.json({}, { status: 415, headers: { 'Cache-Control': 'private, no-store' } });
   }
   try {
     const { id } = await params;
-    const body = await request.text();
+    const body = contentType === 'multipart/form-data' ? await request.formData() : await request.text();
     const result = await partnerBackend('/web/business-applications/' + encodeURIComponent(id), { method: 'PATCH', token, body });
     const data = await result.json().catch(() => ({}));
     return NextResponse.json(data, { status: result.status, headers: { 'Cache-Control': 'private, no-store' } });
