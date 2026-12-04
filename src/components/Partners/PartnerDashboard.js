@@ -312,6 +312,8 @@ const sellerTraceReasonLabels = {
 
 function SellerOrderDiagnostics({ diagnostics, traceOrderNumber = '', selectedStatus = 'active', hasOrders = false }) {
   const target = diagnostics?.targetOrder;
+  const matchesCurrentFilter = Boolean(target?.visibleInSellerList && (selectedStatus === 'completed'
+    ? target.fulfillmentStatus === 'handed_over' : target.fulfillmentStatus !== 'handed_over'));
   return <details className="seller-fulfillment-diagnostics" open={Boolean(traceOrderNumber) || !hasOrders}>
     <summary>گزارش فنی و ردیابی سفارش‌های دریافتی</summary>
     <form method="get" action="/partners" className="seller-fulfillment-trace-form">
@@ -336,7 +338,8 @@ function SellerOrderDiagnostics({ diagnostics, traceOrderNumber = '', selectedSt
             <p>اقلام کل سفارش: <strong>{number.format(target.totalLineCount || 0)}</strong> · اقلام متصل به این فروشنده: <strong>{number.format(target.sellerLineCount || 0)}</strong></p>
             <p>پرداخت: <strong>{target.paymentStatus}</strong> · وضعیت تسویه: <strong>{target.settlementStatus}</strong></p>
             <p>وضعیت پردازش فروشنده: <strong>{target.fulfillmentStatus}</strong></p>
-            <p>نمایش در فهرست سفارش‌های فروشنده: <strong>{target.visibleInSellerList ? 'بله' : 'خیر'}</strong></p>
+            <p>قابل نمایش در فهرست فروشنده: <strong>{target.visibleInSellerList ? 'بله' : 'خیر'}</strong></p>
+            <p>مطابق فیلتر فعلی ({selectedStatus === 'completed' ? 'تحویل به حمل' : 'در جریان'}): <strong>{matchesCurrentFilter ? 'بله' : 'خیر'}</strong></p>
             <p>اجازه شروع پردازش: <strong>{target.canProcess ? 'دارد' : 'ندارد'}</strong></p>
             {!!target.reasons?.length
               ? <ul>{target.reasons.map(reason => <li key={reason}>{sellerTraceReasonLabels[reason] || reason}</li>)}</ul>
