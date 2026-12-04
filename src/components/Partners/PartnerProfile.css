@@ -118,3 +118,92 @@
 .partner-currency-balance strong { color:var(--catalog-ink); font-size:16px; }
 .partner-currency-warning { margin:0; padding:10px 12px; border-radius:8px; background:#fff7e8; color:#86652c; font-size:11px; line-height:1.9; }
 .partner-currency-preference .partner-secondary { justify-self:start; }
+
+
+/* Profile workspace: compact, responsive tab navigation */
+.partner-profile-editor { display:grid; gap:14px; min-width:0; margin-top:12px; }
+.partner-profile-titlebar {
+  display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;
+  padding:16px 18px; border:1px solid var(--catalog-line); border-radius:14px;
+  background:linear-gradient(125deg,#f7faf6 0%,#edf5ed 100%);
+}
+.partner-profile-titlebar > div { display:grid; gap:5px; }
+.partner-profile-titlebar h2 { display:flex; align-items:center; gap:9px; margin:0; color:var(--catalog-ink); font-size:clamp(18px,2.4vw,23px); }
+.partner-profile-titlebar h2 svg { color:var(--catalog-green); font-size:.9em; }
+.partner-profile-titlebar p { margin:0; color:var(--catalog-muted); font-size:12px; line-height:1.8; }
+.partner-profile-active-label { padding:6px 10px; border:1px solid #d5e5d7; border-radius:99px; background:#fff; color:var(--catalog-green); font-size:11px; font-weight:700; }
+.partner-profile-tabs {
+  display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px;
+  padding:8px; border:1px solid var(--catalog-line); border-radius:13px; background:#fff;
+}
+.partner-profile-tabs > button {
+  display:flex; align-items:center; gap:9px; min-width:0; min-height:60px; padding:9px 10px;
+  border:1px solid transparent; border-radius:9px; background:transparent; color:var(--catalog-muted);
+  text-align:right; cursor:pointer; transition:background .18s ease,border-color .18s ease,color .18s ease,transform .18s ease;
+}
+.partner-profile-tabs > button:hover { border-color:#dce8df; background:#f7faf7; color:var(--catalog-green); }
+.partner-profile-tabs > button:active { transform:translateY(1px); }
+.partner-profile-tabs > button.is-active { border-color:#cfe1d2; background:#edf6ee; color:var(--catalog-green); box-shadow:inset 0 -2px 0 var(--catalog-green); }
+.partner-profile-tabs > button:focus-visible { outline:2px solid var(--catalog-green); outline-offset:2px; }
+.partner-profile-tab-icon {
+  display:grid; place-items:center; flex:0 0 34px; width:34px; height:34px;
+  border-radius:9px; background:#f1f4f0; color:#718176; font-size:14px;
+  transition:background .18s ease,color .18s ease;
+}
+.partner-profile-tabs > button.is-active .partner-profile-tab-icon { background:#dcefe0; color:var(--catalog-green); }
+.partner-profile-tab-copy { display:grid; gap:3px; min-width:0; }
+.partner-profile-tab-copy strong { font-size:12px; line-height:1.5; white-space:nowrap; }
+.partner-profile-tab-copy small { color:var(--catalog-muted); font-size:9px; line-height:1.5; }
+.partner-profile-tabs > button.is-active .partner-profile-tab-copy small { color:#52715d; }
+.partner-profile-panels { min-width:0; }
+.partner-profile-panel {
+  display:grid; gap:14px; min-width:0; padding:clamp(12px,2.5vw,20px);
+  border:1px solid var(--catalog-line); border-radius:14px; background:#fff;
+}
+.partner-profile-panel[hidden] { display:none !important; }
+.partner-profile-panel.is-active { animation:partnerProfilePanelIn .22s ease both; }
+.partner-profile-panel-heading { display:grid; gap:5px; padding-bottom:12px; border-bottom:1px solid #edf1ed; }
+.partner-profile-panel-heading h3 { margin:0; color:var(--catalog-green); font-size:16px; }
+.partner-profile-panel-heading p { margin:0; color:var(--catalog-muted); font-size:11px; line-height:1.9; }
+.partner-profile-form { margin-top:0; }
+.partner-profile-form .partner-fields { padding:15px; border-radius:11px; background:#fcfdfb; }
+.partner-profile-form .partner-fields legend { display:flex; align-items:center; gap:7px; }
+.partner-profile-form-actions { display:flex; justify-content:flex-start; }
+.partner-profile-purchase-form {
+  display:grid; gap:12px; padding:15px; border:1px solid var(--catalog-line);
+  border-radius:11px; background:#fcfdfb;
+}
+.partner-profile-subheading h3 { display:flex; align-items:center; gap:8px; margin:0 0 5px; color:var(--catalog-green); font-size:14px; }
+.partner-profile-subheading p { margin:0; color:var(--catalog-muted); font-size:11px; line-height:1.8; }
+.partner-profile-purchase-row { display:flex; align-items:flex-end; flex-wrap:wrap; gap:12px; }
+.partner-profile-purchase-row label { flex:1 1 240px; max-width:440px; }
+.partner-profile-products-link { display:inline-flex; align-items:center; justify-content:center; min-height:36px; text-decoration:none; }
+.partner-profile-panel > .customer-address-book,
+.partner-profile-panel > .partner-currency-preference { margin-top:0; }
+.partner-profile-panel > .account-upgrade-center { margin-top:0; padding-top:0; border-top:0; }
+.partner-profile-panel > .partner-transport-optin { margin-top:0; }
+@keyframes partnerProfilePanelIn {
+  from { opacity:0; transform:translateY(7px); }
+  to { opacity:1; transform:translateY(0); }
+}
+@media(max-width:1050px) {
+  .partner-profile-tabs { grid-template-columns:repeat(3,minmax(0,1fr)); }
+}
+@media(max-width:680px) {
+  .partner-profile-titlebar { align-items:flex-start; padding:13px; }
+  .partner-profile-tabs { grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; padding:6px; }
+  .partner-profile-tabs > button { min-height:56px; padding:8px; gap:7px; }
+  .partner-profile-tab-icon { flex-basis:30px; width:30px; height:30px; font-size:12px; }
+  .partner-profile-tab-copy strong { font-size:11px; white-space:normal; }
+  .partner-profile-tab-copy small { font-size:9px; }
+  .partner-profile-panel { padding:11px; gap:12px; }
+  .partner-profile-form .partner-fields { grid-template-columns:minmax(0,1fr); }
+  .partner-profile-form .partner-wide { grid-column:auto; }
+  .partner-profile-purchase-row { align-items:stretch; flex-direction:column; }
+  .partner-profile-purchase-row label { max-width:none; width:100%; }
+  .partner-profile-products-link { width:100%; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .partner-profile-panel.is-active { animation:none; }
+  .partner-profile-tabs > button,.partner-profile-tab-icon { transition:none; }
+}
