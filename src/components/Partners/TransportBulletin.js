@@ -183,6 +183,9 @@ export default function TransportBulletin({ items = [], marketplaceError = '', l
     Number(diagnostics.paymentBlocked) > 0
       ? number.format(diagnostics.paymentBlocked) + ' سفارش هنوز شرایط پرداخت و اعتبار امانی لازم برای واگذاری حمل را ندارد.'
       : '',
+    Number(diagnostics.includedInActiveShipment) > 0
+      ? number.format(diagnostics.includedInActiveShipment) + ' سفارش در محموله تجمیعی فعال قرار گرفته و فقط به رانندگان دارای ظرفیت مناسب همان محموله پیشنهاد می‌شود.'
+      : '',
   ].filter(Boolean);
   const availableMarketplaceOrders = marketplaceOrders.filter(order => order.status === 'ready_for_pickup');
   const assignedMarketplaceOrders = marketplaceOrders.filter(order => ['driver_assigned', 'in_transit'].includes(order.status));
