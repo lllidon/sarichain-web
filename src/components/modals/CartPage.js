@@ -21,7 +21,7 @@ const calendar = new Intl.DateTimeFormat('fa-IR', { dateStyle: 'full', timeZone:
 const showDate = date => calendar.format(new Date(date + 'T12:00:00Z'));
 const cost = fee => ({ min: fee, max: fee });
 
-function CartLines({ items, busy, update, add }) {
+function CartLines({ items, busy, update, add, currencyPreference, rateTomanPerKarsha }) {
   return <ul className="checkout-lines">
     {items.map(item => {
       const { product, pack, quantity } = item;
@@ -41,7 +41,7 @@ function CartLines({ items, busy, update, add }) {
             <p className="checkout-unit">
               <strong>{pack.name}</strong>
               {pack.amount > 1 && <span>هر {pack.name} = {number.format(pack.amount)} {product?.unit ?? 'واحد'}</span>}
-              <span>{formatPrice(pack.price)} برای هر {pack.name}</span>
+              <span>{formatPrice(pack.price, currencyPreference, rateTomanPerKarsha)} برای هر {pack.name}</span>
               {(item.sellerName || product?.offer?.name) && <span>فروشنده: {item.sellerName || product.offer.name}</span>}
             </p>
             <div className="checkout-line-footer">
@@ -56,7 +56,7 @@ function CartLines({ items, busy, update, add }) {
                   <FontAwesomeIcon icon={faPlus} />
                 </button>
               </div>
-              <strong>{formatPrice(scalePrice(pack.price, quantity))}</strong>
+              <strong>{formatPrice(scalePrice(pack.price, quantity), currencyPreference, rateTomanPerKarsha)}</strong>
             </div>
             {!!item.availableUnits.length && <label className="checkout-add-unit">
               <span>افزودن واحد دیگر</span>
@@ -78,7 +78,7 @@ function CartLines({ items, busy, update, add }) {
   </ul>;
 }
 
-function DeliveryOptions({ options, selected, setSelected, date, setDate, slot, setSlot, busy }) {
+function DeliveryOptions({ options, selected, setSelected, date, setDate, slot, setSlot, busy, currencyPreference, rateTomanPerKarsha }) {
   const fastest = options.find(option => option.id === 'urgent') ?? options[options.length - 1];
   const currentWindow = selected.windows.find(window => window.dispatchDate === date) ?? selected.windows[0];
   return <div className="checkout-shipping">
@@ -98,10 +98,10 @@ function DeliveryOptions({ options, selected, setSelected, date, setDate, slot, 
               ? <><small>بدون هزینه حمل؛ دریافت حضوری از محل تولیدکنندگان سفارش</small>
                 {method.pickupLocations?.map((location, index) => <small key={location.label + index}>محل دریافت {number.format(index + 1)}: {location.label}{location.details ? ' — ' + location.details : ''}</small>)}</>
               : <><small>{method.routingPending ? 'فاصله تخمینی؛ مسیریابی جاده‌ای در دسترس نیست' : 'برآورد بر اساس مسیر جاده‌ای'}</small>
-                <small>حمل: {formatPrice(cost(method.breakdown.transportKar))}{method.breakdown.coldChainKar > 0 ? ` · زنجیره سرد: ${formatPrice(cost(method.breakdown.coldChainKar))}` : ''}{method.breakdown.handlingKar > 0 ? ` · تجمیع: ${formatPrice(cost(method.breakdown.handlingKar))}` : ''}{method.fragile ? ' · بار حساس' : ''}</small></>}
-            {saving > 0 && method.id !== 'pickup_at_farm' && <small className="checkout-savings">{formatPrice(cost(saving))} صرفه‌جویی نسبت به ارسال سریع</small>}
+                <small>حمل: {formatPrice(cost(method.breakdown.transportKar), currencyPreference, rateTomanPerKarsha)}{method.breakdown.coldChainKar > 0 ? ` · زنجیره سرد: ${formatPrice(cost(method.breakdown.coldChainKar), currencyPreference, rateTomanPerKarsha)}` : ''}{method.breakdown.handlingKar > 0 ? ` · تجمیع: ${formatPrice(cost(method.breakdown.handlingKar), currencyPreference, rateTomanPerKarsha)}` : ''}{method.fragile ? ' · بار حساس' : ''}</small></>}
+            {saving > 0 && method.id !== 'pickup_at_farm' && <small className="checkout-savings">{formatPrice(cost(saving), currencyPreference, rateTomanPerKarsha)} صرفه‌جویی نسبت به ارسال سریع</small>}
           </span>
-          <b>{formatPrice(cost(method.fee))}</b>
+          <b>{formatPrice(cost(method.fee), currencyPreference, rateTomanPerKarsha)}</b>
         </label>;
       })}
     </fieldset>
@@ -119,7 +119,7 @@ function DeliveryOptions({ options, selected, setSelected, date, setDate, slot, 
 }
 
 export default function CartPage({ initialMessage = '' }) {
-  const { catalog } = useCatalog();
+  const { catalog, currencyPreference = 'KARSA', rateTomanPerKarsha = null } = useCatalog();
   const cart = useCatalogCart();
   const commands = useCartCommands();
   const weeklyBasket = useAccountWeeklyBasket();
@@ -288,7 +288,7 @@ export default function CartPage({ initialMessage = '' }) {
             onClick={clear}>تأیید حذف</button>
           <button type="button" onClick={() => setConfirmClear(false)}>انصراف</button>
         </div>}
-        <CartLines items={items} busy={cartBusy} update={update} add={add} />
+        <CartLines items={items} busy={cartBusy} update={update} add={add} currencyPreference={currencyPreference} rateTomanPerKarsha={rateTomanPerKarsha} />
       </section>
       <aside className="checkout-card checkout-summary" aria-labelledby="checkout-summary-title">
         <h3 id="checkout-summary-title">خلاصهٔ سبد و ارسال</h3>
@@ -314,7 +314,7 @@ export default function CartPage({ initialMessage = '' }) {
           <Link className="checkout-address-settings" href="/partners?section=profile">مدیریت نشانی‌ها و اطلاعات مشتری</Link>
         </section>
         {selected ? <DeliveryOptions options={options} selected={selected} setSelected={setMethod} date={date} setDate={setDate}
-          slot={slot} setSlot={setSlot} busy={busy} /> : failed ?
+          slot={slot} setSlot={setSlot} busy={busy} currencyPreference={currencyPreference} rateTomanPerKarsha={rateTomanPerKarsha} /> : failed ?
           <div className="checkout-warning" role="alert">{quoteError} <button type="button" onClick={() => retry(value => value + 1)}>تلاش دوباره</button></div> :
           <p role="status">{quoteError || 'در انتظار انتخاب مقصد برای محاسبه هزینه حمل…'}</p>}
         {selected?.defaultsApplied?.length > 0 && <section className="checkout-defaults-note" aria-label="پیش‌فرض‌های محاسبه حمل">
@@ -328,9 +328,9 @@ export default function CartPage({ initialMessage = '' }) {
           <small>این مقادیر، مشخصات اندازه‌گیری‌شده کالا نیستند. برای کرایه دقیق‌تر، وزن و ابعاد واقعی را در اطلاعات محصول ثبت کنید.</small>
         </section>}
         <dl className="checkout-totals">
-          <div><dt>جمع کالاها</dt><dd>{formatPrice(subtotal)}</dd></div>
-          <div><dt>هزینهٔ ارسال</dt><dd>{selected ? formatPrice(cost(selected.fee)) : '—'}</dd></div>
-          <div className="checkout-grand"><dt>جمع برآوردی</dt><dd>{selected ? formatPrice(total) : '—'}</dd></div>
+          <div><dt>جمع کالاها</dt><dd>{formatPrice(subtotal, currencyPreference, rateTomanPerKarsha)}</dd></div>
+          <div><dt>هزینهٔ ارسال</dt><dd>{selected ? formatPrice(cost(selected.fee), currencyPreference, rateTomanPerKarsha) : '—'}</dd></div>
+          <div className="checkout-grand"><dt>جمع برآوردی</dt><dd>{selected ? formatPrice(total, currencyPreference, rateTomanPerKarsha) : '—'}</dd></div>
         </dl>
         {window && <p className="checkout-date-note"><strong>تحویل برآوردی</strong><span>{showDate(window.deliveryDate)}</span></p>}
         {exceedsLimit && <p className="checkout-warning">تعداد بعضی اقلام بیشتر از سقف مجاز است. تعداد را کاهش دهید.</p>}
