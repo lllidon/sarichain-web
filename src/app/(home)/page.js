@@ -52,8 +52,8 @@ function HomeHeader({ catalogData, initialCart, accountCart, accountMenu, produc
               <button type="submit">جستجو</button>
             </form>
             <div className="market-home-actions">
-              <MobileSiteMenu className="market-home-menu-trigger" label="" />
               <NavQuickActions session={Boolean(profile || accountCart)} profile={profile} wallet={accountMenu?.wallet} productImages={productImages} />
+              <MobileSiteMenu className="market-home-menu-trigger" label="" />
             </div>
           </div>
           <nav aria-label="منوی اصلی" className="market-home-nav">
