@@ -3,11 +3,13 @@
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faClipboardCheck, faLocationDot, faSeedling, faStar, faStore } from '@fortawesome/free-solid-svg-icons';
 import { formatPrice } from './price';
+import { useCatalog } from './CatalogProvider';
 import { rankSellers, scores, sellerSorting } from './sellerPreview';
 
 const number = new Intl.NumberFormat('fa-IR', { maximumFractionDigits: 1 });
 
 export default function ProductSellers({ hidden, sellers, priority, setPriority, selected, selectSeller }) {
+  const { currencyPreference = 'KARSA', rateTomanPerKarsha = null } = useCatalog();
   return <section id="product-sellers" className="product-seller-board" aria-labelledby="product-sellers-tab" hidden={hidden}>
     <div className="product-board-heading">
       <div><h2>فروشندگان این محصول</h2><span className="product-example">فاصله، کیفیت، نظارت و نظر کاربران · نمونه</span></div>
@@ -32,7 +34,7 @@ export default function ProductSellers({ hidden, sellers, priority, setPriority,
           <div><dt><FontAwesomeIcon icon={faStar} /> کاربران</dt><dd>{number.format(seller.rating)} از ۵ <small>({number.format(seller.reviews)} نظر)</small></dd></div>
         </dl>
         <div className="seller-select">
-          <strong>{formatPrice({ min: seller.price, max: seller.price })} / {seller.unit}</strong>
+          <strong>{formatPrice({ min: seller.price, max: seller.price }, currencyPreference, rateTomanPerKarsha)} / {seller.unit}</strong>
           <small>امتیاز ترکیبی نمونه {number.format(scores(seller))}</small>
           <button type="button" aria-pressed={selected?.id === seller.id} onClick={() => selectSeller(seller.id)}>
             {selected?.id === seller.id ? 'در کارت خرید' : 'نمایش در کارت خرید'}
