@@ -26,7 +26,7 @@ function AccountLink({ href, icon, children, onClick, className = '' }) {
 export default function NavQuickActions({ session = false, profile = null, wallet = null, productImages = {} }) {
   const cart = useCatalogCart();
   const account = useAccountCart();
-  const { catalog = [] } = useCatalog();
+  const { catalog = [], currencyPreference = 'KARSA', rateTomanPerKarsha = null } = useCatalog();
   const [cartOpen, setCartOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const accountRef = useRef(null);
@@ -35,7 +35,9 @@ export default function NavQuickActions({ session = false, profile = null, walle
   const quantity = cart.reduce((total, item) => total + Number(item.quantity || 0), 0);
   const pricedLines = lines.filter(item => item.pack?.price && Number.isFinite(Number(item.pack.price.min)));
   const subtotal = sumPrices(pricedLines.map(item => scalePrice(item.pack.price, item.quantity)));
-  const balance = wallet?.balance ?? profile?.karshaBalance ?? 0;
+  const balance = currencyPreference === 'IRR'
+    ? wallet?.equivalentRial ?? profile?.equivalentRial ?? null
+    : wallet?.balance ?? profile?.karshaBalance ?? 0;
   const firstName = profile?.fullName?.trim().split(/\s+/)[0] || 'حساب کاربری';
 
   useEffect(() => {
@@ -87,7 +89,7 @@ export default function NavQuickActions({ session = false, profile = null, walle
               const savedImage = item.image && !item.image.endsWith('/img/catalog/field.webp') ? item.image : null;
               const image = productImages?.[String(item.productId)] || savedImage || catalogImage;
               const href = product ? productHref(product) : '/categories';
-              const lineTotal = item.pack?.price ? formatPrice(scalePrice(item.pack.price, item.quantity)) : 'قیمت اعلام نشده';
+              const lineTotal = item.pack?.price ? formatPrice(scalePrice(item.pack.price, item.quantity), currencyPreference, rateTomanPerKarsha) : 'قیمت اعلام نشده';
               return <li key={item.id}>
                 <Link href={href} className="nav-cart-preview-image" onClick={closeMenus}>
                   {image
@@ -108,7 +110,7 @@ export default function NavQuickActions({ session = false, profile = null, walle
           </ul>
           {lines.length > 5 && <p className="nav-cart-preview-more">و {number.format(lines.length - 5)} قلم دیگر در سبد شما</p>}
           <footer className="nav-cart-preview-footer">
-            <div><span>جمع اقلام قیمت‌دار</span><strong>{pricedLines.length ? formatPrice(subtotal) : '—'}</strong></div>
+            <div><span>جمع اقلام قیمت‌دار</span><strong>{pricedLines.length ? formatPrice(subtotal, currencyPreference, rateTomanPerKarsha) : '—'}</strong></div>
             <Link href="/cart" onClick={closeMenus}>مشاهده سبد و ثبت سفارش</Link>
           </footer>
         </>}
@@ -130,8 +132,8 @@ export default function NavQuickActions({ session = false, profile = null, walle
           <div><strong>{profile?.fullName || 'حساب ساری‌چین'}</strong><small>حساب کاربری ساری‌چین</small></div>
         </header>
         <Link href="/partners?section=wallet" className="nav-account-wallet" onClick={closeMenus}>
-          <span><FontAwesomeIcon icon={faWallet} /> موجودی کارسا</span>
-          <strong>{number.format(balance)} <small>کارسا</small></strong>
+          <span><FontAwesomeIcon icon={faWallet} /> موجودی {currencyPreference === 'IRR' ? 'ریالی' : 'کارسا'}</span>
+          <strong>{balance == null ? '—' : number.format(balance)} <small>{currencyPreference === 'IRR' ? 'ریال' : 'کارسا'}</small></strong>
         </Link>
         <nav className="nav-account-menu-links" aria-label="دسترسی سریع">
           <AccountLink href="/partners" icon={faBorderAll} onClick={closeMenus}>داشبورد من</AccountLink>
