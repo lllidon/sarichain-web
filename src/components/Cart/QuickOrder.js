@@ -22,7 +22,7 @@ import { displayCart } from '../modals/cartPresentation';
 import './QuickOrder.css';
 
 const QuickOrder = ({ initialCode = '' }) => {
-  const { catalog, categories, unavailable } = useCatalog();
+  const { catalog, categories, unavailable, currencyPreference = 'KARSA', rateTomanPerKarsha = null } = useCatalog();
   const productsDatabase = useMemo(() => catalog.filter(product => product.orderable).map(product => ({
     ...product, category: categories[product.category].name, image: productImage(product),
   })), [catalog, categories]);
@@ -224,7 +224,7 @@ const QuickOrder = ({ initialCode = '' }) => {
                             </div>
                           </div>
                           <div className="result-price">
-                            <span className="price-amount">{formatPrice(product.price)}</span>
+                            <span className="price-amount">{formatPrice(product.price, currencyPreference, rateTomanPerKarsha)}</span>
                             <button className="result-add" onClick={(e) => {
                               e.stopPropagation();
                               selectProduct(product);
@@ -314,7 +314,7 @@ const QuickOrder = ({ initialCode = '' }) => {
                             <td className="name-cell">{item.product?.name || item.name || 'محصول ناموجود'}</td>
                             <td>{categories[item.product?.category]?.name || '—'}</td>
                             <td>{item.pack?.name || item.unitName || '—'}</td>
-                            <td className="price-cell">{item.pack ? formatPrice(item.pack.price) : 'ناموجود'}</td>
+                            <td className="price-cell">{item.pack ? formatPrice(item.pack.price, currencyPreference, rateTomanPerKarsha) : 'ناموجود'}</td>
                             <td>
                               <div className="quantity-control">
                                 <button disabled={busy || item.quantity <= 1} onClick={() => updateQuantity(item, item.quantity - 1)}>
@@ -326,7 +326,7 @@ const QuickOrder = ({ initialCode = '' }) => {
                                 </button>
                               </div>
                             </td>
-                            <td className="total-cell">{item.pack ? formatPrice(scalePrice(item.pack.price, item.quantity)) : '—'}</td>
+                            <td className="total-cell">{item.pack ? formatPrice(scalePrice(item.pack.price, item.quantity), currencyPreference, rateTomanPerKarsha) : '—'}</td>
                             <td>
                               <button 
                                 disabled={busy} onClick={() => updateQuantity(item, 0)}
@@ -341,7 +341,7 @@ const QuickOrder = ({ initialCode = '' }) => {
                       <tfoot>
                         <tr>
                           <td colSpan="8" className="total-label">جمع کل:</td>
-                          <td className="grand-total">{formatPrice(calculateTotal())}</td>
+                          <td className="grand-total">{formatPrice(calculateTotal(), currencyPreference, rateTomanPerKarsha)}</td>
                           <td></td>
                         </tr>
                         <tr>
