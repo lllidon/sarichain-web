@@ -156,7 +156,7 @@ function compactPointLabel(points, fallback) {
   const safe = Array.isArray(points) ? points : [];
   if (!safe.length) return fallback || 'موقعیت ثبت نشده';
   const first = safe[0];
-  const label = [first?.city, first?.province].filter(Boolean).join('، ') || first?.label || 'موقعیت ثبت‌شده';
+  const label = [first?.city, first?.province].filter(Boolean).join('، ') || 'موقعیت ثبت‌شده';
   return safe.length > 1 ? label + ' و ' + number.format(safe.length - 1) + ' نقطه دیگر' : label;
 }
 
