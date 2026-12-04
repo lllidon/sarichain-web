@@ -4,7 +4,7 @@ import { useCallback, useState } from 'react';
 import Link from 'next/link';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
-  faArrowLeft, faBorderAll, faBox, faBullhorn,
+  faArrowLeft, faBorderAll, faBox, faBuilding, faBullhorn,
   faClipboardCheck, faClipboardList, faHeadset,
   faLeaf, faMessage, faRightFromBracket, faStore, faTruckFast,
   faTruckRampBox, faUserPen, faWallet,
@@ -76,10 +76,16 @@ export default function PartnerMobileMenu({ profile = {}, sections = [], activeS
               <span className="shared-menu-link-icon"><FontAwesomeIcon icon={faStore} /></span><span>تولیدکنندگان</span><span className="shared-menu-link-arrow"><FontAwesomeIcon icon={faArrowLeft} /></span>
             </Link>
             <Link href="/pilot" onClick={close}>
-              <span className="shared-menu-link-icon"><FontAwesomeIcon icon={faLeaf} /></span><span>راهکارها و آموزش</span><span className="shared-menu-link-arrow"><FontAwesomeIcon icon={faArrowLeft} /></span>
+              <span className="shared-menu-link-icon"><FontAwesomeIcon icon={faLeaf} /></span><span>راهکارهای کشاورزی</span><span className="shared-menu-link-arrow"><FontAwesomeIcon icon={faArrowLeft} /></span>
+            </Link>
+            <Link href="/pilot" onClick={close}>
+              <span className="shared-menu-link-icon"><FontAwesomeIcon icon={faClipboardCheck} /></span><span>راهنما و آموزش</span><span className="shared-menu-link-arrow"><FontAwesomeIcon icon={faArrowLeft} /></span>
             </Link>
             <Link href="/support" onClick={close}>
               <span className="shared-menu-link-icon"><FontAwesomeIcon icon={faHeadset} /></span><span>پشتیبانی</span><span className="shared-menu-link-arrow"><FontAwesomeIcon icon={faArrowLeft} /></span>
+            </Link>
+            <Link href="/partners" onClick={close}>
+              <span className="shared-menu-link-icon"><FontAwesomeIcon icon={faBuilding} /></span><span>همکاری با ساری‌چین</span><span className="shared-menu-link-arrow"><FontAwesomeIcon icon={faArrowLeft} /></span>
             </Link>
           </nav>
         </section>
