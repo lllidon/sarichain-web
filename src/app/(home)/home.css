@@ -1247,3 +1247,35 @@
     font-size: .84rem;
   }
 }
+
+/* Compact homepage header on phones: one row for identity/actions, one row for search. */
+@media (max-width: 640px) {
+  .market-home-header-top {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "logo actions"
+      "search search";
+    align-items: center;
+    gap: 9px 10px;
+    min-height: 0;
+    padding-block: 9px 10px;
+  }
+  .market-home-header-top .market-home-logo { grid-area: logo; }
+  .market-home-header-top .market-home-logo img { width: 108px; }
+  .market-home-header-search { grid-area: search; min-height: 48px; }
+  .market-home-header-search input { font-size: 12px; }
+  .market-home-header-search button { padding: 8px 14px; }
+  .market-home-actions {
+    grid-area: actions;
+    justify-self: start;
+    gap: 6px;
+  }
+  .market-home-actions .market-home-menu-trigger {
+    display: inline-flex;
+    width: 42px;
+    min-width: 42px;
+    min-height: 42px;
+    padding: 8px;
+  }
+  .market-home-nav { display: none !important; }
+}
