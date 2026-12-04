@@ -1,0 +1,83 @@
+.partner-dash-mobile-menu { display: none; margin-bottom: 12px; }
+.partner-mobile-menu-trigger { width: 100%; justify-content: flex-start; min-height: 48px; padding: 8px 13px; }
+.partner-mobile-menu-trigger > svg { font-size: 16px; }
+.partner-mobile-menu-current {
+  margin-inline-start: auto;
+  overflow: hidden;
+  max-width: 55%;
+  color: #607466;
+  font-size: 11px;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.partner-mobile-menu-content { display: grid; gap: 16px; }
+.partner-mobile-menu-profile {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 12px;
+  border: 1px solid #e1eae0;
+  border-radius: 12px;
+  background: #fff;
+}
+.partner-mobile-menu-avatar {
+  display: grid;
+  place-items: center;
+  flex: 0 0 43px;
+  width: 43px;
+  height: 43px;
+  border-radius: 12px;
+  color: #21583b;
+  background: #e5f1e2;
+  font-size: 17px;
+  font-weight: 900;
+}
+.partner-mobile-menu-profile > div { display: grid; gap: 3px; min-width: 0; }
+.partner-mobile-menu-profile strong { overflow: hidden; color: #263d2e; font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
+.partner-mobile-menu-profile small { color: #829084; font-size: 10px; }
+.partner-mobile-menu-wallet {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid #dce8d7;
+  border-radius: 11px;
+  color: #28583e;
+  background: #eff6eb;
+  text-decoration: none;
+}
+.partner-mobile-menu-wallet > span { display: inline-flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 750; }
+.partner-mobile-menu-wallet > strong { font-size: 12px; white-space: nowrap; }
+.partner-mobile-menu-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 23px;
+  height: 23px;
+  padding: 0 6px;
+  border-radius: 99px;
+  color: #1d603f;
+  background: #e2efe0;
+  font-size: 10px;
+}
+.partner-mobile-menu-logout { margin: 0; }
+.partner-mobile-menu-logout button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 42px;
+  border: 1px solid #f0d9d3;
+  border-radius: 10px;
+  color: #91483d;
+  background: #fbf1ee;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+@media (max-width: 850px) {
+  .partner-dash-mobile-menu { display: block; }
+}
