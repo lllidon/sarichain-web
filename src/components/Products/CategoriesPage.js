@@ -81,7 +81,7 @@ function CatalogCard({ product, categoryName, onMessage }) {
 }
 
 export default function CategoriesPage({ initialCategory = 'all', initialDetail = '', initialQuery = '', initialBrand = '' }) {
-  const { catalog, categories, brands, unavailable: backendUnavailable } = useCatalog();
+  const { catalog, categories, brands, unavailable: backendUnavailable, currencyPreference = 'KARSA', rateTomanPerKarsha = null } = useCatalog();
   const [brand, setBrand] = useState(initialBrand);
   const products = catalog.map(product => ({ ...product, listing: cheapestVariant(product) }));
   const priced = products.filter(product => product.listing.offer);
@@ -133,6 +133,13 @@ export default function CategoriesPage({ initialCategory = 'all', initialDetail 
 
   const sliderMaximum = withinPriceBounds(Number(maximum || highestPrice));
   const sliderMinimum = Math.min(sliderMaximum, withinPriceBounds(Number(minimum || lowestPrice)));
+  const isRial = currencyPreference === 'IRR' && Number(rateTomanPerKarsha) > 0;
+  const displayPriceValue = value => isRial ? Math.ceil(Number(value) * Number(rateTomanPerKarsha) * 10) : Number(value);
+  const internalPriceValue = value => isRial ? Number(value) / (Number(rateTomanPerKarsha) * 10) : Number(value);
+  const sliderMinimumDisplay = displayPriceValue(sliderMinimum);
+  const sliderMaximumDisplay = displayPriceValue(sliderMaximum);
+  const lowestPriceDisplay = displayPriceValue(lowestPrice);
+  const highestPriceDisplay = displayPriceValue(highestPrice);
 
   function changeFilter(setter, value) {
     setter(value);
@@ -142,7 +149,7 @@ export default function CategoriesPage({ initialCategory = 'all', initialDetail 
 
   function changePrice(setter, value) {
     const input = normalize(value).replace(/٫/g, '.').replace(/[٬,]/g, '');
-    if (/^\d{0,7}(?:\.\d{0,6})?$/.test(input) && input !== '.') changeFilter(setter, input);
+    if (/^\d{0,12}(?:\.\d{0,6})?$/.test(input) && input !== '.') changeFilter(setter, String(internalPriceValue(Number(input))));
   }
 
   function chooseCategory(id, path = []) {
@@ -247,23 +254,23 @@ export default function CategoriesPage({ initialCategory = 'all', initialDetail 
               </fieldset>
 
               <fieldset className="catalog-filter-group">
-                <legend>بازهٔ قیمت (کارسا)</legend>
+                <legend>بازهٔ قیمت ({currencyPreference === 'IRR' ? 'ریال' : 'کارسا'})</legend>
                 <div className="catalog-price-slider" dir="ltr" style={{
                   '--price-start': `${pricePosition(sliderMinimum)}%`,
                   '--price-end': `${pricePosition(sliderMaximum)}%`,
                 }}>
-                  <input type="range" min={lowestPrice} max={highestPrice} step="0.000001" disabled={lowestPrice === highestPrice} value={sliderMinimum}
+                  <input type="range" min={lowestPriceDisplay} max={highestPriceDisplay} step={isRial ? '1' : '0.000001'} disabled={lowestPrice === highestPrice} value={sliderMinimumDisplay}
                     className={sliderMinimum === highestPrice ? 'is-uppermost' : undefined}
-                    aria-label="انتخاب حداقل قیمت" aria-valuetext={`${number.format(sliderMinimum)} کارسا`}
-                    onChange={event => changeFilter(setMinimum, String(Math.min(Number(event.target.value), sliderMaximum)))} />
-                  <input type="range" min={lowestPrice} max={highestPrice} step="0.000001" disabled={lowestPrice === highestPrice} value={sliderMaximum}
-                    aria-label="انتخاب حداکثر قیمت" aria-valuetext={`${number.format(sliderMaximum)} کارسا`}
-                    onChange={event => changeFilter(setMaximum, String(Math.max(Number(event.target.value), sliderMinimum)))} />
+                    aria-label="انتخاب حداقل قیمت" aria-valuetext={`${number.format(sliderMinimumDisplay)} ${currencyPreference === 'IRR' ? 'ریال' : 'کارسا'}`}
+                    onChange={event => changeFilter(setMinimum, String(internalPriceValue(Math.min(Number(event.target.value), sliderMaximumDisplay))))} />
+                  <input type="range" min={lowestPriceDisplay} max={highestPriceDisplay} step={isRial ? '1' : '0.000001'} disabled={lowestPrice === highestPrice} value={sliderMaximumDisplay}
+                    aria-label="انتخاب حداکثر قیمت" aria-valuetext={`${number.format(sliderMaximumDisplay)} ${currencyPreference === 'IRR' ? 'ریال' : 'کارسا'}`}
+                    onChange={event => changeFilter(setMaximum, String(internalPriceValue(Math.max(Number(event.target.value), sliderMinimumDisplay))))} />
                 </div>
                 <div className="catalog-price-range">
-                  <label>از<input inputMode="decimal" value={minimum} placeholder="حداقل" aria-invalid={invalidPrice}
+                  <label>از<input inputMode="decimal" value={minimum === '' ? '' : String(displayPriceValue(Number(minimum)))} placeholder="حداقل" aria-invalid={invalidPrice}
                     onChange={event => changePrice(setMinimum, event.target.value)} /></label>
-                  <label>تا<input inputMode="decimal" value={maximum} placeholder="حداکثر" aria-invalid={invalidPrice}
+                  <label>تا<input inputMode="decimal" value={maximum === '' ? '' : String(displayPriceValue(Number(maximum)))} placeholder="حداکثر" aria-invalid={invalidPrice}
                     onChange={event => changePrice(setMaximum, event.target.value)} /></label>
                 </div>
                 {invalidPrice && <p role="alert">حداکثر باید برابر یا بیشتر از حداقل باشد.</p>}
