@@ -1,12 +1,13 @@
 import { formatPrice } from '../Products/price';
 import Link from 'next/link';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faArrowLeft, faBorderAll, faBox, faBullhorn, faClipboardList, faLeaf, faMessage, faUserPen, faWallet, faTruckFast, faCircleCheck, faClipboardCheck, faArrowUpRightFromSquare } from '@fortawesome/free-solid-svg-icons';
+import { faArrowLeft, faBorderAll, faBox, faBullhorn, faClipboardList, faLeaf, faMessage, faUserPen, faWallet, faTruckFast, faCircleCheck, faClipboardCheck, faArrowUpRightFromSquare, faTruckRampBox } from '@fortawesome/free-solid-svg-icons';
 import { importProductOffers, leaveWorkspace, saveProductOfferLocation, saveWorkspaceEntry, updateSellerOrderStatus, confirmFarmPickup } from '../../app/(workspace)/partners/actions';
 import { locationTypes, partnerHref, sections } from './workspaceSections';
 import ProductOfferForm from './ProductOfferForm';
 import WorkspaceLocationForm from './WorkspaceLocationForm';
 import TransportBulletin from './TransportBulletin';
+import LogisticsWorkspace from './LogisticsWorkspace';
 import ActivitiesWorkspace from './ActivitiesWorkspace';
 import PartnerOfferExcelActions from './PartnerOfferExcelActions';
 import InspectionWorkspace from './InspectionWorkspace';
@@ -14,11 +15,11 @@ import './PartnerDashboard.css';
 import KarshaWalletActions from './KarshaWalletActions';
 
 const icons = {
-  grid: faBorderAll, orders: faClipboardList, fulfillment: faTruckFast, products: faBox, wallet: faWallet,
+  grid: faBorderAll, orders: faClipboardList, fulfillment: faTruckFast, logistics: faTruckRampBox, products: faBox, wallet: faWallet,
   bulletin: faBullhorn, activities: faClipboardCheck, orchards: faLeaf, advisory: faMessage, profile: faUserPen, inspections: faClipboardCheck,
 };
 const feedback = {
-  pickupConfirmed: 'دریافت سفارش از محل تولیدکننده ثبت شد و تسویه انجام گرفت.', saved: 'رکورد ثبت شد.', locationSaved: 'موقعیت بارگیری عرضه به‌روزرسانی شد.', locationError: 'به‌روزرسانی موقعیت بارگیری انجام نشد.', partial: 'بخشی از ردیف‌ها به‌روزرسانی شد؛ ردیف‌های نامعتبر را بررسی کنید.', accepted: 'سفارش حمل با موفقیت پذیرفته شد.', driverAccepted: 'سفارش فروشگاهی به شما واگذار شد و زمان بارگیری ثبت شد.', driverPickup: 'دریافت کالا ثبت شد؛ کد تأیید برای مشتری صادر شده است.', pickupNotDue: 'تاریخ بارگیری هنوز نرسیده است؛ در روز تعیین‌شده دریافت کالا را ثبت کنید.', driverDelivered: 'کد مشتری تأیید شد؛ سفارش تکمیل و تسویه کارسا انجام شد.', codeInvalid: 'کد دریافت با اطلاعات سفارش مطابقت ندارد؛ کد را از مشتری دوباره دریافت کنید.', removed: 'رکورد حذف شد.',
+  pickupConfirmed: 'دریافت سفارش از محل تولیدکننده ثبت شد و تسویه انجام گرفت.', saved: 'رکورد ثبت شد.', locationSaved: 'موقعیت بارگیری عرضه به‌روزرسانی شد.', locationError: 'به‌روزرسانی موقعیت بارگیری انجام نشد.', partial: 'بخشی از ردیف‌ها به‌روزرسانی شد؛ ردیف‌های نامعتبر را بررسی کنید.', accepted: 'سفارش حمل با موفقیت پذیرفته شد.', driverAccepted: 'سفارش فروشگاهی به شما واگذار شد و زمان بارگیری ثبت شد.', driverPickup: 'دریافت کالا ثبت شد؛ کد تأیید برای مشتری صادر شده است.', pickupNotDue: 'تاریخ بارگیری هنوز نرسیده است؛ در روز تعیین‌شده دریافت کالا را ثبت کنید.', driverDelivered: 'کد مشتری تأیید شد؛ سفارش تکمیل و تسویه کارسا انجام شد.', logisticsShipmentAccepted: 'محموله تجمیعی با موفقیت به شما واگذار شد.', codeInvalid: 'کد دریافت با اطلاعات سفارش مطابقت ندارد؛ کد را از مشتری دوباره دریافت کنید.', removed: 'رکورد حذف شد.',
   invalid: 'اطلاعات فرم یا تاریخ بارگیری معتبر نیست.', notFound: 'سفارش پیدا نشد یا دیگر در دسترس نیست.', error: 'عملیات انجام نشد. دوباره تلاش کنید.',
 };
 const statuses = { pending: 'در انتظار بررسی', confirmed: 'تأیید شده', processing: 'در حال آماده‌سازی', shipped: 'ارسال شده' };
@@ -441,10 +442,11 @@ function KarshaWallet({ wallet, currencyPreference = 'KARSA', rateTomanPerKarsha
   </div>;
 }
 
-export default function PartnerDashboard({ profile, section, result, data, dataError, unavailable, page, offerCatalogAvailable, producerCategories, producerProducts, producerBrands, locations, overviewData, activitiesData, sidebarCounts = {}, selectedStatus, selectedFulfillmentStatus, selectedOrder, orderDetail, children }) {
+export default function PartnerDashboard({ profile, section, result, data, dataError, unavailable, page, offerCatalogAvailable, producerCategories, producerProducts, producerBrands, locations, overviewData, activitiesData, logisticsData, sidebarCounts = {}, selectedStatus, selectedFulfillmentStatus, selectedOrder, orderDetail, children }) {
   const info = sections[section];
   const visibleSections = Object.entries(sections).filter(([key]) => key !== 'products' || profile.capabilities?.sell)
-    .filter(([key]) => key !== 'bulletin');
+    .filter(([key]) => key !== 'bulletin')
+    .filter(([key]) => key !== 'logistics' || profile.serviceTypes?.includes('driver'));
   const message = result === 'updated' ? 'مرحله سفارش با موفقیت به‌روزرسانی شد.' : result === 'conflict' ? 'این مرحله هنوز قابل انجام نیست؛ وضعیت سفارش یا پرداخت را بررسی کنید.' : result === 'forbidden' ? 'دسترسی لازم برای این عملیات فعال نیست.' : result === 'saved' && ['bulletin', 'activities'].includes(section) ? 'درخواست حمل برای بررسی مدیریت ثبت شد.'
     : typeof result === 'string' && Object.hasOwn(feedback, result) ? feedback[result] : '';
   return <div className="catalog-page partners-page partner-dashboard" dir="rtl">
@@ -485,7 +487,12 @@ export default function PartnerDashboard({ profile, section, result, data, dataE
           </header>
           {message && <p className="partner-dash-feedback" role={result === 'error' || result === 'invalid' ? 'alert' : 'status'}>{message}</p>}
           {section === 'overview' && <DashboardOverview profile={profile} overviewData={overviewData} />}
-          {section === 'activities' && <ActivitiesWorkspace profile={profile} transportItems={activitiesData?.transportItems || []} transportError={activitiesData?.transportError || ''} marketplaceError={activitiesData?.marketplaceError || ''} logisticsOffers={activitiesData?.logisticsOffers || {}} logisticsError={activitiesData?.logisticsError || ''} />}
+          {section === 'activities' && <ActivitiesWorkspace profile={profile} transportItems={activitiesData?.transportItems || []} transportError={activitiesData?.transportError || ''} />}
+          {section === 'logistics' && <LogisticsWorkspace profile={profile}
+            marketplaceItems={logisticsData?.marketplaceItems || []}
+            marketplaceError={logisticsData?.marketplaceError || ''}
+            logisticsOffers={logisticsData?.logisticsOffers || {}}
+            logisticsError={logisticsData?.logisticsError || ''} />}
           {section === 'inspections' && <InspectionWorkspace />}
           {section === 'profile' && children}
           {section === 'wallet' && <KarshaWallet wallet={data} currencyPreference={profile.currencyPreference || 'KARSA'} rateTomanPerKarsha={profile.rateTomanPerKarsha} />}
