@@ -38,6 +38,6 @@ export const readAccountMenu = cache(async token => {
 
   return {
     profile,
-    wallet: balance === null ? null : { balance, equivalentRial: walletData?.equivalentRial ?? profile?.equivalentRial ?? null, currencyPreference: profile?.currencyPreference || 'KARSA' },
+    wallet: balance === null ? null : { balance, equivalentRial: profile?.equivalentRial ?? walletData?.equivalentRial ?? null, currencyPreference: profile?.currencyPreference || 'KARSA' },
   };
 });
