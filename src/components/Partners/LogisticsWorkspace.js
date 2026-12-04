@@ -351,12 +351,18 @@ export default function LogisticsWorkspace({
     });
   }, [marketplaceItems, logisticsOffers.pendingSingleOrders, logisticsOffers.singleOrders, singleById]);
 
-  const activeSingleOrders = useMemo(() => marketplaceItems.filter(order =>
-    ['driver_assigned', 'in_transit'].includes(order.status) && !order.logistics?.shipmentId,
+  const activeOrders = useMemo(() => marketplaceItems.filter(order =>
+    ['driver_assigned', 'in_transit'].includes(order.status),
   ), [marketplaceItems]);
+  const activeSingleOrders = activeOrders.filter(order => !order.logistics?.shipmentId);
+  const activeConsolidatedOrders = activeOrders.filter(order => Boolean(order.logistics?.shipmentId));
 
   const proposedShipments = Array.isArray(logisticsOffers.consolidatedShipments) ? logisticsOffers.consolidatedShipments : [];
   const activeShipments = Array.isArray(logisticsOffers.activeConsolidatedShipments) ? logisticsOffers.activeConsolidatedShipments : [];
+  const activeShipmentIds = new Set(activeShipments.map(shipment => String(shipment.id)));
+  const unlinkedConsolidatedOrders = activeConsolidatedOrders.filter(order =>
+    !activeShipmentIds.has(String(order.logistics?.shipmentId)),
+  );
   const pendingCount = orderRows.filter(order => order.status === 'waiting_for_aggregation').length;
   const readyCount = orderRows.filter(order => order.status === 'ready_for_pickup').length;
   const activeCount = activeSingleOrders.length + activeShipments.length;
@@ -456,8 +462,26 @@ export default function LogisticsWorkspace({
         {activeShipments.length > 0 && <div className="logistics-sublist">
           <h5>محموله‌های تجمیعی</h5>
           <div className="logistics-order-list">{activeShipments.map(shipment =>
-            <ShipmentRow key={shipment.id} shipment={shipment} active
-              onSelect={value => setSelected({ kind: 'shipment', value, active: true })} />,
+            <div className="logistics-active-shipment-group" key={shipment.id}>
+              <ShipmentRow shipment={shipment} active
+                onSelect={value => setSelected({ kind: 'shipment', value, active: true })} />
+              {activeConsolidatedOrders.filter(order =>
+                String(order.logistics?.shipmentId) === String(shipment.id),
+              ).length > 0 && <div className="logistics-shipment-orders">
+                <small>سفارش‌های این محموله · برای ثبت بارگیری یا تحویل انتخاب کنید</small>
+                {activeConsolidatedOrders.filter(order =>
+                  String(order.logistics?.shipmentId) === String(shipment.id),
+                ).map(order => <LogisticsOrderRow key={order._id} order={order}
+                  onSelect={value => setSelected({ kind: 'order', value })} />)}
+              </div>}
+            </div>,
+          )}</div>
+        </div>}
+        {unlinkedConsolidatedOrders.length > 0 && <div className="logistics-sublist">
+          <h5>سفارش‌های تجمیعی در حال اجرا</h5>
+          <div className="logistics-order-list">{unlinkedConsolidatedOrders.map(order =>
+            <LogisticsOrderRow key={order._id} order={order}
+              onSelect={value => setSelected({ kind: 'order', value })} />,
           )}</div>
         </div>}
         {activeSingleOrders.length > 0 && <div className="logistics-sublist">
