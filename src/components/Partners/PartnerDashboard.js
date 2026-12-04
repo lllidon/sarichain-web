@@ -49,7 +49,7 @@ const orderProgress = status => ({
   pending: 12, confirmed: 28, awaiting_inventory: 42, processing: 62,
   ready_for_pickup: 74, driver_assigned: 82, shipped: 86, in_transit: 92, awaiting_delivery: 96, completed: 100,
 }[status] ?? 8);
-const money = value => formatPrice({ min: Number(value || 0), max: Number(value || 0) });
+const money = (value, currencyPreference = 'KARSA', rateTomanPerKarsha = null) => formatPrice({ min: Number(value || 0), max: Number(value || 0) }, currencyPreference, rateTomanPerKarsha);
 const orderDateTime = value => value ? dateTime.format(new Date(value)) : '—';
 const orderSubStatusLabels = {
   pending: 'در انتظار بررسی', paid: 'پرداخت کارسایی انجام شده؛ در انتظار تحویل', refunded: 'اعتبار بازگردانده شد', unselected: 'انتخاب نشده', not_requested: 'درخواستی ثبت نشده',
@@ -83,7 +83,7 @@ function OrderStatus({ status, label }) {
   </span>;
 }
 
-function OrderItems({ items, compact = false }) {
+function OrderItems({ items, compact = false, currencyPreference = 'KARSA', rateTomanPerKarsha = null }) {
   return <ul className={compact ? 'partner-order-items compact' : 'partner-order-items'}>
     {items.map((item, index) => <li key={item._id || item.productId + ':' + item.unitId + ':' + index}>
       {item.image ? <img src={item.image} alt="" loading="lazy" /> : <span className="partner-order-item-placeholder">🌱</span>}
@@ -92,12 +92,12 @@ function OrderItems({ items, compact = false }) {
         <small>{item.sku ? 'کد کالا: ' + item.sku + ' · ' : ''}{number.format(item.quantity)} {item.unitName || 'واحد'}</small>
         {!compact && item.specifications?.length > 0 && <span>{item.specifications.map(option => option.name + ': ' + option.value).join(' · ')}</span>}
       </div>
-      <strong className="partner-order-item-price">{money(item.lineSubtotal?.max ?? item.unitPrice?.max * item.baseQuantity)}</strong>
+      <strong className="partner-order-item-price">{money(item.lineSubtotal?.max ?? item.unitPrice?.max * item.baseQuantity, currencyPreference, rateTomanPerKarsha)}</strong>
     </li>)}
   </ul>;
 }
 
-function Orders({ items, counts = {}, selectedStatus = 'current', selectedOrder = '', orderDetail }) {
+function Orders({ items, counts = {}, selectedStatus = 'current', selectedOrder = '', orderDetail, currencyPreference = 'KARSA', rateTomanPerKarsha = null }) {
   const tabs = [
     ['current', 'جاری', counts.current || 0],
     ['completed', 'تحویل‌شده', counts.completed || 0],
@@ -129,7 +129,7 @@ function Orders({ items, counts = {}, selectedStatus = 'current', selectedOrder 
       </section>
       <section className="partner-order-detail-section">
         <h3>اقلام سفارش ({number.format(orderDetail.items?.length || 0)})</h3>
-        <OrderItems items={orderDetail.items || []} />
+        <OrderItems items={orderDetail.items || []} currencyPreference={currencyPreference} rateTomanPerKarsha={rateTomanPerKarsha} />
       </section>
       <section className="partner-order-detail-section partner-order-facts">
         <h3>اطلاعات ارسال و پرداخت</h3>
@@ -161,7 +161,7 @@ function Orders({ items, counts = {}, selectedStatus = 'current', selectedOrder 
           </li>)}
         </ol> : <p className="partner-order-muted">هنوز رویداد جدیدی برای این سفارش ثبت نشده است.</p>}
       </section>
-      <section className="partner-order-total"><span>مبلغ نهایی سفارش</span><strong>{money(orderDetail.total)}</strong></section>
+      <section className="partner-order-total"><span>مبلغ نهایی سفارش</span><strong>{money(orderDetail.total, currencyPreference, rateTomanPerKarsha)}</strong></section>
     </section>;
   }
   return <section className="partner-orders">
@@ -182,10 +182,10 @@ function Orders({ items, counts = {}, selectedStatus = 'current', selectedOrder 
             <OrderStatus status={order.status} label={order.status === 'ready_for_pickup' && order.delivery?.method === 'pickup_at_farm' ? 'آماده دریافت حضوری' : undefined} />
           </header>
           <div className="partner-order-card-meta">
-            <span>مبلغ سفارش <strong>{money(order.total)}</strong></span>
+            <span>مبلغ سفارش <strong>{money(order.total, currencyPreference, rateTomanPerKarsha)}</strong></span>
             <span>{number.format(order.items?.length || order.itemCount || 0)} قلم کالا</span>
           </div>
-          <OrderItems items={(order.items || []).slice(0, 3)} compact />
+          <OrderItems items={(order.items || []).slice(0, 3)} compact currencyPreference={currencyPreference} rateTomanPerKarsha={rateTomanPerKarsha} />
           {(order.items?.length || 0) > 3 && <small className="partner-order-more">و {number.format(order.items.length - 3)} قلم کالای دیگر</small>}
           {order.status === 'in_transit' && order.delivery?.confirmationCode && <section className="partner-order-confirmation partner-order-confirmation-card" aria-label="کد تحویل مرسوله">
             <div><strong>کد تحویل مرسوله</strong><p>پس از تحویل کامل کالا، این کد را فقط به راننده اعلام کنید.</p></div>
@@ -277,7 +277,7 @@ const sellerSteps = [
   ['accepted', 'preparing', 'پذیرفته‌شده', 'شروع آماده‌سازی'],
   ['preparing', 'ready', 'در حال آماده‌سازی', 'اعلام آماده بودن برای بارگیری'],
 ];
-function SellerOrderCard({ order }) {
+function SellerOrderCard({ order, currencyPreference = 'KARSA', rateTomanPerKarsha = null }) {
   const step = sellerSteps.find(row => row[0] === order.status);
   return <article className="seller-order-card">
     <header><div><span>سفارش</span><strong><bdi>{order.orderNumber || order.id.slice(0, 12)}</bdi></strong><small>{orderDateTime(order.createdAt)}</small></div>
@@ -300,7 +300,7 @@ function SellerOrderCard({ order }) {
     {order.status === 'handed_over' && <p className="seller-order-done"><FontAwesomeIcon icon={faCircleCheck}/> بارگیری و تحویل کالا توسط راننده ثبت شده است.</p>}
   </article>;
 }
-function SellerOrders({ data, selectedStatus = 'active' }) {
+function SellerOrders({ data, selectedStatus = 'active', currencyPreference = 'KARSA', rateTomanPerKarsha = null }) {
   const tabs = [['active','در جریان',data?.counts?.active || 0],['completed','تحویل به حمل',data?.counts?.handed_over || 0]];
   return <section className="seller-fulfillment">
     <div className="seller-fulfillment-intro"><div><h2>سفارش‌هایی که باید آماده و تحویل دهید</h2>
@@ -310,7 +310,7 @@ function SellerOrders({ data, selectedStatus = 'active' }) {
     <nav className="seller-fulfillment-tabs" aria-label="فیلتر سفارش‌های قابل پردازش">{tabs.map(([key,label,count])=><Link key={key} href={partnerHref('fulfillment') + '&fulfillmentStatus=' + key} className={selectedStatus===key?'active':''} aria-current={selectedStatus===key?'page':undefined}>{label}<b>{number.format(count)}</b></Link>)}</nav>
     {!data?.items?.length ? <div className="partner-empty"><p>{selectedStatus === 'completed' ? 'هنوز سفارشی به حمل‌کننده تحویل نشده است.' : 'در حال حاضر سفارش قابل پردازشی برای عرضه‌های شما ثبت نشده است.'}</p>
       <Link href={partnerHref('products')}>مدیریت عرضه‌های من</Link></div> :
-      <div className="seller-order-grid">{data.items.map(order=><SellerOrderCard key={order.id} order={order}/>)}</div>}
+      <div className="seller-order-grid">{data.items.map(order=><SellerOrderCard key={order.id} order={order} currencyPreference={currencyPreference} rateTomanPerKarsha={rateTomanPerKarsha}/>)}</div>}
   </section>;
 }
 function DashboardOverview({ profile, overviewData }) {
@@ -394,23 +394,28 @@ function DashboardOverview({ profile, overviewData }) {
   </div>;
 }
 
-function KarshaWallet({ wallet }) {
+function KarshaWallet({ wallet, currencyPreference = 'KARSA', rateTomanPerKarsha = null }) {
   const precise = new Intl.NumberFormat('fa-IR', { maximumFractionDigits: 8 });
   const transactionLabels = {
     credit: 'افزایش کارسا', migration: 'انتقال موجودی قبلی', onboarding: 'هدیه تکمیل مدارک', debit: 'کاهش کارسا',
     purchase: 'پرداخت خرید', purchase_refund: 'بازگشت وجه خرید', sale_income: 'درآمد فروش محصول', delivery_income: 'درآمد حمل سفارش', conversion: 'تبدیل به تومان', decay: 'کاهش ماهانه',
     admin_adjustment: 'اصلاح مدیریتی', admin_debit: 'کاهش مدیریتی',
   };
-  const signed = value => (Number(value) > 0 ? '+' : '') + precise.format(Number(value || 0));
+  const isRial = currencyPreference === 'IRR';
+  const activeRate = Number(rateTomanPerKarsha ?? wallet?.rateTomanPerKarsha);
+  const displayKarsa = value => isRial && activeRate > 0
+    ? number.format(Math.ceil(Math.abs(Number(value || 0)) * activeRate * 10)) + ' ریال'
+    : precise.format(Math.abs(Number(value || 0))) + ' کارسا';
+  const signed = value => (Number(value) > 0 ? '+' : Number(value) < 0 ? '−' : '') + displayKarsa(value);
   return <div className="karsha-wallet">
     <section className="karsha-wallet-balance">
-      <div><span>موجودی قابل استفاده</span><strong>{precise.format(wallet?.balance ?? 0)} <small>کارسا</small></strong></div>
-      <div><span>معادل تومانی با نرخ ثبت‌شده</span><strong>{wallet?.equivalentToman == null ? 'نرخ تعیین نشده' : money(wallet.equivalentToman) + ' تومان'}</strong></div>
+      <div><span>موجودی قابل استفاده</span><strong>{isRial ? wallet?.equivalentRial == null ? 'نرخ تعیین نشده' : number.format(wallet.equivalentRial) + ' ریال' : precise.format(wallet?.balance ?? 0) + ' کارسا'}</strong></div>
+      <div><span>{isRial ? 'مانده داخلی کیف پول' : 'معادل ریالی با نرخ ثبت‌شده'}</span><strong>{isRial ? precise.format(wallet?.balance ?? 0) + ' کارسا' : wallet?.equivalentRial == null ? 'نرخ تعیین نشده' : number.format(wallet.equivalentRial) + ' ریال'}</strong></div>
     </section>
     <section className="karsha-wallet-stats">
-      <article><span>نرخ هر کارسا</span><strong>{wallet?.rateTomanPerKarsha == null ? 'تعیین نشده' : money(wallet.rateTomanPerKarsha) + ' تومان'}</strong></article>
-      <article><span>کاهش سالانه</span><strong>۰٫۲٪</strong></article>
-      <article><span>کاهش ماهانه مرکب</span><strong>{precise.format((wallet?.monthlyDecayRate ?? 0) * 100)}٪</strong></article>
+      <article><span>نرخ هر کارسا</span><strong>{activeRate > 0 ? number.format(Math.ceil(activeRate * 10)) + ' ریال' : 'تعیین نشده'}</strong></article>
+      <article><span>کاهش سالانه</span><strong>{isRial ? 'اعمال نمی‌شود' : '۰٫۲٪'}</strong></article>
+      <article><span>کاهش ماهانه مرکب</span><strong>{isRial ? 'اعمال نمی‌شود' : precise.format((wallet?.monthlyDecayRate ?? 0) * 100) + '٪'}</strong></article>
       <article><span>ماهگرد بعدی</span><strong>{wallet?.nextDecayAt ? dateTime.format(new Date(wallet.nextDecayAt)) : '—'}</strong></article>
     </section>
     <KarshaWalletActions />
@@ -420,7 +425,7 @@ function KarshaWallet({ wallet }) {
         <div className="karsha-lot-list">{wallet.lots.map(lot => <article key={String(lot.id)}>
           <div><strong>{lot.source === 'onboarding' ? 'هدیه تکمیل مدارک' : lot.source === 'legacy_migration' ? 'موجودی قبلی' : 'واریز کارسا'}</strong>
             <small>تاریخ واریز: {orderDateTime(lot.createdAt)}</small></div>
-          <div><b>{precise.format(lot.remainingAmount)} کارسا</b><small>از {precise.format(lot.originalAmount)} · ماهگرد بعدی: {orderDateTime(lot.nextDecayAt)}</small></div>
+          <div><b>{displayKarsa(lot.remainingAmount)}</b><small>از {displayKarsa(lot.originalAmount)} · {isRial ? 'بدون کاهش ماهانه' : 'ماهگرد بعدی: ' + orderDateTime(lot.nextDecayAt)}</small></div>
         </article>)}</div>}
     </section>
     <section className="karsha-wallet-history">
@@ -428,10 +433,10 @@ function KarshaWallet({ wallet }) {
       {!wallet?.transactions?.length ? <p className="partner-empty">تراکنشی ثبت نشده است.</p> :
         <div className="karsha-transaction-list">{wallet.transactions.map(item => <article key={String(item._id)}>
           <div><strong>{transactionLabels[item.type] || item.type}</strong><small>{item.reason || '—'} · {orderDateTime(item.createdAt)}</small></div>
-          <div className={Number(item.amount) >= 0 ? 'positive' : 'negative'}><b>{signed(item.amount)} کارسا</b><small>مانده: {precise.format(item.balanceAfter ?? 0)}</small></div>
+          <div className={Number(item.amount) >= 0 ? 'positive' : 'negative'}><b>{signed(item.amount)}</b><small>مانده: {displayKarsa(item.balanceAfter ?? 0)}</small></div>
         </article>)}</div>}
     </section>
-    <p className="karsha-wallet-note">کاهش ماهانه فقط از مانده مصرف‌نشده هر واریز و پس از ماهگرد همان واریز محاسبه می‌شود. نرخ تبدیل در زمان هر تراکنش ثبت می‌شود.</p>
+    <p className="karsha-wallet-note">{isRial ? 'در حالت ریالی، کاهش ماهانه اعمال نمی‌شود؛ مانده داخلی و سوابق دفتر کل همچنان با کارسا نگهداری می‌شوند.' : 'کاهش ماهانه فقط از مانده مصرف‌نشده هر واریز و پس از ماهگرد همان واریز محاسبه می‌شود.'} نرخ تبدیل در زمان هر تراکنش ثبت می‌شود.</p>
   </div>;
 }
 
@@ -451,7 +456,7 @@ export default function PartnerDashboard({ profile, section, result, data, dataE
           </div>
           <div className="partner-kar-balance">
             <Link href={partnerHref('wallet')}><span>مانده کارسای مشتری</span></Link>
-            <strong>{number.format(profile.karshaBalance ?? 0)} کارسا</strong>
+            <strong>{profile.currencyPreference === 'IRR' && profile.equivalentRial != null ? number.format(profile.equivalentRial) + ' ریال' : number.format(profile.karshaBalance ?? 0) + ' کارسا'}</strong>
             {profile.onboardingKarshaAwarded
               ? <small>هدیه تکمیل و تأیید مدارک به اعتبار شما افزوده شده است.</small>
               : <small>با تکمیل مدارک و تأیید اولین درخواست، ۱ کارسا هدیه دریافت می‌کنید.</small>}
@@ -482,10 +487,10 @@ export default function PartnerDashboard({ profile, section, result, data, dataE
           {section === 'activities' && <ActivitiesWorkspace profile={profile} transportItems={activitiesData?.transportItems || []} transportError={activitiesData?.transportError || ''} marketplaceError={activitiesData?.marketplaceError || ''} logisticsOffers={activitiesData?.logisticsOffers || {}} logisticsError={activitiesData?.logisticsError || ''} />}
           {section === 'inspections' && <InspectionWorkspace />}
           {section === 'profile' && children}
-          {section === 'wallet' && <KarshaWallet wallet={data} />}
-          {section === 'fulfillment' && <SellerOrders data={data} selectedStatus={selectedFulfillmentStatus} />}
+          {section === 'wallet' && <KarshaWallet wallet={data} currencyPreference={profile.currencyPreference || 'KARSA'} rateTomanPerKarsha={profile.rateTomanPerKarsha} />}
+          {section === 'fulfillment' && <SellerOrders data={data} selectedStatus={selectedFulfillmentStatus} currencyPreference={profile.currencyPreference || 'KARSA'} rateTomanPerKarsha={profile.rateTomanPerKarsha} />}
           {unavailable && <div className="partner-empty" role="alert"><p>دریافت اطلاعات انجام نشد.</p>{dataError && <p>{dataError}</p>}<Link href={partnerHref(section)}>تلاش دوباره</Link></div>}
-          {section === 'bulletin' ? <TransportBulletin items={data?.items || []} /> : data && !['wallet', 'fulfillment'].includes(section) && (section === 'orders' ? <Orders items={data.items} counts={data.counts} selectedStatus={selectedStatus || 'current'} selectedOrder={selectedOrder} orderDetail={orderDetail} /> :
+          {section === 'bulletin' ? <TransportBulletin items={data?.items || []} /> : data && !['wallet', 'fulfillment'].includes(section) && (section === 'orders' ? <Orders items={data.items} counts={data.counts} selectedStatus={selectedStatus || 'current'} selectedOrder={selectedOrder} orderDetail={orderDetail} currencyPreference={profile.currencyPreference || 'KARSA'} rateTomanPerKarsha={profile.rateTomanPerKarsha} /> :
             <WorkspaceEntries section={section} items={data.items} offerCatalogAvailable={offerCatalogAvailable}
               producerCategories={producerCategories} producerProducts={producerProducts} producerBrands={producerBrands}
               locations={locations} profile={profile} result={result} />)}
