@@ -24,8 +24,8 @@ export const readAccountMenu = cache(async token => {
     fullName: typeof profileData.fullName === 'string' ? profileData.fullName : '',
     karshaBalance: Number.isFinite(Number(profileData.karshaBalance)) ? Number(profileData.karshaBalance) : 0,
     currencyPreference: profileData.currencyPreference === 'IRR' ? 'IRR' : 'KARSA',
-    rateTomanPerKarsha: Number.isFinite(Number(profileData.rateTomanPerKarsha)) ? Number(profileData.rateTomanPerKarsha) : null,
-    equivalentRial: Number.isFinite(Number(profileData.equivalentRial)) ? Number(profileData.equivalentRial) : null,
+    rateTomanPerKarsha: profileData.rateTomanPerKarsha != null && Number.isFinite(Number(profileData.rateTomanPerKarsha)) ? Number(profileData.rateTomanPerKarsha) : null,
+    equivalentRial: profileData.equivalentRial != null && Number.isFinite(Number(profileData.equivalentRial)) ? Number(profileData.equivalentRial) : null,
     capabilities: {
       sell: profileData.capabilities?.sell === true,
       drive: profileData.capabilities?.drive === true,
