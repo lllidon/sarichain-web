@@ -788,3 +788,70 @@
 .partner-dash-sidebar nav a[aria-current] .partner-nav-count {
   background: #cfe5d7;
 }
+
+
+/* Private order diagnostics: visible only inside the signed-in member workspace */
+.partner-order-diagnostics {
+  margin: 0 0 16px;
+  overflow: hidden;
+  border: 1px solid #dce8df;
+  border-radius: 13px;
+  background: #f8fbf8;
+  color: #284536;
+}
+.partner-order-diagnostics > summary {
+  padding: 13px 16px;
+  color: #315d46;
+  font-size: .86rem;
+  font-weight: 750;
+  cursor: pointer;
+}
+.partner-order-diagnostics[open] > summary { border-bottom: 1px solid #e0e9e1; }
+.partner-order-diagnostics-body { display: grid; gap: 10px; padding: 12px; }
+.partner-order-diagnostics-body > section {
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid #e2ebe3;
+  border-radius: 10px;
+  background: #fff;
+}
+.partner-order-diagnostics-body h3 { margin: 0 0 8px; font-size: .83rem; }
+.partner-order-diagnostics-body p { margin: 5px 0; color: #5d7064; font-size: .76rem; line-height: 1.8; overflow-wrap: anywhere; }
+.partner-order-diagnostics-body small { color: #7a8a80; font-size: .7rem; }
+.partner-order-diagnostics-orders,
+.partner-order-diagnostics-attempts { display: grid; gap: 7px; margin: 0; padding: 0; list-style: none; }
+.partner-order-diagnostics-orders > li {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px 12px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #f7faf7;
+  font-size: .76rem;
+}
+.partner-order-diagnostics-orders > li strong { color: #155440; }
+.partner-order-diagnostics-orders > li span { color: #4c6857; }
+.partner-order-diagnostics-orders > li small { margin-inline-start: auto; }
+.partner-order-diagnostics-attempts > li {
+  padding: 10px;
+  border: 1px solid #e3ebe4;
+  border-radius: 9px;
+  background: #fbfdfb;
+}
+.partner-order-diagnostics-attempts > li[data-state="failed"] { border-color: #efd5d0; background: #fffaf9; }
+.partner-order-diagnostics-attempts > li > header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.partner-order-diagnostics-attempts > li > header strong { color: #155440; font-size: .8rem; }
+.partner-order-diagnostics-attempts > li > header span { color: #587261; font-size: .72rem; font-weight: 700; }
+.partner-order-diagnostics-attempts > li[data-state="failed"] > header span { color: #a13e35; }
+.partner-order-diagnostics-attempts > li > small { display: block; margin-top: 5px; }
+.partner-order-diagnostics-attempts ol { display: grid; gap: 5px; margin: 9px 0 0; padding-inline-start: 20px; }
+.partner-order-diagnostics-attempts ol li { padding-inline-start: 2px; color: #3e5948; font-size: .74rem; }
+.partner-order-diagnostics-attempts ol li > span { display: inline-block; margin-inline-end: 7px; }
+.partner-order-diagnostics-attempts ol li > small { display: inline-block; }
+.partner-order-diagnostics-error,
+.partner-order-diagnostics-attempts ol li > p { color: #a13e35 !important; }
+@media(max-width:620px) {
+  .partner-order-diagnostics-orders > li { align-items: flex-start; flex-direction: column; gap: 4px; }
+  .partner-order-diagnostics-orders > li small { margin-inline-start: 0; }
+}
