@@ -143,6 +143,15 @@ function todayTehranDate() {
 
 const vehicleLabels = { motorcycle: 'موتورسیکلت', car: 'سواری', pickup: 'وانت', van: 'ون', truckette: 'کامیونت', truck: 'کامیون' };
 
+function remainingWaitLabel(value) {
+  const minutes = Math.max(0, Math.ceil(Number(value) || 0));
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  if (hours && rest) return number.format(hours) + ' ساعت و ' + number.format(rest) + ' دقیقه';
+  if (hours) return number.format(hours) + ' ساعت';
+  return number.format(minutes) + ' دقیقه';
+}
+
 export default function TransportBulletin({ items = [], marketplaceError = '', logisticsOffers = {}, logisticsError = '' }) {
   const [active, setActive] = useState('intracity');
   const safeItems = useMemo(() => Array.isArray(items)
@@ -161,6 +170,20 @@ export default function TransportBulletin({ items = [], marketplaceError = '', l
   const marketplaceOrders = safeItems.filter(order => order.kind === 'marketplace_order');
   const consolidatedOffers = Array.isArray(logisticsOffers?.consolidatedShipments) ? logisticsOffers.consolidatedShipments : [];
   const activeConsolidated = Array.isArray(logisticsOffers?.activeConsolidatedShipments) ? logisticsOffers.activeConsolidatedShipments : [];
+  const pendingSingleOrders = Array.isArray(logisticsOffers?.pendingSingleOrders) ? logisticsOffers.pendingSingleOrders : [];
+  const diagnostics = logisticsOffers?.diagnostics && typeof logisticsOffers.diagnostics === 'object'
+    ? logisticsOffers.diagnostics : {};
+  const diagnosticMessages = [
+    Number(diagnostics.cargoIncomplete) > 0
+      ? number.format(diagnostics.cargoIncomplete) + ' سفارش به دلیل ناقص بودن اطلاعات موقعیت بارگیری، مقصد یا مشخصات بار قابل پیشنهاد نیست.'
+      : '',
+    Number(diagnostics.singleVehicleMismatch) > 0
+      ? number.format(diagnostics.singleVehicleMismatch) + ' سفارش با ظرفیت، نوع وسیله یا محدوده فعالیت شما برای حمل تکی تطبیق ندارد.'
+      : '',
+    Number(diagnostics.paymentBlocked) > 0
+      ? number.format(diagnostics.paymentBlocked) + ' سفارش هنوز شرایط پرداخت و اعتبار امانی لازم برای واگذاری حمل را ندارد.'
+      : '',
+  ].filter(Boolean);
   const availableMarketplaceOrders = marketplaceOrders.filter(order => order.status === 'ready_for_pickup');
   const assignedMarketplaceOrders = marketplaceOrders.filter(order => ['driver_assigned', 'in_transit'].includes(order.status));
   const selectedReal = realByCategory[active];
@@ -178,6 +201,13 @@ export default function TransportBulletin({ items = [], marketplaceError = '', l
     </div>}
     {logisticsError && <div className="transport-feed-warning" role="status">
       <strong>دریافت پیشنهادهای تجمیعی ناموفق بود</strong><span>{logisticsError}</span>
+    </div>}
+    {diagnostics.policyEnabled === false && <div className="transport-feed-warning" role="status">
+      <strong>موتور تخصیص حمل غیرفعال است</strong><span>تا زمان فعال‌سازی موتور لجستیک، سفارش تازه‌ای برای پذیرش پیشنهاد نمی‌شود.</span>
+    </div>}
+    {diagnosticMessages.length > 0 && <div className="transport-feed-warning" role="status">
+      <strong>وضعیت بررسی سفارش‌های آماده بارگیری</strong>
+      {diagnosticMessages.map((message, index) => <span key={index}>{message}</span>)}
     </div>}
     {activeConsolidated.length > 0 && <section className="marketplace-driver-section marketplace-driver-active-section">
       <header><div><h2>مأموریت‌های تجمیعی پذیرفته‌شده</h2><p>سفارش‌های هر محموله در ادامه به‌صورت مستقل برای ثبت بارگیری و تحویل نمایش داده می‌شوند.</p></div><b>{number.format(activeConsolidated.length)} محموله</b></header>
@@ -217,15 +247,34 @@ export default function TransportBulletin({ items = [], marketplaceError = '', l
           </article>)}</div>
         : <div className="partner-empty"><p>در حال حاضر محموله تجمیعی واجد شرایط برای وسیله نقلیه شما وجود ندارد.</p></div>}
     </section>
+    {pendingSingleOrders.length > 0 && <section className="marketplace-driver-section">
+      <header><div><h2>سفارش‌های در صف تجمیع</h2>
+        <p>این سفارش‌ها آماده بارگیری‌اند، اما تا پایان بازه بررسی مسیرهای مشترک، دکمه پذیرش تکی ندارند. اگر محموله مشترک تشکیل شود در بخش محموله‌های تجمیعی نمایش داده می‌شوند؛ در غیر این صورت پس از پایان زمان انتظار به سفارش‌های آماده پذیرش منتقل می‌شوند.</p>
+      </div><b>{number.format(pendingSingleOrders.length)} سفارش</b></header>
+      <div className="marketplace-driver-grid">
+        {pendingSingleOrders.map(order => <article className="marketplace-driver-order marketplace-driver-pending-order" key={order.orderId}>
+          <header><div><small>سفارش بازارگاه دهات</small><strong><bdi>{order.orderNumber || order.orderId}</bdi></strong></div>
+            <span className="marketplace-driver-status status-pending">در انتظار تجمیع</span></header>
+          <div className="marketplace-driver-pending-meta">
+            <span>وسیله مناسب: {vehicleLabels[order.vehicleType] || order.vehicleType || '—'}</span>
+            <span>زمان باقی‌مانده: {remainingWaitLabel(order.waitMinutesRemaining)}</span>
+          </div>
+          <small className="marketplace-driver-pending-date">
+            زمان بررسی مجدد برای پذیرش تکی: {order.availableAt && !Number.isNaN(new Date(order.availableAt).getTime())
+              ? dateTime.format(new Date(order.availableAt)) : 'پس از پایان بازه تجمیع'}
+          </small>
+        </article>)}
+      </div>
+    </section>}
     <section className="marketplace-driver-section">
-      <header><div><h2>سفارش‌های آماده پذیرش</h2><p>سفارش‌هایی که تولیدکنندگان آماده بارگیری کرده‌اند و هنوز به راننده‌ای واگذار نشده‌اند.</p></div><b>{number.format(availableMarketplaceOrders.length)} سفارش</b></header>
+      <header><div><h2>سفارش‌های آماده پذیرش</h2><p>سفارش‌هایی که تولیدکنندگان آماده بارگیری کرده‌اند و پس از بررسی لجستیکی برای وسیله شما قابل پذیرش هستند.</p></div><b>{number.format(availableMarketplaceOrders.length)} سفارش</b></header>
       {availableMarketplaceOrders.length > 0
         ? <>
             {availableMarketplaceOrders.some(order => Array.isArray(order.stops) && order.stops.length > 0) &&
               <TransportStopsMap stops={availableMarketplaceOrders.flatMap(order => order.stops || [])} routes={availableMarketplaceOrders.map(order => order.stops || [])} />}
             <div className="marketplace-driver-grid">{availableMarketplaceOrders.map(order => <MarketplaceOrderCard key={order._id} order={order} />)}</div>
           </>
-        : <div className="partner-empty"><p>در حال حاضر سفارش فروشگاهیِ آماده پذیرش با پرداخت تأییدشده و اعتبار امانی وجود ندارد.</p></div>}
+        : <div className="partner-empty"><p>در حال حاضر سفارش تکیِ واجد شرایط برای وسیله نقلیه شما وجود ندارد. سفارش‌های در صف تجمیع و دلایل عدم پیشنهاد، در همین بخش نمایش داده می‌شوند.</p></div>}
     </section>
     <section className="marketplace-driver-section marketplace-driver-active-section">
       <header><div><h2>فعالیت‌های در دست اجرا</h2><p>سفارش‌هایی که به شما واگذار شده‌اند؛ زمان بارگیری، دریافت کالا و تحویل به مشتری را از همین بخش پیگیری کنید.</p></div><b>{number.format(assignedMarketplaceOrders.length)} فعالیت</b></header>
