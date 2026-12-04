@@ -19,7 +19,7 @@ function previewDepositConversion(value, unit, rateValue) {
     if (toman <= 0n) return null;
     const atoms = (toman * KARSA_SCALE * RATE_SCALE) / rateMinor;
     if (atoms <= 0n) return null;
-    return { amountToman: Number(toman), amountKarsa: Number(atoms) / Number(KARSA_SCALE) };
+    return { amountToman: Number(toman), amountRial: Number(toman) * 10, amountKarsa: Number(atoms) / Number(KARSA_SCALE) };
   }
   if (!/^[0-9]+(?:[.][0-9]{1,8})?$/.test(value)) return null;
   const [whole, fraction = ''] = value.split('.');
@@ -28,7 +28,7 @@ function previewDepositConversion(value, unit, rateValue) {
   const denominator = KARSA_SCALE * RATE_SCALE;
   const toman = (atoms * rateMinor + denominator / 2n) / denominator;
   if (toman <= 0n) return null;
-  return { amountToman: Number(toman), amountKarsa: Number(atoms) / Number(KARSA_SCALE) };
+  return { amountToman: Number(toman), amountRial: Number(toman) * 10, amountKarsa: Number(atoms) / Number(KARSA_SCALE) };
 }
 const labels = {
   pending: 'در انتظار بررسی', paid: 'پرداخت شده', approved: 'تأیید شده',
@@ -91,6 +91,7 @@ export default function KarshaWalletActions() {
   const enteredAmount = amount.trim() === '' ? NaN : Number(amount);
   const rate = Number(summary?.rateTomanPerKarsha || 0);
   const depositPreview = previewDepositConversion(amount, amountUnit, rate);
+  const isRial = summary?.currencyPreference === 'IRR';
 
   async function deposit(event) {
     event.preventDefault();
@@ -125,7 +126,7 @@ export default function KarshaWalletActions() {
         window.location.assign(data.paymentUrl);
         return;
       }
-      setNotice('درخواست انتقال بانکی ثبت شد. مبلغ تومانی و معادل کارسای آن با نرخ ثبت‌شده در زمان درخواست محاسبه و پس از بررسی به کیف پول افزوده می‌شود.');
+      setNotice('درخواست انتقال بانکی ثبت شد. مبلغ درگاه به ریال و معادل کارسای آن با نرخ ثبت‌شده در زمان درخواست محاسبه می‌شود.');
       setRevision(value => value + 1);
     } catch (e) {
       setError(e.message);
@@ -162,7 +163,7 @@ export default function KarshaWalletActions() {
         <form className="karsha-financial-card" onSubmit={deposit}>
           <header>
             <span className="karsha-financial-icon">＋</span>
-            <div><h3>شارژ کیف پول</h3><p>شارژ بر اساس تومان یا کارسا</p></div>
+            <div><h3>شارژ کیف پول</h3><p>پرداخت درگاه و مبلغ واریز همواره به ریال نمایش داده می‌شود.</p></div>
           </header>
 
           <label>
@@ -189,7 +190,7 @@ export default function KarshaWalletActions() {
           {depositPreview && (
             <div className="karsha-deposit-preview" aria-live="polite">
               <span>معادل بر اساس نرخ فعلی</span>
-              <strong>{fmt.format(depositPreview.amountToman)} تومان</strong>
+              <strong>{fmt.format(depositPreview.amountRial ?? depositPreview.amountToman * 10)} ریال</strong>
               <small>{precise.format(depositPreview.amountKarsa)} کارسا</small>
               <small>نرخ نهایی و مبلغ قابل پرداخت هنگام ثبت درخواست در سرور محاسبه و ثابت می‌شود.</small>
             </div>
@@ -213,7 +214,7 @@ export default function KarshaWalletActions() {
                     {instructions.cardNumber && <span>شماره کارت: <bdi>{instructions.cardNumber}</bdi></span>}
                     {instructions.iban && <span>شبا: <bdi>{instructions.iban}</bdi></span>}
                     {instructions.accountNumber && <span>شماره حساب: <bdi>{instructions.accountNumber}</bdi></span>}
-                    {depositPreview && <span>مبلغ قابل واریز: <b>{fmt.format(depositPreview.amountToman)} تومان</b></span>}
+                    {depositPreview && <span>مبلغ قابل واریز: <b>{fmt.format(depositPreview.amountRial ?? depositPreview.amountToman * 10)} ریال</b></span>}
                   </>
                 ) : <span>اطلاعات حساب مقصد هنوز توسط مدیریت مالی پیکربندی نشده است.</span>}
               </div>
@@ -237,7 +238,7 @@ export default function KarshaWalletActions() {
           <label>شماره شبا<input dir="ltr" value={iban} onChange={event => setIban(event.target.value.toUpperCase())} maxLength={26} required placeholder="IR000000000000000000000000" /></label>
           <label>نام صاحب حساب<input value={holder} onChange={event => setHolder(event.target.value)} maxLength={120} required /></label>
           <button className="partner-primary" disabled={Boolean(busy)}>{busy === 'withdrawal' ? 'در حال ثبت…' : 'ثبت درخواست نقد کردن'}</button>
-          <small className="karsha-financial-hint">مبلغ با نرخ لحظه درخواست محاسبه و کارسا تا تعیین تکلیف رزرو می‌شود.</small>
+          <small className="karsha-financial-hint">مبلغ با نرخ لحظه درخواست محاسبه و کارسا تا تعیین تکلیف رزرو می‌شود.{isRial && rate > 0 && amountKarsa ? ' معادل ریالی: ' + fmt.format(Math.ceil(Number(amountKarsa) * rate * 10)) + ' ریال.' : ''}</small>
         </form>
       </div>
 
@@ -246,9 +247,9 @@ export default function KarshaWalletActions() {
 
       {summary && (
         <div className="karsha-financial-balance-note">
-          <span>موجودی آزاد: <strong>{precise.format(summary.availableKarsa)} کارسا</strong></span>
-          <span>رزروشده: <strong>{precise.format(summary.reservedKarsa)} کارسا</strong></span>
-          {summary.rateTomanPerKarsha != null && <span>نرخ: <strong>{fmt.format(summary.rateTomanPerKarsha)} تومان</strong></span>}
+          <span>موجودی آزاد: <strong>{isRial && summary.equivalentRial != null ? fmt.format(summary.equivalentRial) + ' ریال' : precise.format(summary.availableKarsa) + ' کارسا'}</strong></span>
+          <span>رزروشده: <strong>{isRial && rate > 0 ? fmt.format(Math.ceil(summary.reservedKarsa * rate * 10)) + ' ریال' : precise.format(summary.reservedKarsa) + ' کارسا'}</strong></span>
+          {summary.rateTomanPerKarsha != null && <span>نرخ: <strong>{fmt.format(Math.ceil(summary.rateTomanPerKarsha * 10))} ریال / کارسا</strong></span>}
         </div>
       )}
 
@@ -258,7 +259,7 @@ export default function KarshaWalletActions() {
           {!deposits.length ? <p>درخواستی ثبت نشده است.</p> : deposits.map(item => (
             <article key={item._id}>
               <div>
-                <strong>{fmt.format(item.amountToman)} تومان</strong>
+                <strong>{fmt.format(Number(item.amountToman || 0) * 10)} ریال</strong>
                 <small>{precise.format(item.amountKarsa)} کارسا · {item.method === 'test_gateway' ? 'درگاه آزمایشی' : 'انتقال بانکی'} · {new Date(item.createdAt).toLocaleDateString('fa-IR')}</small>
               </div>
               <b>{labels[item.status] || item.status}</b>
@@ -270,8 +271,8 @@ export default function KarshaWalletActions() {
           {!withdrawals.length ? <p>درخواستی ثبت نشده است.</p> : withdrawals.map(item => (
             <article key={item._id}>
               <div>
-                <strong>{precise.format(item.amountKarsa)} کارسا</strong>
-                <small>{fmt.format(item.amountToman)} تومان · {new Date(item.createdAt).toLocaleDateString('fa-IR')}</small>
+                <strong>{isRial ? fmt.format(Number(item.amountToman || 0) * 10) + ' ریال' : precise.format(item.amountKarsa) + ' کارسا'}</strong>
+                <small>{precise.format(item.amountKarsa)} کارسا · {fmt.format(Number(item.amountToman || 0) * 10)} ریال · {new Date(item.createdAt).toLocaleDateString('fa-IR')}</small>
               </div>
               <b>{labels[item.status] || item.status}</b>
             </article>
