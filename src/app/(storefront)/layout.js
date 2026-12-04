@@ -28,7 +28,7 @@ export default async function StorefrontLayout({ children }) {
   return (
     <AccountCartProvider initial={accountCart}>
       <AccountWeeklyBasketProvider initial={weeklyBasket}>
-      <CatalogProvider value={{ ...catalog, initialCart }}>
+      <CatalogProvider value={{ ...catalog, initialCart, currencyPreference: accountMenu?.profile?.currencyPreference || 'KARSA', rateTomanPerKarsha: accountMenu?.profile?.rateTomanPerKarsha ?? null }}>
         <Navbar session={session} profile={accountMenu?.profile} wallet={accountMenu?.wallet} productImages={productImages} />
         <main>{children}</main>
         <BottomNavbar session={session} profile={accountMenu?.profile} wallet={accountMenu?.wallet} />
