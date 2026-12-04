@@ -9,6 +9,7 @@ import ProductPurchase from './ProductPurchase';
 import ProductWeeklyToggle from './ProductWeeklyToggle';
 import { cheapestVariant, productImage, productPackages, withOffer } from './catalog';
 import { formatPrice } from './price';
+import { useCatalog } from './CatalogProvider';
 import ProductSellers from './ProductSellers';
 import ProductSpecifications from './ProductSpecifications';
 import { withExampleMetrics } from './sellerPreview';
@@ -115,6 +116,7 @@ function ProductGallery({ product, weeklyProductId, weeklyProductIds, showTab })
 }
 
 function PurchaseCard({ seller, product, selected, delivery, initialUnit }) {
+  const { currencyPreference = 'KARSA', rateTomanPerKarsha = null } = useCatalog();
   return <aside className="market-purchase product-buy-card" id="product-buy-card" aria-label="خرید محصول">
     <div className="product-buy-title"><h2>خرید محصول</h2></div>
     {seller && <>
@@ -136,7 +138,7 @@ function PurchaseCard({ seller, product, selected, delivery, initialUnit }) {
       <ProductPurchase key={selected.id + ':' + (seller?.id ?? '')} product={selected} className="product-purchase" chooseUnit initialUnit={initialUnit} />
       <details className="product-price-history">
         <summary>سابقهٔ قیمت ۳۰ روزه <span className="product-example">نمونه</span></summary>
-        <p>بازهٔ نمونه {formatPrice({ min: 3, max: 4.5 })}</p>
+        <p>بازهٔ نمونه {formatPrice({ min: 3, max: 4.5 }, currencyPreference, rateTomanPerKarsha)}</p>
       </details>
     </div>
     <div className="product-quality-promise"><FontAwesomeIcon icon={faShieldHalved} />
@@ -146,7 +148,7 @@ function PurchaseCard({ seller, product, selected, delivery, initialUnit }) {
       <summary><FontAwesomeIcon icon={faTruck} /> روش‌ها و هزینه‌های ارسال</summary>
       {delivery.length ? <ul>{delivery.map(method => <li key={method.id}>
         <div><strong>{method.label}</strong><small>زودترین تحویل {displayDate(method.windows[0].deliveryDate)}</small></div>
-        <b>{formatPrice({ min: method.fee, max: method.fee })}</b>
+        <b>{formatPrice({ min: method.fee, max: method.fee }, currencyPreference, rateTomanPerKarsha)}</b>
       </li>)}</ul> : <p>ارسال سریع یا اقتصادی <span className="product-example">نمونه</span></p>}
       <small>انتخاب روز ارسال در سبد خرید</small>
     </details>
