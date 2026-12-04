@@ -287,7 +287,7 @@ function SellerOrderCard({ order, currencyPreference = 'KARSA', rateTomanPerKars
     <ul className="seller-order-lines">{(order.items || []).map(line => <li key={line.id}>
       <span>{line.name}</span><strong>{number.format(line.quantity)} {line.unitName || line.unit || 'واحد'}</strong>
     </li>)}</ul>
-    <div className="seller-order-foot"><span>{number.format(order.itemCount)} قلم کالا</span><strong>{money(order.total)} کارسا</strong></div>
+    <div className="seller-order-foot"><span>{number.format(order.itemCount)} قلم کالا</span><strong>{money(order.total, currencyPreference, rateTomanPerKarsha)}</strong></div>
     {order.delivery?.dispatchDate && <p className="seller-order-delivery">زمان ارسال: {order.delivery.dispatchDate}{order.delivery.slot ? ' · ' + order.delivery.slot : ''}</p>}
     {step && <form action={updateSellerOrderStatus} className="seller-order-action">
       <input type="hidden" name="orderId" value={order.id}/>
@@ -388,7 +388,7 @@ function DashboardOverview({ profile, overviewData }) {
       </section>
     </div>
     <section className="partner-overview-latest"><header><h3>سفارش‌های نیازمند پیگیری</h3><Link href={partnerHref('fulfillment')}>مشاهده همه سفارش‌ها ←</Link></header>
-      {orders.items?.length ? <div className="seller-order-grid">{orders.items.slice(0,2).map(order=><SellerOrderCard key={order.id} order={order}/>)}</div> :
+      {orders.items?.length ? <div className="seller-order-grid">{orders.items.slice(0,2).map(order=><SellerOrderCard key={order.id} order={order} currencyPreference={profile.currencyPreference || 'KARSA'} rateTomanPerKarsha={profile.rateTomanPerKarsha}/>)}</div> :
         <div className="partner-task-empty"><p>سفارشی برای عرضه‌های شما ثبت نشده است.</p><Link href={partnerHref('products')}>مدیریت عرضه‌ها</Link></div>}
     </section>
   </div>;
