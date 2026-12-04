@@ -138,8 +138,12 @@ function CargoMetrics({ cargo }) {
   return <div className="logistics-metrics-grid">
     <div><small>وزن واقعی</small><strong>{number.format(cargo.weightKg || 0)} کیلوگرم</strong></div>
     <div><small>حجم بار</small><strong>{precise.format(cargo.volumeM3 || 0)} مترمکعب</strong></div>
-    <div><small>وزن قابل محاسبه</small><strong>{number.format(cargo.billableWeightKg || 0)} کیلوگرم</strong></div>
+    <div><small>وزن مبنای ظرفیت</small><strong>{number.format(cargo.billableWeightKg || 0)} کیلوگرم</strong></div>
     <div><small>تعداد توقف</small><strong>{number.format((cargo.pickupCount || 0) + (cargo.destinationCount || 0))}</strong></div>
+    {(cargo.weightEstimated || cargo.volumeEstimated) && <p className="logistics-estimate-warning">
+      {cargo.weightEstimated && cargo.volumeEstimated ? 'وزن و حجم برآوردی است' : cargo.weightEstimated ? 'وزن برآوردی است' : 'حجم برآوردی است'}
+      ؛ مشخصات فیزیکی محصول باید تکمیل شود.
+    </p>}
   </div>;
 }
 
@@ -269,6 +273,7 @@ function LogisticsOrderRow({ order, onSelect }) {
     <span className="logistics-order-load">
       <b>{number.format(cargo.weightKg || 0)} کیلوگرم</b>
       <small>{precise.format(cargo.volumeM3 || 0)} مترمکعب</small>
+      {(cargo.weightEstimated || cargo.volumeEstimated) && <small className="logistics-estimate-inline">برآوردی</small>}
     </span>
     <span className="logistics-order-vehicle">
       <b>{vehicleLabels[fit?.vehicleType] || fit?.vehicleType || 'در حال بررسی'}</b>
