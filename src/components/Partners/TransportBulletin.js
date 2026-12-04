@@ -237,7 +237,7 @@ function ShipmentDetailsDialog({ shipment, active = false, onClose }) {
   </div>;
 }
 
-export default function TransportBulletin({ items = [], marketplaceError = '', logisticsOffers = {}, logisticsError = '' }) {
+export default function TransportBulletin({ items = [], marketplaceError = '', logisticsOffers = {}, logisticsError = '', showMarketplaceLogistics = false }) {
   const [active, setActive] = useState('intracity');
   const [selectedShipment, setSelectedShipment] = useState(null);
   const safeItems = useMemo(() => Array.isArray(items)
@@ -285,20 +285,20 @@ export default function TransportBulletin({ items = [], marketplaceError = '', l
         <p>مبدأها و مقصدهای چندگانه را روی نقشه ببینید و بار مناسب مسیر خود را انتخاب کنید. مسافت‌ها تخمینی و مستقیم‌اند، نه مسافت جاده‌ای.</p></div>
       <Link href={partnerHref('profile')}>تنظیم فعالیت حمل‌ونقل</Link>
     </header>
-    {marketplaceError && <div className="transport-feed-warning" role="status">
+    {showMarketplaceLogistics && marketplaceError && <div className="transport-feed-warning" role="status">
       <strong>دریافت سفارش‌های فروشگاهی ناموفق بود</strong><span>{marketplaceError}</span>
     </div>}
-    {logisticsError && <div className="transport-feed-warning" role="status">
+    {showMarketplaceLogistics && logisticsError && <div className="transport-feed-warning" role="status">
       <strong>دریافت پیشنهادهای تجمیعی ناموفق بود</strong><span>{logisticsError}</span>
     </div>}
-    {diagnostics.policyEnabled === false && <div className="transport-feed-warning" role="status">
+    {showMarketplaceLogistics && diagnostics.policyEnabled === false && <div className="transport-feed-warning" role="status">
       <strong>موتور تخصیص حمل غیرفعال است</strong><span>تا زمان فعال‌سازی موتور لجستیک، سفارش تازه‌ای برای پذیرش پیشنهاد نمی‌شود.</span>
     </div>}
-    {diagnosticMessages.length > 0 && <div className="transport-feed-warning" role="status">
+    {showMarketplaceLogistics && diagnosticMessages.length > 0 && <div className="transport-feed-warning" role="status">
       <strong>وضعیت بررسی سفارش‌های آماده بارگیری</strong>
       {diagnosticMessages.map((message, index) => <span key={index}>{message}</span>)}
     </div>}
-    {activeConsolidated.length > 0 && <section className="marketplace-driver-section marketplace-driver-active-section">
+    {showMarketplaceLogistics && activeConsolidated.length > 0 && <section className="marketplace-driver-section marketplace-driver-active-section">
       <header><div><h2>مأموریت‌های تجمیعی پذیرفته‌شده</h2><p>برای مشاهده مسیرها، سفارش‌ها و زمان بارگیری، ردیف هر مأموریت را انتخاب کنید.</p></div><b>{number.format(activeConsolidated.length)} محموله</b></header>
       <div className="marketplace-shipment-list">{activeConsolidated.map(shipment => <button type="button" className="marketplace-shipment-row"
         key={shipment.id} onClick={() => setSelectedShipment({ shipment, active: true })}
@@ -314,7 +314,7 @@ export default function TransportBulletin({ items = [], marketplaceError = '', l
         <span className="marketplace-shipment-row-status status-active">در حال اجرا</span>
       </button>)}</div>
     </section>}
-    <section className="marketplace-driver-section">
+    {showMarketplaceLogistics && <section className="marketplace-driver-section">
       <header><div><h2>محموله‌های تجمیعی پیشنهادی</h2><p>مبدأ و مقصد را در یک نگاه ببینید؛ برای مشاهده جزئیات و پذیرش، محموله را انتخاب کنید.</p></div><b>{number.format(consolidatedOffers.length)} محموله</b></header>
       {consolidatedOffers.length > 0
         ? <div className="marketplace-shipment-list">{consolidatedOffers.map(shipment => <button type="button" className="marketplace-shipment-row"
@@ -331,8 +331,8 @@ export default function TransportBulletin({ items = [], marketplaceError = '', l
             <span className="marketplace-shipment-row-status">آماده پذیرش</span>
           </button>)}</div>
         : <div className="partner-empty"><p>در حال حاضر محموله تجمیعی واجد شرایط برای وسیله نقلیه شما وجود ندارد.</p></div>}
-    </section>
-    {pendingSingleOrders.length > 0 && <section className="marketplace-driver-section">
+    </section>}
+    {showMarketplaceLogistics && pendingSingleOrders.length > 0 && <section className="marketplace-driver-section">
       <header><div><h2>سفارش‌های در صف تجمیع</h2>
         <p>این سفارش‌ها آماده بارگیری‌اند، اما تا پایان بازه بررسی مسیرهای مشترک، دکمه پذیرش تکی ندارند. اگر محموله مشترک تشکیل شود در بخش محموله‌های تجمیعی نمایش داده می‌شوند؛ در غیر این صورت پس از پایان زمان انتظار به سفارش‌های آماده پذیرش منتقل می‌شوند.</p>
       </div><b>{number.format(pendingSingleOrders.length)} سفارش</b></header>
@@ -351,7 +351,7 @@ export default function TransportBulletin({ items = [], marketplaceError = '', l
         </article>)}
       </div>
     </section>}
-    <section className="marketplace-driver-section">
+    {showMarketplaceLogistics && <section className="marketplace-driver-section">
       <header><div><h2>سفارش‌های آماده پذیرش</h2><p>سفارش‌هایی که تولیدکنندگان آماده بارگیری کرده‌اند و پس از بررسی لجستیکی برای وسیله شما قابل پذیرش هستند.</p></div><b>{number.format(availableMarketplaceOrders.length)} سفارش</b></header>
       {availableMarketplaceOrders.length > 0
         ? <>
@@ -360,8 +360,8 @@ export default function TransportBulletin({ items = [], marketplaceError = '', l
             <div className="marketplace-driver-grid">{availableMarketplaceOrders.map(order => <MarketplaceOrderCard key={order._id} order={order} />)}</div>
           </>
         : <div className="partner-empty"><p>در حال حاضر سفارش تکیِ واجد شرایط برای وسیله نقلیه شما وجود ندارد. سفارش‌های در صف تجمیع و دلایل عدم پیشنهاد، در همین بخش نمایش داده می‌شوند.</p></div>}
-    </section>
-    <section className="marketplace-driver-section marketplace-driver-active-section">
+    </section>}
+    {showMarketplaceLogistics && <section className="marketplace-driver-section marketplace-driver-active-section">
       <header><div><h2>فعالیت‌های در دست اجرا</h2><p>سفارش‌هایی که به شما واگذار شده‌اند؛ زمان بارگیری، دریافت کالا و تحویل به مشتری را از همین بخش پیگیری کنید.</p></div><b>{number.format(assignedMarketplaceOrders.length)} فعالیت</b></header>
       {assignedMarketplaceOrders.length > 0
         ? <>
@@ -370,7 +370,7 @@ export default function TransportBulletin({ items = [], marketplaceError = '', l
             <div className="marketplace-driver-grid">{assignedMarketplaceOrders.map(order => <MarketplaceOrderCard key={order._id} order={order} />)}</div>
           </>
         : <div className="partner-empty"><p>هنوز سفارشی به شما واگذار نشده است. پس از پذیرش سفارش، آن را در همین قسمت مشاهده می‌کنید.</p></div>}
-    </section>
+    </section>}
     <nav className="transport-route-tabs" aria-label="دسته‌بندی مسیرها">
       {tabs.map(tab => <button key={tab.id} type="button" className={active === tab.id ? 'active' : ''} aria-pressed={active === tab.id} onClick={() => setActive(tab.id)}>
         {tab.label}<span>{number.format(realByCategory[tab.id].length)}</span>
@@ -384,7 +384,7 @@ export default function TransportBulletin({ items = [], marketplaceError = '', l
     {visible.length > 0
       ? <div className="transport-bulletin-cards">{visible.map(order => <OrderCard key={String(order._id)} order={order} />)}</div>
       : <div className="partner-empty"><p>در این دسته‌بندی در حال حاضر مأموریت حمل واقعی برای شما ثبت نشده است.</p><Link href={partnerHref('profile')}>بررسی محدوده و مشخصات حمل‌ونقل</Link></div>}
-    {selectedShipment && <ShipmentDetailsDialog shipment={selectedShipment.shipment}
+    {showMarketplaceLogistics && selectedShipment && <ShipmentDetailsDialog shipment={selectedShipment.shipment}
       active={selectedShipment.active} onClose={() => setSelectedShipment(null)} />}
   </div>;
 }
