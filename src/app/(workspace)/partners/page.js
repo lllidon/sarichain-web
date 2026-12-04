@@ -10,13 +10,14 @@ import { readCatalog } from '../../../components/Products/catalog-data';
 export const metadata = { title: 'فروشندگان و همکاران ساری‌چین', robots: { index: false, follow: true } };
 
 export default async function PartnersPage({ searchParams }) {
-  const { login, returnTo, section: selected, page: requestedPage, result: feedback, status: selectedStatus, fulfillmentStatus: requestedFulfillmentStatus, order: selectedOrder } = await searchParams;
+  const { login, returnTo, section: selected, page: requestedPage, result: feedback, status: selectedStatus, fulfillmentStatus: requestedFulfillmentStatus, order: selectedOrder, traceOrderNumber: requestedTraceOrderNumber } = await searchParams;
   const returnToCart = returnTo === 'cart';
   const section = typeof selected === 'string' && Object.hasOwn(sections, selected) ? selected : 'overview';
   const page = typeof requestedPage === 'string' && /^[1-9]\d{0,3}$/.test(requestedPage) ? Number(requestedPage) : 1;
   const status = ['current', 'completed', 'returned', 'cancelled'].includes(selectedStatus) ? selectedStatus : 'current';
   const fulfillmentStatus = ['active', 'completed'].includes(requestedFulfillmentStatus) ? requestedFulfillmentStatus : 'active';
   const orderId = typeof selectedOrder === 'string' && /^[a-f0-9]{64}$/.test(selectedOrder) ? selectedOrder : '';
+  const traceOrderNumber = typeof requestedTraceOrderNumber === 'string' && /^[a-zA-Z0-9-]{1,80}$/.test(requestedTraceOrderNumber.trim()) ? requestedTraceOrderNumber.trim() : '';
   if (typeof login === 'string' && Object.hasOwn(loginMessages, login)) {
     return <PartnerProfile returnToCart={returnToCart} initialMessage={loginMessages[login]} />;
   }
@@ -38,7 +39,7 @@ export default async function PartnersPage({ searchParams }) {
   if (section === 'bulletin') redirect('/partners?section=activities');
 
   let data;
-  let orderDiagnostics = null;
+  let sellerOrderDiagnostics = null;
   let dataError = '';
   let overviewData = null;
   let activitiesData = { transportItems: [], transportError: '', marketplaceError: '', logisticsOffers: { singleOrders: [], consolidatedShipments: [], activeConsolidatedShipments: [] }, logisticsError: '' };
@@ -80,12 +81,17 @@ export default async function PartnersPage({ searchParams }) {
           ? problem.message
           : `دریافت اطلاعات از سرور ناموفق بود (HTTP ${result.status}).`;
       }
-      if (section === 'orders') {
+      if (section === 'fulfillment') {
         try {
-          const traceResult = await partnerBackend('/web/orders/diagnostics', { token, signal: AbortSignal.timeout(6000) });
-          if (traceResult.ok) orderDiagnostics = await traceResult.json();
+          const traceQuery = new URLSearchParams();
+          if (traceOrderNumber) traceQuery.set('orderNumber', traceOrderNumber);
+          const traceResult = await partnerBackend('/web/workspace/seller-orders/diagnostics', {
+            token, query: traceQuery.toString(), signal: AbortSignal.timeout(6000),
+          });
+          if (traceResult.ok) sellerOrderDiagnostics = await traceResult.json();
+          else console.error('[partners] Seller order diagnostics returned HTTP', traceResult.status);
         } catch (traceError) {
-          console.error('[partners] Failed to load order diagnostics:', traceError);
+          console.error('[partners] Failed to load seller order diagnostics:', traceError);
         }
       }
     } catch (failure) {
@@ -193,7 +199,7 @@ export default async function PartnersPage({ searchParams }) {
   };
 
   return <PartnerDashboard profile={profile} section={section} data={data} dataError={dataError} page={page} result={feedback}
-    selectedStatus={status} selectedFulfillmentStatus={fulfillmentStatus} selectedOrder={orderId} orderDetail={orderDetail} orderDiagnostics={orderDiagnostics} offerCatalogAvailable={Boolean(offerCatalog && !offerCatalog.unavailable)} producerCategories={producerCategories}
+    selectedStatus={status} selectedFulfillmentStatus={fulfillmentStatus} selectedOrder={orderId} orderDetail={orderDetail} sellerOrderDiagnostics={sellerOrderDiagnostics} traceOrderNumber={traceOrderNumber} offerCatalogAvailable={Boolean(offerCatalog && !offerCatalog.unavailable)} producerCategories={producerCategories}
     producerProducts={producerProducts} producerBrands={producerBrands} locations={await locations} overviewData={overviewData} activitiesData={activitiesData} sidebarCounts={sidebarCounts} unavailable={isList && !data}>
     {section === 'profile' && <PartnerProfileEditor initialProfile={profile} categories={upgradeCategories} />}
   </PartnerDashboard>;
