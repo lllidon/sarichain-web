@@ -3,15 +3,15 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faMagnifyingGlass, faBars, faXmark } from '@fortawesome/free-solid-svg-icons';
+import { faMagnifyingGlass } from '@fortawesome/free-solid-svg-icons';
 import './Navbar.css';
 import SearchModal from './modals/SearchModal';
 import ProductMegaMenu from './Products/ProductMegaMenu';
 import SolutionsMegaMenu from './SolutionsMegaMenu';
 import NavQuickActions from './NavQuickActions';
+import MobileSiteMenu from './MobileSiteMenu';
 
 const Navbar = ({ session, profile = null, wallet = null, productImages = {} }) => {
-  const [isOpen, setIsOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
 
@@ -35,22 +35,16 @@ const Navbar = ({ session, profile = null, wallet = null, productImages = {} }) 
           </a>
         </div>
 
-        {/* Mobile Menu Button */}
-        <button type="button" className="menu-icon nav-mobile-toggle"
-          aria-label={isOpen ? 'بستن منو' : 'باز کردن منو'}
-          aria-expanded={isOpen}
-          onClick={() => setIsOpen(value => !value)}>
-          <FontAwesomeIcon icon={isOpen ? faXmark : faBars} />
-        </button>
+        <MobileSiteMenu className="nav-mobile-menu" label="" />
 
         {/* Navigation Menu */}
-        <ul className={`nav-menu ${isOpen ? 'active' : ''}`}>
+        <ul className="nav-menu">
           <ProductMegaMenu />
           <SolutionsMegaMenu />
-          
-          <li className="nav-item">
-            <Link href="/support" className="nav-link">پشتیبانی</Link>
-          </li>
+          <li className="nav-item"><Link href="/categories" className="nav-link">بازار محصولات</Link></li>
+          <li className="nav-item"><Link href="/suppliers" className="nav-link">تولیدکنندگان</Link></li>
+          <li className="nav-item"><Link href="/pilot" className="nav-link">راهنما و آموزش</Link></li>
+          <li className="nav-item"><Link href="/support" className="nav-link">پشتیبانی</Link></li>
         </ul>
 
                   {/* Right side buttons */}
