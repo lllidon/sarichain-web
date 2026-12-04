@@ -5,8 +5,7 @@ import Link from 'next/link';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faArrowLeft, faBoxesStacked, faBox, faClock, faGaugeHigh,
-  faLightbulb, faMapMarkerAlt, faRoute, faSnowflake, faTruckFast,
-  faWeightHanging, faXmark,
+  faLightbulb, faRoute, faSnowflake, faTruckFast, faXmark,
 } from '@fortawesome/free-solid-svg-icons';
 import {
   acceptMarketplaceOrder, acceptLogisticsShipment,
@@ -316,10 +315,6 @@ export default function LogisticsWorkspace({
   const singleById = useMemo(() => new Map(
     (logisticsOffers.singleOrders || []).map(order => [String(order.orderId), order]),
   ), [logisticsOffers.singleOrders]);
-  const pendingById = useMemo(() => new Map(
-    (logisticsOffers.pendingSingleOrders || []).map(order => [String(order.orderId), order]),
-  ), [logisticsOffers.pendingSingleOrders]);
-
   const orderRows = useMemo(() => {
     const byId = new Map();
     for (const order of marketplaceItems) {
