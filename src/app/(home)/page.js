@@ -17,8 +17,7 @@ import { formatPrice } from '../../components/Products/price';
 import { partnerBackend, partnerSessionCookie } from '../../lib/partnerBackend';
 import './home.css';
 import '../../components/Navbar.css';
-import ProductMegaMenu from '../../components/Products/ProductMegaMenu';
-import SolutionsMegaMenu from '../../components/SolutionsMegaMenu';
+import MobileSiteMenu from '../../components/MobileSiteMenu';
 import { CatalogProvider } from '../../components/Products/CatalogProvider';
 import { AccountCartProvider } from '../../components/modals/AccountCartProvider';
 import NavQuickActions from '../../components/NavQuickActions';
@@ -51,16 +50,18 @@ function HomeHeader({ catalogData, initialCart, accountCart, accountMenu, produc
               <button type="submit">جستجو</button>
             </form>
             <div className="market-home-actions">
+              <MobileSiteMenu className="market-home-menu-trigger" label="" />
               <NavQuickActions session={Boolean(profile || accountCart)} profile={profile} wallet={accountMenu?.wallet} productImages={productImages} />
             </div>
           </div>
           <nav aria-label="منوی اصلی" className="market-home-nav">
             <ul className="nav-menu">
-              <ProductMegaMenu />
-              <SolutionsMegaMenu />
+              <li className="nav-item"><Link href="/categories" className="nav-link">محصولات</Link></li>
+              <li className="nav-item"><Link href="/pilot" className="nav-link">راهکارها</Link></li>
               <li className="nav-item"><Link href="/categories" className="nav-link">بازار محصولات</Link></li>
               <li className="nav-item"><Link href="/suppliers" className="nav-link">تولیدکنندگان</Link></li>
               <li className="nav-item"><Link href="/pilot" className="nav-link">راهنما و آموزش</Link></li>
+              <li className="nav-item"><Link href="/support" className="nav-link">پشتیبانی</Link></li>
             </ul>
           </nav>
         </div>
