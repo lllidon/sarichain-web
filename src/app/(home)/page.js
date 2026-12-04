@@ -18,6 +18,8 @@ import { partnerBackend, partnerSessionCookie } from '../../lib/partnerBackend';
 import './home.css';
 import '../../components/Navbar.css';
 import MobileSiteMenu from '../../components/MobileSiteMenu';
+import ProductMegaMenu from '../../components/Products/ProductMegaMenu';
+import SolutionsMegaMenu from '../../components/SolutionsMegaMenu';
 import { CatalogProvider } from '../../components/Products/CatalogProvider';
 import { AccountCartProvider } from '../../components/modals/AccountCartProvider';
 import NavQuickActions from '../../components/NavQuickActions';
@@ -56,8 +58,8 @@ function HomeHeader({ catalogData, initialCart, accountCart, accountMenu, produc
           </div>
           <nav aria-label="منوی اصلی" className="market-home-nav">
             <ul className="nav-menu">
-              <li className="nav-item"><Link href="/categories" className="nav-link">محصولات</Link></li>
-              <li className="nav-item"><Link href="/pilot" className="nav-link">راهکارها</Link></li>
+              <ProductMegaMenu />
+              <SolutionsMegaMenu />
               <li className="nav-item"><Link href="/categories" className="nav-link">بازار محصولات</Link></li>
               <li className="nav-item"><Link href="/suppliers" className="nav-link">تولیدکنندگان</Link></li>
               <li className="nav-item"><Link href="/pilot" className="nav-link">راهنما و آموزش</Link></li>
