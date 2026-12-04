@@ -365,7 +365,7 @@ export default function LogisticsWorkspace({
   );
   const pendingCount = orderRows.filter(order => order.status === 'waiting_for_aggregation').length;
   const readyCount = orderRows.filter(order => order.status === 'ready_for_pickup').length;
-  const activeCount = activeSingleOrders.length + activeShipments.length;
+  const activeCount = activeSingleOrders.length + activeShipments.length + unlinkedConsolidatedOrders.length;
 
   if (!profile.capabilities?.drive) {
     return <div className="logistics-workspace">
