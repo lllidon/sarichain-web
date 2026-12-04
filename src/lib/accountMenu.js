@@ -23,6 +23,9 @@ export const readAccountMenu = cache(async token => {
   const profile = profileData ? {
     fullName: typeof profileData.fullName === 'string' ? profileData.fullName : '',
     karshaBalance: Number.isFinite(Number(profileData.karshaBalance)) ? Number(profileData.karshaBalance) : 0,
+    currencyPreference: profileData.currencyPreference === 'IRR' ? 'IRR' : 'KARSA',
+    rateTomanPerKarsha: Number.isFinite(Number(profileData.rateTomanPerKarsha)) ? Number(profileData.rateTomanPerKarsha) : null,
+    equivalentRial: Number.isFinite(Number(profileData.equivalentRial)) ? Number(profileData.equivalentRial) : null,
     capabilities: {
       sell: profileData.capabilities?.sell === true,
       drive: profileData.capabilities?.drive === true,
@@ -35,6 +38,6 @@ export const readAccountMenu = cache(async token => {
 
   return {
     profile,
-    wallet: balance === null ? null : { balance },
+    wallet: balance === null ? null : { balance, equivalentRial: walletData?.equivalentRial ?? profile?.equivalentRial ?? null, currencyPreference: profile?.currencyPreference || 'KARSA' },
   };
 });
