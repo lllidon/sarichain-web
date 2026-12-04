@@ -8,6 +8,7 @@ import ProductOfferForm from './ProductOfferForm';
 import WorkspaceLocationForm from './WorkspaceLocationForm';
 import TransportBulletin from './TransportBulletin';
 import LogisticsWorkspace from './LogisticsWorkspace';
+import PartnerMobileMenu from './PartnerMobileMenu';
 import ActivitiesWorkspace from './ActivitiesWorkspace';
 import PartnerOfferExcelActions from './PartnerOfferExcelActions';
 import InspectionWorkspace from './InspectionWorkspace';
@@ -451,6 +452,23 @@ export default function PartnerDashboard({ profile, section, result, data, dataE
     : typeof result === 'string' && Object.hasOwn(feedback, result) ? feedback[result] : '';
   return <div className="catalog-page partners-page partner-dashboard" dir="rtl">
     <div className="catalog-wrap">
+      <PartnerMobileMenu
+        profile={{
+          fullName: profile.fullName,
+          karshaBalance: profile.karshaBalance,
+          equivalentRial: profile.equivalentRial,
+          currencyPreference: profile.currencyPreference,
+        }}
+        activeSection={section}
+        sections={visibleSections.map(([key, item]) => ({
+          key,
+          label: item.label,
+          icon: item.icon,
+          count: key === 'fulfillment' ? (sidebarCounts?.fulfillment ?? 0)
+            : key === 'activities' ? (sidebarCounts?.activities ?? 0)
+              : key === 'logistics' ? (sidebarCounts?.logistics ?? 0) : 0,
+        }))}
+      />
       <div className="partner-dash-shell">
         <aside className="partner-dash-sidebar">
           <div className="partner-dash-identity">
