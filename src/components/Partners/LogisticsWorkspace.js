@@ -134,7 +134,7 @@ function RouteDetails({ order }) {
 }
 
 function CargoMetrics({ cargo }) {
-  if (!cargo) return null;
+  if (!cargo || (cargo.weightKg == null && cargo.volumeM3 == null && cargo.billableWeightKg == null)) return null;
   return <div className="logistics-metrics-grid">
     <div><small>وزن واقعی</small><strong>{number.format(cargo.weightKg || 0)} کیلوگرم</strong></div>
     <div><small>حجم بار</small><strong>{precise.format(cargo.volumeM3 || 0)} مترمکعب</strong></div>
@@ -271,8 +271,8 @@ function LogisticsOrderRow({ order, onSelect }) {
       <span><i className="dropoff" />{routeSummary(order, 'dropoff')}</span>
     </span>
     <span className="logistics-order-load">
-      <b>{number.format(cargo.weightKg || 0)} کیلوگرم</b>
-      <small>{precise.format(cargo.volumeM3 || 0)} مترمکعب</small>
+      <b>{cargo.weightKg == null ? 'وزن ثبت نشده' : number.format(cargo.weightKg) + ' کیلوگرم'}</b>
+      <small>{cargo.volumeM3 == null ? 'حجم ثبت نشده' : precise.format(cargo.volumeM3) + ' مترمکعب'}</small>
       {(cargo.weightEstimated || cargo.volumeEstimated) && <small className="logistics-estimate-inline">برآوردی</small>}
     </span>
     <span className="logistics-order-vehicle">
