@@ -699,6 +699,10 @@
 .marketplace-driver-section > header > b { padding:5px 9px; border-radius:99px; background:#e8f1eb; color:var(--dash-brand); font-size:.72rem; white-space:nowrap; }
 .marketplace-driver-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr)); gap:12px; }
 .marketplace-driver-order { display:grid; gap:12px; min-width:0; padding:14px; border:1px solid var(--dash-line); border-radius:13px; background:#fff; }
+.marketplace-driver-pending-order { border-style:dashed; background:#fffdf8; }
+.marketplace-driver-status.status-pending { background:#fff4df; color:#805b20; }
+.marketplace-driver-pending-meta { display:flex; flex-wrap:wrap; gap:7px 14px; color:var(--dash-muted); font-size:.72rem; }
+.marketplace-driver-pending-date { color:var(--dash-muted); font-size:.68rem; line-height:1.7; }
 .marketplace-driver-order > header { display:flex; align-items:center; justify-content:space-between; gap:10px; }
 .marketplace-driver-order > header > div { display:grid; gap:3px; }
 .marketplace-driver-order > header small { color:var(--dash-muted); font-size:.68rem; }
