@@ -2,11 +2,10 @@
 
 import { useCallback, useState } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
-  faArrowLeft, faBorderAll, faBox, faBullhorn, faBuilding,
-  faClipboardCheck, faClipboardList, faGraduationCap, faHeadset,
+  faArrowLeft, faBorderAll, faBox, faBullhorn,
+  faClipboardCheck, faClipboardList, faHeadset,
   faLeaf, faMessage, faRightFromBracket, faStore, faTruckFast,
   faTruckRampBox, faUserPen, faWallet,
 } from '@fortawesome/free-solid-svg-icons';
@@ -25,7 +24,6 @@ const number = new Intl.NumberFormat('fa-IR', { maximumFractionDigits: 2 });
 
 export default function PartnerMobileMenu({ profile = {}, sections = [], activeSection = 'overview' }) {
   const [open, setOpen] = useState(false);
-  const pathname = usePathname();
   const close = useCallback(() => setOpen(false), []);
   const balance = profile.currencyPreference === 'IRR' && profile.equivalentRial != null
     ? number.format(profile.equivalentRial) + ' ریال'
