@@ -36,7 +36,7 @@ const examples = [
 
 function HomeHeader({ catalogData, initialCart, accountCart, accountMenu, productImages = {} }) {
   const profile = accountMenu?.profile ?? null;
-  return <CatalogProvider value={{ ...catalogData, initialCart, brands: [], unavailable: false }}>
+  return <CatalogProvider value={{ ...catalogData, initialCart, brands: [], unavailable: false, currencyPreference: profile?.currencyPreference || 'KARSA', rateTomanPerKarsha: profile?.rateTomanPerKarsha ?? null }}>
     <AccountCartProvider initial={accountCart}>
       <header className="market-home-header">
         <div className="market-home-shell">
@@ -160,7 +160,7 @@ function CategoryList({ categories }) {
   </section>;
 }
 
-function CatalogCard({ product, category, sample }) {
+function CatalogCard({ product, category, sample, currencyPreference = 'KARSA', rateTomanPerKarsha = null }) {
   const listing = sample ? null : cheapestVariant(product);
   const href = sample ? '/categories?q=' + encodeURIComponent(product.name) : productHref(product);
   return <li>
@@ -173,7 +173,7 @@ function CatalogCard({ product, category, sample }) {
         <h3>{product.name}</h3>
         {listing?.offer && <span className="market-home-seller"><FontAwesomeIcon icon={faStore} /> {listing.offer.name}</span>}
         <div className="market-home-product-price">
-          <div>{listing?.offer ? <><strong>{formatPrice(listing.price)}</strong><small> / {listing.unit}</small>
+          <div>{listing?.offer ? <><strong>{formatPrice(listing.price, currencyPreference, rateTomanPerKarsha)}</strong><small> / {listing.unit}</small>
             {!listing.orderable && <small className="market-home-no-stock">موجودی قابل سفارش نیست</small>}</>
             : <strong>{sample ? 'پیش‌نمایش محصول' : 'قیمت اعلام نشده'}</strong>}</div>
           <span><FontAwesomeIcon icon={faArrowLeft} /></span>
@@ -231,7 +231,7 @@ function WholesaleBanner() {
   </section>;
 }
 
-async function HomeCatalog({ catalogData }) {
+async function HomeCatalog({ catalogData, currencyPreference = 'KARSA', rateTomanPerKarsha = null }) {
   const { catalog, categories } = catalogData;
   const live = catalog.length > 0;
   const products = live ? [...catalog].sort((a, b) => Number(cheapestVariant(b).orderable) - Number(cheapestVariant(a).orderable)).slice(0, 8) : examples;
@@ -245,7 +245,7 @@ async function HomeCatalog({ catalogData }) {
         <Link className="market-home-text-link" href="/categories" prefetch={false}>مشاهده همه محصولات <FontAwesomeIcon icon={faArrowLeft}/></Link>
       </div>
       <ul className="market-home-products">
-        {products.map(product=><CatalogCard key={product.id ?? product.name} product={product} category={categories[product.category]?.name} sample={!live}/>)}
+        {products.map(product=><CatalogCard key={product.id ?? product.name} product={product} category={categories[product.category]?.name} sample={!live} currencyPreference={currencyPreference} rateTomanPerKarsha={rateTomanPerKarsha}/>)}
       </ul>
     </section>
     {live && <FeaturedProducers catalog={catalog}/>}
@@ -291,7 +291,7 @@ export default async function HomePage() {
         <WeeklyBasket basket={weeklyBasket} catalog={catalogData.catalog} productImages={productImages} />
         <DeliveryWelcomeCard />
       </div>
-      <Suspense fallback={<p className="market-home-catalog-loading" role="status">در حال دریافت کاتالوگ…</p>}><HomeCatalog catalogData={catalogData} /></Suspense>
+      <Suspense fallback={<p className="market-home-catalog-loading" role="status">در حال دریافت کاتالوگ…</p>}><HomeCatalog catalogData={catalogData} currencyPreference={accountMenu?.profile?.currencyPreference || 'KARSA'} rateTomanPerKarsha={accountMenu?.profile?.rateTomanPerKarsha ?? null} /></Suspense>
     </main>
   </div>;
 }
