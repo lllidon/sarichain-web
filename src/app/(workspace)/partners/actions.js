@@ -228,7 +228,7 @@ export async function acceptMarketplaceOrder(formData) {
       orderIdValid: typeof orderId === 'string' && /^[a-f0-9]{64}$/i.test(orderId),
       loadingDate, loadingSlot,
     });
-    redirect(partnerHref('activities') + '&result=invalid');
+    redirect(partnerHref('logistics') + '&result=invalid');
   }
   console.info('[driver-orders] sending accept request to backend', { orderId, loadingDate, loadingSlot });
   let response;
@@ -240,7 +240,7 @@ export async function acceptMarketplaceOrder(formData) {
     console.error('[driver-orders] backend accept request failed', {
       orderId, error: error instanceof Error ? error.message : String(error),
     });
-    redirect(partnerHref('activities') + '&result=error');
+    redirect(partnerHref('logistics') + '&result=error');
   }
   console.info('[driver-orders] backend accept response', { orderId, status: response.status, ok: response.ok });
   if (response.status === 401) redirect('/partners');
@@ -249,7 +249,7 @@ export async function acceptMarketplaceOrder(formData) {
       : response.status === 403 ? 'forbidden'
         : response.status === 404 ? 'notFound'
           : response.status === 409 ? 'conflict' : 'error';
-  redirect(partnerHref('activities') + '&result=' + result);
+  redirect(partnerHref('logistics') + '&result=' + result);
 }
 
 export async function confirmFarmPickup(formData) {
@@ -288,7 +288,7 @@ export async function acceptLogisticsShipment(formData) {
   if (typeof shipmentId !== 'string' || !/^[a-f0-9]{24}$/i.test(shipmentId) ||
       typeof loadingDate !== 'string' || !/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(loadingDate) ||
       !['morning', 'afternoon', 'evening'].includes(loadingSlot)) {
-    redirect(partnerHref('activities') + '&result=invalid');
+    redirect(partnerHref('logistics') + '&result=invalid');
   }
   let response;
   try {
@@ -299,7 +299,7 @@ export async function acceptLogisticsShipment(formData) {
     console.error('[logistics] consolidated shipment acceptance failed', {
       shipmentId, error: error instanceof Error ? error.message : String(error),
     });
-    redirect(partnerHref('activities') + '&result=error');
+    redirect(partnerHref('logistics') + '&result=error');
   }
   if (response.status === 401) redirect('/partners');
   const result = response.ok ? 'logisticsShipmentAccepted'
@@ -307,7 +307,7 @@ export async function acceptLogisticsShipment(formData) {
       : response.status === 403 ? 'forbidden'
         : response.status === 404 ? 'notFound'
           : response.status === 409 ? 'conflict' : 'error';
-  redirect(partnerHref('activities') + '&result=' + result);
+  redirect(partnerHref('logistics') + '&result=' + result);
 }
 
 export async function pickupMarketplaceOrder(formData) {
@@ -320,7 +320,7 @@ export async function pickupMarketplaceOrder(formData) {
   const orderId = formData.get('orderId');
   if (typeof orderId !== 'string' || !/^[a-f0-9]{64}$/i.test(orderId)) {
     console.warn('[driver-orders] pickup rejected: invalid order id');
-    redirect(partnerHref('activities') + '&result=invalid');
+    redirect(partnerHref('logistics') + '&result=invalid');
   }
   console.info('[driver-orders] sending pickup request to backend', { orderId });
   let response;
@@ -330,7 +330,7 @@ export async function pickupMarketplaceOrder(formData) {
     console.error('[driver-orders] backend pickup request failed', {
       orderId, error: error instanceof Error ? error.message : String(error),
     });
-    redirect(partnerHref('activities') + '&result=error');
+    redirect(partnerHref('logistics') + '&result=error');
   }
   console.info('[driver-orders] backend pickup response', { orderId, status: response.status, ok: response.ok });
   if (response.status === 401) redirect('/partners');
@@ -343,7 +343,7 @@ export async function pickupMarketplaceOrder(formData) {
       : response.status === 403 ? 'forbidden'
         : response.status === 404 ? 'notFound'
           : response.status === 409 ? 'conflict' : 'error';
-  redirect(partnerHref('activities') + '&result=' + result);
+  redirect(partnerHref('logistics') + '&result=' + result);
 }
 
 export async function completeMarketplaceOrder(formData) {
@@ -353,21 +353,21 @@ export async function completeMarketplaceOrder(formData) {
   const confirmationCode = formData.get('confirmationCode');
   if (typeof orderId !== 'string' || !/^[a-f0-9]{64}$/i.test(orderId) ||
       typeof confirmationCode !== 'string' || !/^\d{6}$/.test(confirmationCode)) {
-    redirect(partnerHref('activities') + '&result=invalid');
+    redirect(partnerHref('logistics') + '&result=invalid');
   }
   let response;
   try {
     response = await partnerBackend('/web/workspace/driver/orders/' + orderId + '/deliver', {
       token, method: 'PATCH', body: JSON.stringify({ confirmationCode }),
     });
-  } catch { redirect(partnerHref('activities') + '&result=error'); }
+  } catch { redirect(partnerHref('logistics') + '&result=error'); }
   if (response.status === 401) redirect('/partners');
   const result = response.ok ? 'driverDelivered'
     : response.status === 400 ? 'codeInvalid'
       : response.status === 403 ? 'forbidden'
         : response.status === 404 ? 'notFound'
           : response.status === 409 ? 'conflict' : 'error';
-  redirect(partnerHref('activities') + '&result=' + result);
+  redirect(partnerHref('logistics') + '&result=' + result);
 }
 
 export async function importProductOffers(formData) {
