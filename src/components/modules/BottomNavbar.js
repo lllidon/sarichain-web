@@ -133,7 +133,7 @@ const BottomNavbar = ({ session, profile = null, wallet = null }) => {
             <div className="mobile-modal-header">
               <div className="mobile-account-heading">
                 <strong>{profile?.fullName || 'حساب ساری‌چین'}</strong>
-                <small>موجودی: {number.format(currencyPreference === 'IRR' ? wallet?.equivalentRial ?? profile?.equivalentRial ?? 0 : wallet?.balance ?? profile?.karshaBalance ?? 0)} {currencyPreference === 'IRR' ? 'ریال' : 'کارسا'}</small>
+                <small>موجودی: {number.format(currencyPreference === 'IRR' ? profile?.equivalentRial ?? wallet?.equivalentRial ?? 0 : wallet?.balance ?? profile?.karshaBalance ?? 0)} {currencyPreference === 'IRR' ? 'ریال' : 'کارسا'}</small>
               </div>
               <button type="button" aria-label="بستن منوی حساب" onClick={() => setShowAccountModal(false)}>
                 <FontAwesomeIcon icon={faTimes} />
