@@ -17,7 +17,7 @@ import './cart.css';
 
 const number = new Intl.NumberFormat('fa-IR');
 
-function WeeklyProductCard({ item, selected, onSelect, onQuantity, onRemove, onAddToCart, busy }) {
+function WeeklyProductCard({ item, selected, onSelect, onQuantity, onRemove, onAddToCart, busy, currencyPreference, rateTomanPerKarsha }) {
   const [detailsOpen, setDetailsOpen] = useState(false);
   const product = item.product;
   const price = product?.price;
@@ -54,7 +54,7 @@ function WeeklyProductCard({ item, selected, onSelect, onQuantity, onRemove, onA
 
         <div className="weekly-product-price">
           <span>قیمت روز</span>
-          <strong>{price && orderable ? formatPrice(price) : 'استعلام قیمت'}</strong>
+          <strong>{price && orderable ? formatPrice(price, currencyPreference, rateTomanPerKarsha) : 'استعلام قیمت'}</strong>
           {product?.offer?.stock > 0 && <small>موجودی فروشنده: {number.format(product.offer.stock)} {product.unit}</small>}
         </div>
 
@@ -91,7 +91,7 @@ function WeeklyProductCard({ item, selected, onSelect, onQuantity, onRemove, onA
 }
 
 export default function WeeklyBasketPage() {
-  const { catalog, categories } = useCatalog();
+  const { catalog, categories, currencyPreference = 'KARSA', rateTomanPerKarsha = null } = useCatalog();
   const weekly = useAccountWeeklyBasket();
   const commands = useCartCommands();
   const [message, setMessage] = useState('');
@@ -302,7 +302,7 @@ export default function WeeklyBasketPage() {
               {items.length ? <div className="weekly-product-grid">
                 {items.map(item => <WeeklyProductCard key={item.productId} item={item}
                   selected={selectedIds.includes(item.productId)} onSelect={selectOne} onQuantity={change}
-                  onRemove={remove} onAddToCart={addToCart} busy={Boolean(busy) || weekly.pending}/>)}
+                  onRemove={remove} onAddToCart={addToCart} busy={Boolean(busy) || weekly.pending} currencyPreference={currencyPreference} rateTomanPerKarsha={rateTomanPerKarsha}/>)}
               </div> : <section className="weekly-empty">
                 <FontAwesomeIcon icon={faShoppingBasket}/>
                 <h2>سبد هفتگی شما خالی است</h2>
