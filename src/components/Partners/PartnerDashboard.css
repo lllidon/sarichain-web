@@ -733,6 +733,90 @@
 .marketplace-driver-action > small { color:var(--dash-muted); font-size:.68rem; line-height:1.7; }
 @media(max-width:520px) { .marketplace-driver-section { padding:11px; } .marketplace-driver-section > header { flex-direction:column; } }
 
+.marketplace-shipment-list { display:grid; gap:8px; min-width:0; }
+.marketplace-shipment-row {
+  display:grid; grid-template-columns:76px minmax(180px,1.7fr) minmax(130px,auto) auto auto;
+  align-items:center; gap:12px; width:100%; min-width:0; padding:11px 13px;
+  border:1px solid var(--dash-line); border-radius:11px; background:#fff; color:var(--dash-text);
+  text-align:right; font:inherit; cursor:pointer; transition:border-color .16s ease, box-shadow .16s ease, transform .16s ease;
+}
+.marketplace-shipment-row:hover { border-color:#9bbba7; box-shadow:0 5px 16px rgba(27,75,52,.07); transform:translateY(-1px); }
+.marketplace-shipment-row:focus-visible { outline:3px solid rgba(43,112,77,.22); outline-offset:2px; }
+.marketplace-shipment-row-id { display:grid; gap:2px; min-width:0; }
+.marketplace-shipment-row-id small { color:var(--dash-muted); font-size:.62rem; }
+.marketplace-shipment-row-id bdi { font-size:.78rem; font-weight:850; }
+.marketplace-shipment-route { display:flex; align-items:center; gap:8px; min-width:0; overflow:hidden; white-space:nowrap; font-size:.73rem; }
+.marketplace-shipment-route > span { display:inline-flex; align-items:center; gap:6px; min-width:0; overflow:hidden; text-overflow:ellipsis; }
+.marketplace-shipment-route > span svg { flex:0 0 auto; color:#3e8b64; font-size:.72rem; }
+.marketplace-shipment-route > i { flex:0 0 auto; color:var(--dash-muted); font-style:normal; }
+.marketplace-shipment-row-meta { color:var(--dash-muted); font-size:.68rem; white-space:nowrap; }
+.marketplace-shipment-row-fee { color:var(--dash-brand); font-size:.76rem; white-space:nowrap; }
+.marketplace-shipment-row-status { padding:5px 8px; border-radius:99px; background:#e8f3ec; color:#246044; font-size:.65rem; white-space:nowrap; }
+.marketplace-shipment-row-status.status-active { background:#edf1fa; color:#3e5580; }
+
+.marketplace-shipment-dialog-backdrop {
+  position:fixed; inset:0; z-index:1400; display:grid; place-items:center; overflow-y:auto;
+  padding:18px; background:rgba(13,31,23,.56); direction:rtl; backdrop-filter:blur(3px);
+}
+.marketplace-shipment-dialog {
+  display:grid; gap:17px; width:min(760px,100%); max-height:min(90vh,900px); overflow-y:auto;
+  padding:22px; border:1px solid #e1e9e3; border-radius:18px; background:#fff;
+  box-shadow:0 24px 80px rgba(9,34,21,.24); color:var(--dash-text);
+}
+.marketplace-shipment-dialog-header { display:flex; align-items:flex-start; justify-content:space-between; gap:14px; }
+.marketplace-shipment-dialog-header > div { display:grid; gap:4px; }
+.marketplace-shipment-dialog-header small { color:var(--dash-muted); font-size:.7rem; }
+.marketplace-shipment-dialog-header h3 { margin:0; font-size:1.05rem; }
+.marketplace-shipment-dialog-close {
+  display:grid; place-items:center; flex:0 0 34px; width:34px; height:34px; padding:0;
+  border:1px solid var(--dash-line); border-radius:9px; background:#f7faf8; color:var(--dash-text);
+  font-size:1.35rem; line-height:1; cursor:pointer;
+}
+.marketplace-shipment-dialog-stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:9px; }
+.marketplace-shipment-dialog-stats > div {
+  display:grid; gap:5px; min-width:0; padding:11px; border:1px solid #e8eee9; border-radius:11px; background:#f8faf8;
+}
+.marketplace-shipment-dialog-stats small { color:var(--dash-muted); font-size:.66rem; }
+.marketplace-shipment-dialog-stats strong { color:var(--dash-brand); font-size:.82rem; }
+.marketplace-shipment-dialog-section { display:grid; gap:10px; }
+.marketplace-shipment-dialog-section h4 { margin:0; font-size:.82rem; }
+.marketplace-shipment-dialog-routes { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.marketplace-shipment-dialog-routes > div { min-width:0; padding:12px; border:1px solid var(--dash-line); border-radius:11px; }
+.marketplace-shipment-dialog-routes strong { display:flex; align-items:center; gap:7px; font-size:.74rem; }
+.marketplace-shipment-dialog-routes strong i { display:inline-block; width:8px; height:8px; border-radius:50%; background:#4d9b6c; }
+.marketplace-shipment-dialog-routes strong i.dropoff { background:#4686bd; }
+.marketplace-shipment-dialog-routes ol { display:grid; gap:7px; margin:10px 0 0; padding:0 18px 0 0; color:var(--dash-muted); font-size:.72rem; line-height:1.8; }
+.marketplace-shipment-order-numbers { display:flex; flex-wrap:wrap; gap:7px; }
+.marketplace-shipment-order-numbers span { padding:5px 9px; border:1px solid var(--dash-line); border-radius:8px; background:#f8faf8; font-size:.7rem; }
+.marketplace-shipment-dialog-meta { grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); padding-top:12px; border-top:1px solid #edf1ee; }
+.marketplace-shipment-dialog-meta > div { display:grid; gap:4px; }
+.marketplace-shipment-dialog-meta span { color:var(--dash-muted); font-size:.66rem; }
+.marketplace-shipment-dialog-meta strong { font-size:.74rem; }
+.marketplace-shipment-dialog-action { display:grid; grid-template-columns:1fr 1fr; gap:10px; padding-top:13px; border-top:1px solid #edf1ee; }
+.marketplace-shipment-dialog-action label { display:grid; gap:6px; color:var(--dash-muted); font-size:.7rem; }
+.marketplace-shipment-dialog-action input,.marketplace-shipment-dialog-action select {
+  width:100%; min-width:0; padding:10px 11px; border:1px solid var(--dash-line); border-radius:9px;
+  background:#f8faf8; color:var(--dash-text); font:inherit;
+}
+.marketplace-shipment-dialog-action button { grid-column:1/-1; width:100%; }
+.marketplace-shipment-dialog-note { margin:0; color:var(--dash-muted); font-size:.72rem; line-height:1.8; }
+@media(max-width:760px) {
+  .marketplace-shipment-row { grid-template-columns:58px minmax(0,1fr) auto; gap:8px; padding:10px; }
+  .marketplace-shipment-row-meta { display:none; }
+  .marketplace-shipment-row-status { display:none; }
+  .marketplace-shipment-route { gap:5px; font-size:.68rem; }
+  .marketplace-shipment-route > span { gap:4px; }
+  .marketplace-shipment-dialog { padding:16px; }
+}
+@media(max-width:520px) {
+  .marketplace-shipment-dialog-backdrop { padding:8px; place-items:end center; }
+  .marketplace-shipment-dialog { width:100%; max-height:92vh; padding:15px; border-radius:16px 16px 10px 10px; }
+  .marketplace-shipment-dialog-stats { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .marketplace-shipment-dialog-routes { grid-template-columns:1fr; }
+  .marketplace-shipment-dialog-action { grid-template-columns:1fr; }
+  .marketplace-shipment-dialog-action button { grid-column:auto; }
+}
+
 
 .transport-feed-warning {
   display: grid;
