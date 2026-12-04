@@ -880,3 +880,46 @@
 
 
 
+
+
+/* Partner workspace shares the same global navigation language as the storefront. */
+.partner-workspace-header {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+}
+.partner-workspace-site-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: clamp(10px, 1.5vw, 22px);
+  min-width: 0;
+}
+.partner-workspace-site-nav a {
+  color: #46574a;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color .16s ease;
+}
+.partner-workspace-site-nav a:hover { color: #1f7048; }
+@media (max-width: 1100px) {
+  .partner-workspace-site-nav { gap: 9px; }
+  .partner-workspace-site-nav a { font-size: 11px; }
+}
+@media (max-width: 850px) {
+  .partner-dash-shell { grid-template-columns: minmax(0, 1fr); }
+  .partner-dash-sidebar { display: none; }
+  .partner-workspace-header { grid-template-columns: auto 1fr; }
+  .partner-workspace-site-nav { display: none; }
+  .partner-workspace-links { justify-self: start; }
+}
+@media (max-width: 520px) {
+  .partner-workspace-header { gap: 8px; padding-inline: 12px; }
+  .partner-workspace-brand { gap: 7px; }
+  .partner-workspace-brand img { width: 94px; height: auto; }
+  .partner-workspace-brand span { font-size: 11px; }
+  .partner-workspace-links { font-size: 11px; }
+}
