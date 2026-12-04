@@ -12,6 +12,7 @@ import {
 import { leaveWorkspace } from '../../app/(workspace)/partners/actions';
 import { partnerHref } from './workspaceSections';
 import OffcanvasMenu from '../OffcanvasMenu';
+import '../MobileSiteMenu.css';
 import './PartnerMobileMenu.css';
 
 const icons = {
