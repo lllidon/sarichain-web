@@ -36,11 +36,13 @@ export default async function PartnersPage({ searchParams }) {
 
   if (returnToCart) redirect('/cart');
   if (section === 'bulletin') redirect('/partners?section=activities');
+  if (section === 'logistics' && !serviceTypes.includes('driver')) redirect('/partners?section=profile');
 
   let data;
   let dataError = '';
   let overviewData = null;
-  let activitiesData = { transportItems: [], transportError: '', marketplaceError: '', logisticsOffers: { singleOrders: [], consolidatedShipments: [], activeConsolidatedShipments: [] }, logisticsError: '' };
+  let activitiesData = { transportItems: [], transportError: '' };
+  let logisticsData = { marketplaceItems: [], marketplaceError: '', logisticsOffers: { singleOrders: [], pendingSingleOrders: [], consolidatedShipments: [], activeConsolidatedShipments: [], diagnostics: {} }, logisticsError: '' };
   const canOffer = section === 'products' && profile.capabilities?.sell === true;
   if (section === 'products' && !profile.capabilities?.sell) redirect('/partners?section=profile');
   const offerCatalog = canOffer ? await readCatalog() : null;
@@ -64,7 +66,7 @@ export default async function PartnersPage({ searchParams }) {
     : [];
   const locations = canOffer ? partnerBackend('/web/workspace/orchards/options', { token })
     .then(response => response.ok ? response.json() : null).catch(() => null) : null;
-  const isList = section !== 'overview' && section !== 'profile' && section !== 'inspections' && section !== 'activities';
+  const isList = section !== 'overview' && section !== 'profile' && section !== 'inspections' && section !== 'activities' && section !== 'logistics';
   if (isList) {
     try {
       const path = section === 'orders' ? '/web/orders' : section === 'bulletin' ? '/web/transport-orders' : section === 'wallet' ? '/web/karsha' : section === 'fulfillment' ? '/web/workspace/seller-orders' : '/web/workspace/' + section;
@@ -88,42 +90,51 @@ export default async function PartnersPage({ searchParams }) {
     }
   }
   if (section === 'activities' && serviceTypes.includes('driver')) {
-    const [transportResult, marketplaceResult, logisticsResult] = await Promise.all([
-      partnerBackend('/web/transport-orders', { token, signal: AbortSignal.timeout(4500) }).catch(() => null),
-      partnerBackend('/web/workspace/driver/orders', { token, signal: AbortSignal.timeout(4500) }).catch(() => null),
-      partnerBackend('/logistics/driver/offers', { token, signal: AbortSignal.timeout(6500) }).catch(() => null),
-    ]);
-    if (transportResult?.status === 401 || marketplaceResult?.status === 401 || logisticsResult?.status === 401) {
+    const transportResult = await partnerBackend('/web/transport-orders', {
+      token, signal: AbortSignal.timeout(5000),
+    }).catch(() => null);
+    if (transportResult?.status === 401) {
       return <PartnerProfile returnToCart={returnToCart} initialMessage="نشست پایان یافته است. دوباره وارد شوید." />;
     }
     if (transportResult?.ok) {
       const payload = await transportResult.json();
       activitiesData.transportItems = Array.isArray(payload.items) ? payload.items : [];
+    } else {
+      const problem = await transportResult?.json().catch(() => null);
+      activitiesData.transportError = typeof problem?.message === 'string'
+        ? problem.message : 'دریافت آگهی‌های حمل‌ونقل انجام نشد. دوباره تلاش کنید.';
+    }
+  }
+
+  if (section === 'logistics' && serviceTypes.includes('driver') && profile.capabilities?.drive) {
+    const [marketplaceResult, logisticsResult] = await Promise.all([
+      partnerBackend('/web/workspace/driver/orders', { token, signal: AbortSignal.timeout(6500) }).catch(() => null),
+      partnerBackend('/logistics/driver/offers', { token, signal: AbortSignal.timeout(8000) }).catch(() => null),
+    ]);
+    if (marketplaceResult?.status === 401 || logisticsResult?.status === 401) {
+      return <PartnerProfile returnToCart={returnToCart} initialMessage="نشست پایان یافته است. دوباره وارد شوید." />;
     }
     if (marketplaceResult?.ok) {
       const payload = await marketplaceResult.json();
-      const marketplaceItems = Array.isArray(payload.items) ? payload.items : [];
-      activitiesData.transportItems.push(...marketplaceItems.map(order => ({ ...order, kind: 'marketplace_order' })));
+      logisticsData.marketplaceItems = Array.isArray(payload.items) ? payload.items : [];
     } else {
       const problem = await marketplaceResult?.json().catch(() => null);
-      activitiesData.marketplaceError = typeof problem?.message === 'string'
-        ? problem.message : 'دریافت سفارش‌های فروشگاهی آماده حمل انجام نشد.';
+      logisticsData.marketplaceError = typeof problem?.message === 'string'
+        ? problem.message : 'دریافت سفارش‌های آماده حمل انجام نشد.';
     }
     if (logisticsResult?.ok) {
       const payload = await logisticsResult.json();
-      activitiesData.logisticsOffers = {
+      logisticsData.logisticsOffers = {
         singleOrders: Array.isArray(payload.singleOrders) ? payload.singleOrders : [],
+        pendingSingleOrders: Array.isArray(payload.pendingSingleOrders) ? payload.pendingSingleOrders : [],
         consolidatedShipments: Array.isArray(payload.consolidatedShipments) ? payload.consolidatedShipments : [],
         activeConsolidatedShipments: Array.isArray(payload.activeConsolidatedShipments) ? payload.activeConsolidatedShipments : [],
+        diagnostics: payload.diagnostics && typeof payload.diagnostics === 'object' ? payload.diagnostics : {},
       };
     } else {
       const problem = await logisticsResult?.json().catch(() => null);
-      activitiesData.logisticsError = typeof problem?.message === 'string'
-        ? problem.message : 'دریافت پیشنهادهای تجمیعی لجستیک انجام نشد.';
-    }
-    if (!transportResult?.ok && !marketplaceResult?.ok) {
-      activitiesData.transportError = 'دریافت مأموریت‌ها و سفارش‌های آماده حمل از سرور ناموفق بود. دوباره تلاش کنید.';
-      activitiesData.marketplaceError = '';
+      logisticsData.logisticsError = typeof problem?.message === 'string'
+        ? problem.message : 'دریافت پیشنهادهای موتور لجستیک انجام نشد.';
     }
   }
   if (section === 'overview') {
@@ -151,7 +162,7 @@ export default async function PartnersPage({ searchParams }) {
     }
   }
   // Keep the actionable counts in sync with the same server-side feeds used by the workspace.
-  const [sellerBadgeResult, transportBadgeResult, marketplaceBadgeResult] = await Promise.all([
+  const [sellerBadgeResult, transportBadgeResult, marketplaceBadgeResult, logisticsBadgeResult] = await Promise.all([
     profile.producerType || profile.capabilities?.sell
       ? (section === 'fulfillment' || section === 'overview'
           ? Promise.resolve(null)
@@ -160,33 +171,40 @@ export default async function PartnersPage({ searchParams }) {
     serviceTypes.includes('driver') && section !== 'activities'
       ? partnerBackend('/web/transport-orders', { token }).catch(() => null)
       : Promise.resolve(null),
-    serviceTypes.includes('driver') && section !== 'activities'
+    serviceTypes.includes('driver') && section !== 'logistics'
       ? partnerBackend('/web/workspace/driver/orders', { token }).catch(() => null)
       : Promise.resolve(null),
+    serviceTypes.includes('driver') && section !== 'logistics'
+      ? partnerBackend('/logistics/driver/offers', { token }).catch(() => null)
+      : Promise.resolve(null),
   ]);
-  const [sellerOrdersForBadge, transportForBadge, marketplaceForBadge] = await Promise.all([
+  const [sellerOrdersForBadge, transportForBadge, marketplaceForBadge, logisticsForBadge] = await Promise.all([
     sellerBadgeResult?.ok ? sellerBadgeResult.json().catch(() => null) : Promise.resolve(null),
     transportBadgeResult?.ok ? transportBadgeResult.json().catch(() => null) : Promise.resolve(null),
     marketplaceBadgeResult?.ok ? marketplaceBadgeResult.json().catch(() => null) : Promise.resolve(null),
+    logisticsBadgeResult?.ok ? logisticsBadgeResult.json().catch(() => null) : Promise.resolve(null),
   ]);
   const sellerBadgeData = section === 'fulfillment' ? data
     : section === 'overview' ? overviewData?.sellerOrders : sellerOrdersForBadge;
   const transportBadgeItems = section === 'activities' ? activitiesData.transportItems
-    : [
-        ...(Array.isArray(transportForBadge?.items) ? transportForBadge.items : []),
-        ...(Array.isArray(marketplaceForBadge?.items) ? marketplaceForBadge.items : []),
-      ];
+    : (Array.isArray(transportForBadge?.items) ? transportForBadge.items : []);
+  const logisticsBadgeItems = section === 'logistics'
+    ? logisticsData.marketplaceItems
+    : (Array.isArray(marketplaceForBadge?.items) ? marketplaceForBadge.items : []);
+  const logisticsBadgeOffers = section === 'logistics' ? logisticsData.logisticsOffers : (logisticsForBadge || {});
+  const logisticsCount = logisticsBadgeItems.filter(item => !item?.logistics?.shipmentId).length
+    + (Array.isArray(logisticsBadgeOffers.pendingSingleOrders) ? logisticsBadgeOffers.pendingSingleOrders.length : 0)
+    + (Array.isArray(logisticsBadgeOffers.consolidatedShipments) ? logisticsBadgeOffers.consolidatedShipments.length : 0)
+    + (Array.isArray(logisticsBadgeOffers.activeConsolidatedShipments) ? logisticsBadgeOffers.activeConsolidatedShipments.length : 0);
   const sidebarCounts = {
     fulfillment: Math.max(0, Number(sellerBadgeData?.counts?.active ?? sellerBadgeData?.total ?? 0) || 0),
-    activities: transportBadgeItems.filter(item =>
-      (item?.kind === 'job' && item.status === 'approved') ||
-      (item?.kind === 'marketplace_order' && ['ready_for_pickup', 'driver_assigned', 'in_transit'].includes(item.status))
-    ).length,
+    activities: transportBadgeItems.filter(item => item?.kind === 'job' && item.status === 'approved').length,
+    logistics: Math.max(0, Number(logisticsCount) || 0),
   };
 
   return <PartnerDashboard profile={profile} section={section} data={data} dataError={dataError} page={page} result={feedback}
     selectedStatus={status} selectedFulfillmentStatus={fulfillmentStatus} selectedOrder={orderId} orderDetail={orderDetail} offerCatalogAvailable={Boolean(offerCatalog && !offerCatalog.unavailable)} producerCategories={producerCategories}
-    producerProducts={producerProducts} producerBrands={producerBrands} locations={await locations} overviewData={overviewData} activitiesData={activitiesData} sidebarCounts={sidebarCounts} unavailable={isList && !data}>
+    producerProducts={producerProducts} producerBrands={producerBrands} locations={await locations} overviewData={overviewData} activitiesData={activitiesData} logisticsData={logisticsData} sidebarCounts={sidebarCounts} unavailable={isList && !data}>
     {section === 'profile' && <PartnerProfileEditor initialProfile={profile} categories={upgradeCategories} />}
   </PartnerDashboard>;
 }
