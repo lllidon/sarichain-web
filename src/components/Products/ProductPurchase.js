@@ -16,7 +16,7 @@ const limitMessage = 'تعداد از سقف خرید این محصول بیشت
 export default function ProductPurchase({ product, className, children, onMessage, chooseUnit = false, initialUnit = '' }) {
   const cart = useCatalogCart();
   const commands = useCartCommands();
-  const { catalog } = useCatalog();
+  const { catalog, currencyPreference = 'KARSA', rateTomanPerKarsha = null } = useCatalog();
   const [message, setMessage] = useState('');
   const [unit, setUnit] = useState(initialUnit);
   const packs = productPackages(product);
@@ -66,7 +66,7 @@ export default function ProductPurchase({ product, className, children, onMessag
               </select>
             </label>}
             <div className="catalog-card-price">
-              <strong>{formatPrice(pack.price)}</strong>{' '}
+              <strong>{formatPrice(pack.price, currencyPreference, rateTomanPerKarsha)}</strong>{' '}
               <small>/ {pack.name}</small>
             </div>
             {line ? <div className="product-cart-control">
@@ -93,7 +93,7 @@ export default function ProductPurchase({ product, className, children, onMessag
           </>
         ) : (
           <div className="catalog-card-price">
-            <strong>{offerId ? formatPrice(product.price) : 'فروشنده هنوز قیمت ثبت نکرده است'}</strong>
+            <strong>{offerId ? formatPrice(product.price, currencyPreference, rateTomanPerKarsha) : 'فروشنده هنوز قیمت ثبت نکرده است'}</strong>
             {offerId && <small> · موجودی قابل سفارش نیست</small>}
             
           </div>
