@@ -27,7 +27,7 @@ import { leaveWorkspace } from '../../app/(workspace)/partners/actions';
 const number = new Intl.NumberFormat('fa-IR', { maximumFractionDigits: 6 });
 
 const BottomNavbar = ({ session, profile = null, wallet = null }) => {
-  const { categories } = useCatalog();
+  const { categories, currencyPreference = 'KARSA' } = useCatalog();
   const cartCount = useCatalogCart().reduce((count, item) => count + item.quantity, 0);
   const router = useRouter();
   const path = usePathname();
@@ -133,7 +133,7 @@ const BottomNavbar = ({ session, profile = null, wallet = null }) => {
             <div className="mobile-modal-header">
               <div className="mobile-account-heading">
                 <strong>{profile?.fullName || 'حساب ساری‌چین'}</strong>
-                <small>موجودی: {number.format(wallet?.balance ?? profile?.karshaBalance ?? 0)} کارسا</small>
+                <small>موجودی: {number.format(currencyPreference === 'IRR' ? wallet?.equivalentRial ?? profile?.equivalentRial ?? 0 : wallet?.balance ?? profile?.karshaBalance ?? 0)} {currencyPreference === 'IRR' ? 'ریال' : 'کارسا'}</small>
               </div>
               <button type="button" aria-label="بستن منوی حساب" onClick={() => setShowAccountModal(false)}>
                 <FontAwesomeIcon icon={faTimes} />
@@ -144,7 +144,7 @@ const BottomNavbar = ({ session, profile = null, wallet = null }) => {
                 <Link href="/partners" onClick={() => setShowAccountModal(false)}><FontAwesomeIcon icon={faHome} /> داشبورد من</Link>
                 <Link href="/partners?section=orders" onClick={() => setShowAccountModal(false)}><FontAwesomeIcon icon={faClipboardList} /> سفارش‌های من</Link>
                 <Link href="/weekly-basket" onClick={() => setShowAccountModal(false)}><FontAwesomeIcon icon={faShoppingCart} /> سبد خرید هفتگی</Link>
-                <Link href="/partners?section=wallet" onClick={() => setShowAccountModal(false)}><FontAwesomeIcon icon={faWallet} /> کیف پول کارسا</Link>
+                <Link href="/partners?section=wallet" onClick={() => setShowAccountModal(false)}><FontAwesomeIcon icon={faWallet} /> کیف پول {currencyPreference === 'IRR' ? 'ریالی' : 'کارسا'}</Link>
                 {profile?.capabilities?.sell && <Link href="/partners?section=products" onClick={() => setShowAccountModal(false)}><FontAwesomeIcon icon={faBox} /> محصولات من</Link>}
                 {profile?.capabilities?.drive && <Link href="/partners?section=bulletin" onClick={() => setShowAccountModal(false)}><FontAwesomeIcon icon={faTruck} /> بولتن حمل‌ونقل</Link>}
                 <Link href="/partners?section=profile" onClick={() => setShowAccountModal(false)}><FontAwesomeIcon icon={faUser} /> پروفایل و دسترسی‌ها</Link>
