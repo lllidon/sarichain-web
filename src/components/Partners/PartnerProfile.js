@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faBasketShopping } from '@fortawesome/free-solid-svg-icons';
+import { faArrowUp, faBasketShopping, faBuilding, faLocationDot, faUser, faWallet } from '@fortawesome/free-solid-svg-icons';
 import '../Products/CategoriesPage.css';
 import './PartnerProfile.css';
 import AccountUpgradeCenter from './AccountUpgradeCenter';
@@ -259,7 +259,8 @@ function DeliveryAddresses({ initialAddresses = [], onExpired }) {
   </section>;
 }
 
-function ProfileForm({ profile, categories = [], onSaved, onExpired, onCurrencyChanged }) {
+
+function ProfileDetailsForm({ profile, onSaved, onExpired }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
@@ -270,60 +271,161 @@ function ProfileForm({ profile, categories = [], onSaved, onExpired, onCurrencyC
     const fields = new FormData(event.currentTarget);
     const value = key => String(fields.get(key) ?? '').trim();
     const data = {
-      ...Object.fromEntries(['fullName', 'email', 'organization', 'address', 'customerType', 'productionActivity', 'serviceArea']
-        .filter(key => fields.has(key) && (key !== 'customerType' || value(key))).map(key => [key, value(key)])),
+      ...Object.fromEntries(['fullName', 'email', 'organization', 'address']
+        .filter(key => fields.has(key)).map(key => [key, value(key)])),
       ...(fields.has('provinceCode') && { provinceCode: value('provinceCode'), cityCode: value('cityCode') }),
     };
     try {
       onSaved(await request('profile', { method: 'PATCH', body: data }));
     } catch (failure) {
       if (failure.status === 401) onExpired();
-      else setError(failure.message || 'ذخیره پروفایل انجام نشد.');
+      else setError(failure.message || 'ذخیره اطلاعات پروفایل انجام نشد.');
     } finally { setBusy(false); }
   }
 
-  return (
-    <>
-    <form className="partner-form" onSubmit={submit}>
-      <fieldset disabled={busy} className="partner-fields">
-        <legend>اطلاعات پایه</legend>
-        <label>نام و نام خانوادگی / نام مجموعه<input name="fullName" defaultValue={profile.fullName} required maxLength={160} /></label>
-        <label>شماره موبایل<input dir="ltr" value={profile.phone} readOnly /></label>
-        <label>ایمیل<input type="email" dir="ltr" name="email" defaultValue={profile.email} maxLength={254} /></label>
-        <label>نام کسب‌وکار<input name="organization" defaultValue={profile.organization} maxLength={160} /></label>
-        <ProfileLocation profile={profile} />
-        <label className="partner-wide">نشانی<textarea name="address" rows={2} defaultValue={profile.address} maxLength={500} /></label>
-      </fieldset>
-      <fieldset disabled={busy} className="partner-fields">
-        <legend><FontAwesomeIcon icon={faBasketShopping} /> خرید</legend>
-        <label>نوع خرید<select name="customerType" defaultValue={profile.customerType || ''}><option value="">انتخاب کنید</option><SelectOptions options={buyers} /></select></label>
-        <Link href="/categories" className="partner-text-link">مشاهده محصولات</Link>
-      </fieldset>
-      {error && <p className="partner-message partner-error" role="alert">{error}</p>}
-      <button className="partner-primary" disabled={busy} type="submit">{busy ? 'در حال ذخیره…' : 'ذخیره پروفایل'}</button>
-    </form>
-    <CurrencyPreferenceCard onExpired={onExpired} onChanged={onCurrencyChanged} />
-    <DeliveryAddresses initialAddresses={profile.deliveryAddresses ?? []} onExpired={onExpired} />
-    <AccountUpgradeCenter profile={profile} categories={categories} />
-    <BusinessApplicationCenter profile={profile} />
-    </>
-  );
+  return <form className="partner-form partner-profile-form" onSubmit={submit}>
+    <fieldset disabled={busy} className="partner-fields">
+      <legend><FontAwesomeIcon icon={faUser} /> اطلاعات فردی و تماس</legend>
+      <label>نام و نام خانوادگی / نام مجموعه<input name="fullName" defaultValue={profile.fullName} required maxLength={160} /></label>
+      <label>شماره موبایل<input dir="ltr" value={profile.phone} readOnly /></label>
+      <label>ایمیل<input type="email" dir="ltr" name="email" defaultValue={profile.email} maxLength={254} /></label>
+      <label>نام کسب‌وکار<input name="organization" defaultValue={profile.organization} maxLength={160} /></label>
+      <ProfileLocation profile={profile} />
+      <label className="partner-wide">نشانی اصلی<textarea name="address" rows={3} defaultValue={profile.address} maxLength={500} /></label>
+    </fieldset>
+    {error && <p className="partner-message partner-error" role="alert">{error}</p>}
+    <div className="partner-profile-form-actions">
+      <button className="partner-primary" disabled={busy} type="submit">{busy ? 'در حال ذخیره…' : 'ذخیره اطلاعات فردی'}</button>
+    </div>
+  </form>;
+}
+
+function PurchasePreferencesForm({ profile, onSaved, onExpired }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
+
+  async function submit(event) {
+    event.preventDefault();
+    setBusy(true); setError(''); setNotice('');
+    const fields = new FormData(event.currentTarget);
+    const customerType = String(fields.get('customerType') ?? '').trim();
+    try {
+      const updated = await request('profile', {
+        method: 'PATCH',
+        body: customerType ? { customerType } : {},
+      });
+      onSaved(updated);
+      setNotice('تنظیمات خرید ذخیره شد.');
+    } catch (failure) {
+      if (failure.status === 401) onExpired();
+      else setError(failure.message || 'ذخیره تنظیمات خرید انجام نشد.');
+    } finally { setBusy(false); }
+  }
+
+  return <form className="partner-profile-purchase-form" onSubmit={submit}>
+    <div className="partner-profile-subheading">
+      <div><h3><FontAwesomeIcon icon={faBasketShopping} /> ترجیحات خرید</h3><p>نوع خرید خود را مشخص کنید تا پیشنهادها و تجربه خرید متناسب‌تری دریافت کنید.</p></div>
+    </div>
+    <div className="partner-profile-purchase-row">
+      <label>نوع خرید
+        <select name="customerType" defaultValue={profile.customerType || ''}>
+          <option value="">انتخاب نوع خرید</option>
+          <SelectOptions options={buyers} />
+        </select>
+      </label>
+      <Link href="/categories" className="partner-secondary partner-profile-products-link">مشاهده محصولات</Link>
+    </div>
+    {error && <p className="partner-message partner-error" role="alert">{error}</p>}
+    {notice && <p className="partner-message" role="status">{notice}</p>}
+    <button className="partner-primary" disabled={busy} type="submit">{busy ? 'در حال ذخیره…' : 'ذخیره ترجیحات خرید'}</button>
+  </form>;
+}
+
+function ProfileForm({ profile, categories = [], onSaved, onExpired, onCurrencyChanged }) {
+  const [activeTab, setActiveTab] = useState('details');
+  const tabs = [
+    { id: 'details', label: 'اطلاعات فردی', hint: 'مشخصات و راه‌های تماس', icon: faUser },
+    { id: 'purchase', label: 'حساب و خرید', hint: 'واحد پول و ترجیحات خرید', icon: faWallet },
+    { id: 'addresses', label: 'نشانی‌ها', hint: 'مقصدهای تحویل سفارش', icon: faLocationDot },
+    { id: 'upgrade', label: 'ارتقای حساب', hint: 'افزودن امکانات و دسترسی‌ها', icon: faArrowUp },
+    { id: 'business', label: 'ایجاد کسب‌وکار', hint: 'درخواست حساب تجاری', icon: faBuilding },
+  ];
+
+  return <div className="partner-profile-editor">
+    <header className="partner-profile-titlebar">
+      <div><h2><FontAwesomeIcon icon={faUser} /> پروفایل من</h2><p>اطلاعات حساب و تنظیمات خود را از بخش‌های زیر مدیریت کنید.</p></div>
+      <span className="partner-profile-active-label">{tabs.find(tab => tab.id === activeTab)?.label}</span>
+    </header>
+
+    <nav className="partner-profile-tabs" role="tablist" aria-label="بخش‌های پروفایل">
+      {tabs.map(tab => <button
+        key={tab.id}
+        id={'profile-tab-' + tab.id}
+        type="button"
+        role="tab"
+        aria-selected={activeTab === tab.id}
+        aria-controls={'profile-panel-' + tab.id}
+        tabIndex={activeTab === tab.id ? 0 : -1}
+        className={activeTab === tab.id ? 'is-active' : ''}
+        onClick={() => setActiveTab(tab.id)}
+      >
+        <span className="partner-profile-tab-icon"><FontAwesomeIcon icon={tab.icon} /></span>
+        <span className="partner-profile-tab-copy"><strong>{tab.label}</strong><small>{tab.hint}</small></span>
+      </button>)}
+    </nav>
+
+    <div className="partner-profile-panels">
+      <section id="profile-panel-details" role="tabpanel" aria-labelledby="profile-tab-details"
+        hidden={activeTab !== 'details'} className={'partner-profile-panel' + (activeTab === 'details' ? ' is-active' : '')}>
+        <div className="partner-profile-panel-heading"><h3>اطلاعات فردی</h3><p>مشخصات اصلی حساب و اطلاعات تماس خود را مدیریت کنید.</p></div>
+        <ProfileDetailsForm profile={profile} onSaved={onSaved} onExpired={onExpired} />
+      </section>
+
+      <section id="profile-panel-purchase" role="tabpanel" aria-labelledby="profile-tab-purchase"
+        hidden={activeTab !== 'purchase'} className={'partner-profile-panel' + (activeTab === 'purchase' ? ' is-active' : '')}>
+        <div className="partner-profile-panel-heading"><h3>حساب و خرید</h3><p>واحد نمایش مبالغ و ترجیحات خرید حساب را تنظیم کنید.</p></div>
+        <PurchasePreferencesForm profile={profile} onSaved={onSaved} onExpired={onExpired} />
+        <CurrencyPreferenceCard onExpired={onExpired} onChanged={onCurrencyChanged} />
+      </section>
+
+      <section id="profile-panel-addresses" role="tabpanel" aria-labelledby="profile-tab-addresses"
+        hidden={activeTab !== 'addresses'} className={'partner-profile-panel' + (activeTab === 'addresses' ? ' is-active' : '')}>
+        <div className="partner-profile-panel-heading"><h3>نشانی‌های تحویل</h3><p>نشانی‌های پرتکرار را ذخیره کنید تا هنگام ثبت سفارش سریع‌تر انتخاب شوند.</p></div>
+        <DeliveryAddresses initialAddresses={profile.deliveryAddresses ?? []} onExpired={onExpired} />
+      </section>
+
+      <section id="profile-panel-upgrade" role="tabpanel" aria-labelledby="profile-tab-upgrade"
+        hidden={activeTab !== 'upgrade'} className={'partner-profile-panel' + (activeTab === 'upgrade' ? ' is-active' : '')}>
+        <div className="partner-profile-panel-heading"><h3>ارتقای سطح حساب</h3><p>برای فعال‌سازی قابلیت‌های بیشتر، درخواست خود را ثبت و مدارک لازم را تکمیل کنید.</p></div>
+        <AccountUpgradeCenter profile={profile} categories={categories} />
+      </section>
+
+      <section id="profile-panel-business" role="tabpanel" aria-labelledby="profile-tab-business"
+        hidden={activeTab !== 'business'} className={'partner-profile-panel' + (activeTab === 'business' ? ' is-active' : '')}>
+        <div className="partner-profile-panel-heading"><h3>درخواست ایجاد کسب‌وکار</h3><p>اطلاعات و مدارک لازم برای ایجاد حساب کسب‌وکار را تکمیل کنید.</p></div>
+        <BusinessApplicationCenter profile={profile} />
+      </section>
+    </div>
+  </div>;
 }
 
 export function PartnerProfileEditor({ initialProfile, categories = [] }) {
   const [profile, setProfile] = useState(initialProfile);
   const [message, setMessage] = useState('');
-  const [revision, setRevision] = useState(0);
   return <>
     {message && <p className="partner-message" role="status">{message}</p>}
-    {profile ? <ProfileForm key={revision} profile={profile} categories={categories} onCurrencyChanged={currencyPreference => setProfile(current => ({ ...current, currencyPreference }))} onExpired={() => {
-      setProfile(null);
-      setMessage('نشست پایان یافته است. دوباره وارد شوید.');
-    }} onSaved={updated => {
-      setProfile(updated);
-      setRevision(value => value + 1);
-      setMessage('پروفایل ذخیره شد.');
-    }} /> : <Link href="/partners">ورود دوباره</Link>}
+    {profile ? <ProfileForm profile={profile} categories={categories}
+      onCurrencyChanged={currencyPreference => setProfile(current => ({ ...current, currencyPreference }))}
+      onExpired={() => {
+        setProfile(null);
+        setMessage('نشست پایان یافته است. دوباره وارد شوید.');
+      }}
+      onSaved={updated => {
+        setProfile(updated);
+        setMessage('اطلاعات با موفقیت ذخیره شد.');
+      }}
+    /> : <Link href="/partners">ورود دوباره</Link>}
   </>;
 }
 
