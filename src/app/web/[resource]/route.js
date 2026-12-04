@@ -12,6 +12,7 @@ const routes = {
   orders: { GET: '/web/orders', POST: '/web/orders' },
   'delivery-options': { GET: '/web/delivery-options', POST: '/web/delivery-options' },
   profile: { GET: '/web/profile', PATCH: '/web/profile' },
+  'currency-preference': { GET: '/web/currency-preference', POST: '/web/currency-preference' },
   'account-upgrades': { GET: '/web/account-upgrades', POST: '/web/account-upgrades' },
   vehicle: { GET: '/web/workspace/transport/vehicle', PATCH: '/web/workspace/transport/vehicle' },
   provinces: { GET: '/web/locations/provinces' },
@@ -81,7 +82,7 @@ async function forward(request, { params }) {
   const route = Object.hasOwn(routes, resource) && routes[resource][method];
   if (!route) return response({}, 404);
   const token = request.cookies.get(partnerSessionCookie)?.value;
-  const requiresSession = resource === 'profile' || resource === 'orders' || resource === 'vehicle' || resource === 'account-upgrades';
+  const requiresSession = resource === 'profile' || resource === 'currency-preference' || resource === 'orders' || resource === 'vehicle' || resource === 'account-upgrades';
   if (requiresSession && !token) return response({}, 401);
   if (method !== 'GET' && contentType !== 'application/json' && contentType !== 'multipart/form-data' && !formLogin) return response({}, 415);
   try {
