@@ -9,7 +9,15 @@ export default function WorkspaceLayout({ children }) {
         <Image src="/img/sarichain-logo.svg" width={116} height={39} alt="" unoptimized />
         <span>میز کار ساری‌چین</span>
       </Link>
-      <div className="partner-workspace-links"><Link href="/pilot">پیش‌نمایش پایلوت</Link><Link href="/">بازگشت به سایت</Link></div>
+      <nav className="partner-workspace-site-nav" aria-label="منوی اصلی ساری‌چین">
+        <Link href="/categories">محصولات</Link>
+        <Link href="/pilot">راهکارها</Link>
+        <Link href="/categories">بازار محصولات</Link>
+        <Link href="/suppliers">تولیدکنندگان</Link>
+        <Link href="/pilot">راهنما و آموزش</Link>
+        <Link href="/support">پشتیبانی</Link>
+      </nav>
+      <div className="partner-workspace-links"><Link href="/">بازگشت به سایت</Link></div>
     </header>
     <main>{children}</main>
   </div>;
