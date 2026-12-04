@@ -97,69 +97,7 @@ function OrderItems({ items, compact = false, currencyPreference = 'KARSA', rate
   </ul>;
 }
 
-const traceStageLabels = {
-  'checkout.request.received': 'درخواست سفارش دریافت شد',
-  'checkout.cart.validated': 'سبد خرید اعتبارسنجی شد',
-  'checkout.products.validated': 'محصولات و موجودی بررسی شد',
-  'checkout.order.persisted': 'سفارش ذخیره شد',
-  'checkout.cart.cleared': 'سبد خرید پس از ثبت پاک‌سازی شد',
-  'checkout.idempotency.replayed': 'درخواست تکراری شناسایی شد',
-  'checkout.failed': 'ثبت سفارش با خطا متوقف شد',
-  'order.persistence.started': 'ذخیره اطلاعات سفارش آغاز شد',
-  'order.persistence.completed': 'ذخیره اطلاعات سفارش تکمیل شد',
-};
-const traceStateLabels = { saved: 'ثبت‌شده', failed: 'ناموفق', in_progress: 'نیازمند بررسی' };
-const traceStageStatusLabels = { succeeded: 'موفق', started: 'در حال اجرا', failed: 'ناموفق' };
-const queryStatusLabels = { current: 'جاری', completed: 'تحویل‌شده', returned: 'مرجوع‌شده', cancelled: 'لغوشده', all: 'همه' };
-
-function OrderDiagnostics({ diagnostics }) {
-  if (!diagnostics) return null;
-  const query = diagnostics.lastListQuery;
-  return <details className="partner-order-diagnostics">
-    <summary>گزارش فنی و ردیابی سفارش‌ها</summary>
-    <div className="partner-order-diagnostics-body">
-      {query && <section>
-        <h3>آخرین درخواست فهرست سفارش‌ها</h3>
-        <p>فیلتر: <strong>{queryStatusLabels[query.status] || query.status}</strong> · صفحه {number.format(query.page || 1)}</p>
-        <p>نتیجه: <strong>{number.format(query.returnedCount || 0)}</strong> سفارش در این صفحه از مجموع {number.format(query.total || 0)} سفارش</p>
-        <small>زمان بررسی: {orderDateTime(query.queriedAt)}</small>
-        {!!query.returnedOrderNumbers?.length && <p>شماره فاکتورهای برگشتی: <bdi dir="ltr">{query.returnedOrderNumbers.join('، ')}</bdi></p>}
-      </section>}
-      <section>
-        <h3>آخرین سفارش‌های ثبت‌شده در حساب</h3>
-        {diagnostics.latestOrders?.length ? <ul className="partner-order-diagnostics-orders">
-          {diagnostics.latestOrders.map((order, index) => <li key={order.orderNumber || index}>
-            <strong><bdi dir="ltr">{order.orderNumber || 'بدون شماره فاکتور'}</bdi></strong>
-            <span>{orderStatusLabels[order.status] || order.status}</span>
-            <small>{orderDateTime(order.createdAt)}</small>
-          </li>)}
-        </ul> : <p>سفارشی در سوابق این حساب پیدا نشد.</p>}
-      </section>
-      <section>
-        <h3>آخرین تلاش‌های ثبت سفارش</h3>
-        {diagnostics.attempts?.length ? <ul className="partner-order-diagnostics-attempts">
-          {diagnostics.attempts.map((attempt, index) => <li key={(attempt.orderNumber || 'attempt') + ':' + index} data-state={attempt.state}>
-            <header>
-              <strong><bdi dir="ltr">{attempt.orderNumber || 'بدون شماره فاکتور'}</bdi></strong>
-              <span>{traceStateLabels[attempt.state] || attempt.state}</span>
-            </header>
-            <small>شروع: {orderDateTime(attempt.startedAt)} · آخرین رویداد: {orderDateTime(attempt.lastEventAt)}</small>
-            <ol>
-              {attempt.stages.map((stage, stageIndex) => <li key={stage.stage + ':' + stageIndex}>
-                <span>{traceStageLabels[stage.stage] || stage.stage}</span>
-                <small>{traceStageStatusLabels[stage.status] || stage.status} · {orderDateTime(stage.occurredAt)}</small>
-                {stage.error && <p>{stage.error}</p>}
-              </li>)}
-            </ol>
-            {attempt.error && <p className="partner-order-diagnostics-error">علت خطا: {attempt.error}</p>}
-          </li>)}
-        </ul> : <p>برای تلاش‌های ثبت سفارش این حساب، گزارش فنی‌ای ثبت نشده است. اگر ثبت سفارش انجام شده ولی اینجا اثری نیست، احتمالاً درخواست پیش از رسیدن به سرویس سفارش متوقف شده است.</p>}
-      </section>
-    </div>
-  </details>;
-}
-
-function Orders({ items, counts = {}, selectedStatus = 'current', selectedOrder = '', orderDetail, diagnostics, currencyPreference = 'KARSA', rateTomanPerKarsha = null }) {
+function Orders({ items, counts = {}, selectedStatus = 'current', selectedOrder = '', orderDetail, currencyPreference = 'KARSA', rateTomanPerKarsha = null }) {
   const tabs = [
     ['current', 'جاری', counts.current || 0],
     ['completed', 'تحویل‌شده', counts.completed || 0],
@@ -227,7 +165,6 @@ function Orders({ items, counts = {}, selectedStatus = 'current', selectedOrder 
     </section>;
   }
   return <section className="partner-orders">
-    <OrderDiagnostics diagnostics={diagnostics} />
     <nav className="partner-order-tabs" aria-label="دسته‌بندی سفارش‌ها">
       {tabs.map(([key, label, count]) => <Link key={key}
         className={selectedStatus === key ? 'is-active' : ''}
@@ -363,9 +300,69 @@ function SellerOrderCard({ order, currencyPreference = 'KARSA', rateTomanPerKars
     {order.status === 'handed_over' && <p className="seller-order-done"><FontAwesomeIcon icon={faCircleCheck}/> بارگیری و تحویل کالا توسط راننده ثبت شده است.</p>}
   </article>;
 }
-function SellerOrders({ data, selectedStatus = 'active', currencyPreference = 'KARSA', rateTomanPerKarsha = null }) {
+
+const sellerTraceReasonLabels = {
+  order_not_found_in_core: 'این شماره سفارش در هسته سفارش‌های دهات پیدا نشد.',
+  seller_items_not_found: 'هیچ قلمی از این سفارش به شناسه فروشنده این حساب متصل نیست. ارتباط عرضه و شناسه فروشنده باید بررسی شود.',
+  terminal_order_status: 'وضعیت سفارش پایانی است و دیگر در سفارش‌های قابل پردازش نمایش داده نمی‌شود.',
+  payment_not_paid: 'وضعیت پرداخت سفارش هنوز تأییدشده نیست.',
+  settlement_not_held: 'پرداخت سفارش در حساب واسط در وضعیت نگهداری‌شده قرار ندارد.',
+  escrow_account_missing: 'حساب واسط پرداخت برای این سفارش مشخص نشده است.',
+};
+
+function SellerOrderDiagnostics({ diagnostics, traceOrderNumber = '', selectedStatus = 'active', hasOrders = false }) {
+  const target = diagnostics?.targetOrder;
+  return <details className="seller-fulfillment-diagnostics" open={Boolean(traceOrderNumber) || !hasOrders}>
+    <summary>گزارش فنی و ردیابی سفارش‌های دریافتی</summary>
+    <form method="get" action="/partners" className="seller-fulfillment-trace-form">
+      <input type="hidden" name="section" value="fulfillment" />
+      <input type="hidden" name="fulfillmentStatus" value={selectedStatus} />
+      <label>
+        <span>شماره سفارش مشتری</span>
+        <input name="traceOrderNumber" defaultValue={traceOrderNumber} placeholder="مثلاً SC050913010001" autoComplete="off" />
+      </label>
+      <button type="submit">ردیابی سفارش</button>
+      {traceOrderNumber && <Link href={partnerHref('fulfillment') + '&fulfillmentStatus=' + selectedStatus}>پاک‌کردن</Link>}
+    </form>
+    <div className="seller-fulfillment-diagnostics-body">
+      <p>اقلام متصل به حساب فروشنده: <strong>{number.format(diagnostics?.sellerLineCount ?? 0)}</strong></p>
+      <p>سفارش‌های اخیر شناسایی‌شده: <strong>{number.format(diagnostics?.recentSellerOrdersFound ?? 0)}</strong></p>
+      {target && <section className="seller-fulfillment-trace-result">
+        <h3>نتیجه بررسی سفارش <bdi dir="ltr">{target.orderNumber || traceOrderNumber}</bdi></h3>
+        {!target.found
+          ? <p className="seller-fulfillment-trace-warning">{sellerTraceReasonLabels[target.reason] || 'سفارش در هسته پیدا نشد.'}</p>
+          : <>
+            <p>وضعیت سفارش: <strong>{orderStatusLabels[target.orderStatus] || target.orderStatus}</strong></p>
+            <p>اقلام کل سفارش: <strong>{number.format(target.totalLineCount || 0)}</strong> · اقلام متصل به این فروشنده: <strong>{number.format(target.sellerLineCount || 0)}</strong></p>
+            <p>پرداخت: <strong>{target.paymentStatus}</strong> · وضعیت تسویه: <strong>{target.settlementStatus}</strong></p>
+            <p>وضعیت پردازش فروشنده: <strong>{target.fulfillmentStatus}</strong></p>
+            <p>نمایش در فهرست سفارش‌های فروشنده: <strong>{target.visibleInSellerList ? 'بله' : 'خیر'}</strong></p>
+            <p>اجازه شروع پردازش: <strong>{target.canProcess ? 'دارد' : 'ندارد'}</strong></p>
+            {!!target.reasons?.length
+              ? <ul>{target.reasons.map(reason => <li key={reason}>{sellerTraceReasonLabels[reason] || reason}</li>)}</ul>
+              : <p className="seller-fulfillment-trace-success">سفارش به این فروشنده متصل است و مانع فنی برای نمایش یا شروع پردازش پیدا نشد.</p>}
+            <small>زمان ثبت: {orderDateTime(target.createdAt)}</small>
+          </>}
+      </section>}
+      {diagnostics?.latestOrders?.length > 0 && <section>
+        <h3>آخرین سفارش‌های متصل به این حساب</h3>
+        <ul className="seller-fulfillment-trace-latest">
+          {diagnostics.latestOrders.map((order, index) => <li key={order.orderNumber || index}>
+            <strong><bdi dir="ltr">{order.orderNumber || 'بدون شماره'}</bdi></strong>
+            <span>{orderStatusLabels[order.orderStatus] || order.orderStatus}</span>
+            <small>{orderDateTime(order.createdAt)}</small>
+          </li>)}
+        </ul>
+      </section>}
+      {!diagnostics && <p>گزارش فنی در دسترس نیست؛ ارتباط با سرویس ردیابی سفارش را بررسی کنید.</p>}
+    </div>
+  </details>;
+}
+
+function SellerOrders({ data, selectedStatus = 'active', diagnostics, traceOrderNumber = '', currencyPreference = 'KARSA', rateTomanPerKarsha = null }) {
   const tabs = [['active','در جریان',data?.counts?.active || 0],['completed','تحویل به حمل',data?.counts?.handed_over || 0]];
   return <section className="seller-fulfillment">
+    <SellerOrderDiagnostics diagnostics={diagnostics} traceOrderNumber={traceOrderNumber} selectedStatus={selectedStatus} hasOrders={Boolean(data?.items?.length)} />
     <div className="seller-fulfillment-intro"><div><h2>سفارش‌هایی که باید آماده و تحویل دهید</h2>
       <p>فقط اقلامی نمایش داده می‌شود که از عرضه‌های ثبت‌شده توسط حساب شما خریداری شده‌اند.</p></div>
       <div className="seller-fulfillment-total"><strong>{number.format(data?.counts?.active || 0)}</strong><span>سفارش فعال</span></div>
@@ -503,7 +500,7 @@ function KarshaWallet({ wallet, currencyPreference = 'KARSA', rateTomanPerKarsha
   </div>;
 }
 
-export default function PartnerDashboard({ profile, section, result, data, dataError, unavailable, page, offerCatalogAvailable, producerCategories, producerProducts, producerBrands, locations, overviewData, activitiesData, sidebarCounts = {}, selectedStatus, selectedFulfillmentStatus, selectedOrder, orderDetail, orderDiagnostics, children }) {
+export default function PartnerDashboard({ profile, section, result, data, dataError, unavailable, page, offerCatalogAvailable, producerCategories, producerProducts, producerBrands, locations, overviewData, activitiesData, sidebarCounts = {}, selectedStatus, selectedFulfillmentStatus, selectedOrder, orderDetail, sellerOrderDiagnostics, traceOrderNumber, children }) {
   const info = sections[section];
   const visibleSections = Object.entries(sections).filter(([key]) => key !== 'products' || profile.capabilities?.sell)
     .filter(([key]) => key !== 'bulletin');
@@ -551,9 +548,9 @@ export default function PartnerDashboard({ profile, section, result, data, dataE
           {section === 'inspections' && <InspectionWorkspace />}
           {section === 'profile' && children}
           {section === 'wallet' && <KarshaWallet wallet={data} currencyPreference={profile.currencyPreference || 'KARSA'} rateTomanPerKarsha={profile.rateTomanPerKarsha} />}
-          {section === 'fulfillment' && <SellerOrders data={data} selectedStatus={selectedFulfillmentStatus} currencyPreference={profile.currencyPreference || 'KARSA'} rateTomanPerKarsha={profile.rateTomanPerKarsha} />}
+          {section === 'fulfillment' && <SellerOrders data={data} selectedStatus={selectedFulfillmentStatus} diagnostics={sellerOrderDiagnostics} traceOrderNumber={traceOrderNumber} currencyPreference={profile.currencyPreference || 'KARSA'} rateTomanPerKarsha={profile.rateTomanPerKarsha} />}
           {unavailable && <div className="partner-empty" role="alert"><p>دریافت اطلاعات انجام نشد.</p>{dataError && <p>{dataError}</p>}<Link href={partnerHref(section)}>تلاش دوباره</Link></div>}
-          {section === 'bulletin' ? <TransportBulletin items={data?.items || []} /> : data && !['wallet', 'fulfillment'].includes(section) && (section === 'orders' ? <Orders items={data.items} counts={data.counts} selectedStatus={selectedStatus || 'current'} selectedOrder={selectedOrder} orderDetail={orderDetail} diagnostics={orderDiagnostics} currencyPreference={profile.currencyPreference || 'KARSA'} rateTomanPerKarsha={profile.rateTomanPerKarsha} /> :
+          {section === 'bulletin' ? <TransportBulletin items={data?.items || []} /> : data && !['wallet', 'fulfillment'].includes(section) && (section === 'orders' ? <Orders items={data.items} counts={data.counts} selectedStatus={selectedStatus || 'current'} selectedOrder={selectedOrder} orderDetail={orderDetail} currencyPreference={profile.currencyPreference || 'KARSA'} rateTomanPerKarsha={profile.rateTomanPerKarsha} /> :
             <WorkspaceEntries section={section} items={data.items} offerCatalogAvailable={offerCatalogAvailable}
               producerCategories={producerCategories} producerProducts={producerProducts} producerBrands={producerBrands}
               locations={locations} profile={profile} result={result} />)}
