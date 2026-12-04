@@ -409,7 +409,7 @@ function KarshaWallet({ wallet, currencyPreference = 'KARSA', rateTomanPerKarsha
   const signed = value => (Number(value) > 0 ? '+' : Number(value) < 0 ? '−' : '') + displayKarsa(value);
   return <div className="karsha-wallet">
     <section className="karsha-wallet-balance">
-      <div><span>موجودی قابل استفاده</span><strong>{isRial ? wallet?.equivalentRial == null ? 'نرخ تعیین نشده' : number.format(wallet.equivalentRial) + ' ریال' : precise.format(wallet?.balance ?? 0) + ' کارسا'}</strong></div>
+      <div><span>موجودی قابل استفاده</span><strong>{isRial ? wallet?.equivalentRial == null ? 'نرخ تعیین نشده' : number.format(activeRate > 0 ? Math.ceil(Number(wallet?.balance ?? 0) * activeRate * 10) : wallet.equivalentRial) + ' ریال' : precise.format(wallet?.balance ?? 0) + ' کارسا'}</strong></div>
       <div><span>{isRial ? 'مانده داخلی کیف پول' : 'معادل ریالی با نرخ ثبت‌شده'}</span><strong>{isRial ? precise.format(wallet?.balance ?? 0) + ' کارسا' : wallet?.equivalentRial == null ? 'نرخ تعیین نشده' : number.format(wallet.equivalentRial) + ' ریال'}</strong></div>
     </section>
     <section className="karsha-wallet-stats">
