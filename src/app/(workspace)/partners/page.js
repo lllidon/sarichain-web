@@ -38,6 +38,7 @@ export default async function PartnersPage({ searchParams }) {
   if (section === 'bulletin') redirect('/partners?section=activities');
 
   let data;
+  let orderDiagnostics = null;
   let dataError = '';
   let overviewData = null;
   let activitiesData = { transportItems: [], transportError: '', marketplaceError: '', logisticsOffers: { singleOrders: [], consolidatedShipments: [], activeConsolidatedShipments: [] }, logisticsError: '' };
@@ -78,6 +79,14 @@ export default async function PartnersPage({ searchParams }) {
         dataError = typeof problem?.message === 'string'
           ? problem.message
           : `دریافت اطلاعات از سرور ناموفق بود (HTTP ${result.status}).`;
+      }
+      if (section === 'orders') {
+        try {
+          const traceResult = await partnerBackend('/web/orders/diagnostics', { token, signal: AbortSignal.timeout(6000) });
+          if (traceResult.ok) orderDiagnostics = await traceResult.json();
+        } catch (traceError) {
+          console.error('[partners] Failed to load order diagnostics:', traceError);
+        }
       }
     } catch (failure) {
       console.error('[partners] Failed to load section:', section, failure);
@@ -184,7 +193,7 @@ export default async function PartnersPage({ searchParams }) {
   };
 
   return <PartnerDashboard profile={profile} section={section} data={data} dataError={dataError} page={page} result={feedback}
-    selectedStatus={status} selectedFulfillmentStatus={fulfillmentStatus} selectedOrder={orderId} orderDetail={orderDetail} offerCatalogAvailable={Boolean(offerCatalog && !offerCatalog.unavailable)} producerCategories={producerCategories}
+    selectedStatus={status} selectedFulfillmentStatus={fulfillmentStatus} selectedOrder={orderId} orderDetail={orderDetail} orderDiagnostics={orderDiagnostics} offerCatalogAvailable={Boolean(offerCatalog && !offerCatalog.unavailable)} producerCategories={producerCategories}
     producerProducts={producerProducts} producerBrands={producerBrands} locations={await locations} overviewData={overviewData} activitiesData={activitiesData} sidebarCounts={sidebarCounts} unavailable={isList && !data}>
     {section === 'profile' && <PartnerProfileEditor initialProfile={profile} categories={upgradeCategories} />}
   </PartnerDashboard>;
