@@ -257,7 +257,6 @@ export default function CartPage({ initialMessage = '' }) {
       setOrderConfirmation({
         orderNumber: typeof result.orderNumber === 'string' ? result.orderNumber : '',
         total: Number.isFinite(Number(result.total)) ? Number(result.total) : null,
-        currency: result.currency || 'KARSA',
       });
       await account.request().catch(() => {});
     } catch (error) {
@@ -271,10 +270,10 @@ export default function CartPage({ initialMessage = '' }) {
 
   return <div className="checkout-page" dir="rtl">
     <header className="checkout-header">
-      <div><FontAwesomeIcon icon={faBasketShopping} /><h1 id="checkout-title">سبد خرید</h1>
-        {hasItems && <span>{number.format(cart.length)} قلم</span>}
+      <div><FontAwesomeIcon icon={faBasketShopping} /><h1 id="checkout-title">{orderConfirmation ? 'ثبت سفارش' : 'سبد خرید'}</h1>
+        {hasItems && !orderConfirmation && <span>{number.format(cart.length)} قلم</span>}
       </div>
-      <div className="checkout-header-actions"><Link className="checkout-weekly-link" href="/weekly-basket"><FontAwesomeIcon icon={faCalendarDays} /> نمایش سبد هفتگی {weeklyBasket?.items?.length ? <b>{number.format(weeklyBasket.items.length)}</b> : null}</Link><Link className="checkout-continue" href="/categories">ادامهٔ خرید <FontAwesomeIcon icon={faArrowLeft} /></Link></div>
+      {!orderConfirmation && <div className="checkout-header-actions"><Link className="checkout-weekly-link" href="/weekly-basket"><FontAwesomeIcon icon={faCalendarDays} /> نمایش سبد هفتگی {weeklyBasket?.items?.length ? <b>{number.format(weeklyBasket.items.length)}</b> : null}</Link><Link className="checkout-continue" href="/categories">ادامهٔ خرید <FontAwesomeIcon icon={faArrowLeft} /></Link></div>}
     </header>
     {message && <p className="checkout-message" role="status">{message}</p>}
     <CartNotices changes={changes} busy={cartBusy} acknowledge={acknowledge} />
