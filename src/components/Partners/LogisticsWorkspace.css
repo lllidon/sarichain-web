@@ -95,6 +95,9 @@
 .logistics-order-open { display: grid; place-items: center; color: #779083; font-size: .75rem; }
 .logistics-shipment-fee { color: var(--logistics-green); font-size: .72rem; white-space: nowrap; }
 .logistics-sublist { display: grid; gap: 9px; }
+.logistics-active-shipment-group { display: grid; gap: 8px; }
+.logistics-shipment-orders { display: grid; gap: 7px; margin-inline-start: 18px; padding-inline-start: 12px; border-inline-start: 2px solid #dce9df; }
+.logistics-shipment-orders > small { color: var(--logistics-muted); font-size: .66rem; }
 .logistics-sublist h5 { margin: 0; font-size: .78rem; }
 .logistics-empty { display: grid; justify-items: center; gap: 8px; padding: 28px 16px; border: 1px dashed #d5e4d9; border-radius: 12px; color: var(--logistics-muted); background: #fbfdfb; text-align: center; }
 .logistics-empty > svg { color: #599875; font-size: 1.3rem; }
