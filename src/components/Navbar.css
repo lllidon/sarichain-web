@@ -1205,3 +1205,24 @@
   .market-home-actions .nav-cart-preview { width: calc(100vw - 20px); }
   .market-home-actions .nav-account-menu { width: min(300px, calc(100vw - 20px)); }
 }
+
+
+/* Shared navigation drawer: mobile uses one compact trigger instead of expanding mega-panels in the page flow. */
+.nav-mobile-menu { display: none; }
+@media (max-width: 992px) {
+  .navbar .nav-container {
+    display: flex;
+    height: 70px;
+    justify-content: space-between;
+    gap: 12px;
+    padding-inline: 16px;
+  }
+  .navbar .nav-menu { display: none !important; }
+  .navbar .nav-buttons { display: none !important; }
+  .navbar .nav-mobile-menu { display: inline-flex; }
+  .navbar .logo { margin-inline-end: auto; }
+}
+@media (max-width: 420px) {
+  .navbar .nav-container { height: 64px; padding-inline: 12px; }
+  .navbar .logo img { width: 108px; }
+}
