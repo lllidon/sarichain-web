@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faArrowLeft, faBasketShopping, faCalendarDays, faMinus, faPlus, faTrash, faTruck } from '@fortawesome/free-solid-svg-icons';
+import { faArrowLeft, faBasketShopping, faCalendarDays, faCircleCheck, faMinus, faPlus, faTrash, faTruck } from '@fortawesome/free-solid-svg-icons';
 import { formatPrice, scalePrice, sumPrices } from '../Products/price';
 import { productHref, productImage } from '../Products/catalog';
 import { useCatalog } from '../Products/CatalogProvider';
@@ -127,6 +127,7 @@ export default function CartPage({ initialMessage = '' }) {
   const orderRequest = useRef(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState(initialMessage);
+  const [orderConfirmation, setOrderConfirmation] = useState(null);
   const [loginNeeded, setLoginNeeded] = useState(false);
   const [confirmClear, setConfirmClear] = useState(false);
   const [options, setOptions] = useState(null);
@@ -252,7 +253,12 @@ export default function CartPage({ initialMessage = '' }) {
           destination: { latitude: Number(destination.latitude), longitude: Number(destination.longitude) } }),
         quotedFee: selected.fee, quotedRouteMode: selected.routeMode, quotedDistanceKm: selected.distanceKm,
       }, account.revision);
-      setMessage('درخواست ثبت شد. کد پیگیری ' + result.id);
+      setMessage('');
+      setOrderConfirmation({
+        orderNumber: typeof result.orderNumber === 'string' ? result.orderNumber : '',
+        total: Number.isFinite(Number(result.total)) ? Number(result.total) : null,
+        currency: result.currency || 'KARSA',
+      });
       await account.request().catch(() => {});
     } catch (error) {
       setLoginNeeded(error.status === 401);
@@ -272,7 +278,33 @@ export default function CartPage({ initialMessage = '' }) {
     </header>
     {message && <p className="checkout-message" role="status">{message}</p>}
     <CartNotices changes={changes} busy={cartBusy} acknowledge={acknowledge} />
-    {loadingCart ? <p className="checkout-warning" role="status">{account.failed ? 'دریافت سبد حساب انجام نشد.' : 'در حال دریافت سبد حساب…'}
+    {orderConfirmation ? <section className="checkout-success" role="status" aria-live="polite">
+      <div className="checkout-success-icon"><FontAwesomeIcon icon={faCircleCheck} /></div>
+      <div className="checkout-success-copy">
+        <span>ثبت سفارش موفق</span>
+        <h2>مشخصات سفارش ثبت شد</h2>
+        <p>سفارش شما با موفقیت ثبت شد و برای بررسی و پردازش به عرضه‌کنندگان ارسال شد.</p>
+      </div>
+      <div className="checkout-success-details">
+        <div className="checkout-success-invoice">
+          <span>شماره فاکتور</span>
+          <strong dir="ltr">{orderConfirmation.orderNumber || 'در حال صدور'}</strong>
+        </div>
+        <div>
+          <span>مبلغ سفارش</span>
+          <strong>{orderConfirmation.total === null ? '—' : formatPrice(cost(orderConfirmation.total), currencyPreference, rateTomanPerKarsha)}</strong>
+        </div>
+        <div>
+          <span>وضعیت سفارش</span>
+          <strong>در انتظار بررسی عرضه‌کننده</strong>
+        </div>
+      </div>
+      <div className="checkout-success-actions">
+        <Link className="checkout-submit" href="/partners?section=orders">مشاهده سفارش‌ها</Link>
+        <Link className="checkout-success-continue" href="/categories">ادامه خرید <FontAwesomeIcon icon={faArrowLeft} /></Link>
+      </div>
+      <p className="checkout-success-note">شماره فاکتور را برای پیگیری سفارش نزد خود نگه دارید.</p>
+    </section> : loadingCart ? <p className="checkout-warning" role="status">{account.failed ? 'دریافت سبد حساب انجام نشد.' : 'در حال دریافت سبد حساب…'}
       {account.failed && <button type="button" disabled={cartBusy} onClick={() => account.request().catch(() => {})}>تلاش دوباره</button>}
     </p> : hasItems ? <div className="checkout-grid">
       <section className="checkout-card" aria-labelledby="checkout-items-title">
