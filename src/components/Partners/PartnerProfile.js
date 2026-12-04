@@ -25,6 +25,63 @@ async function request(path, options = {}) {
   return data;
 }
 
+function CurrencyPreferenceCard({ onExpired, onChanged }) {
+  const [snapshot, setSnapshot] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
+  const number = new Intl.NumberFormat('fa-IR', { maximumFractionDigits: 0 });
+  const karsa = new Intl.NumberFormat('fa-IR', { maximumFractionDigits: 8 });
+
+  useEffect(() => {
+    const controller = new AbortController();
+    request('currency-preference', { signal: controller.signal }).then(setSnapshot).catch(failure => {
+      if (!controller.signal.aborted) {
+        if (failure.status === 401) onExpired();
+        else setError(failure.message || 'دریافت وضعیت واحد حساب انجام نشد.');
+      }
+    });
+    return () => controller.abort();
+  }, [onExpired]);
+
+  async function change() {
+    if (!snapshot?.canChange || busy) return;
+    const target = snapshot.currencyPreference === 'IRR' ? 'KARSA' : 'IRR';
+    setBusy(true); setError(''); setNotice('');
+    try {
+      const updated = await request('currency-preference', { method: 'POST', body: { currencyPreference: target } });
+      setSnapshot(updated);
+      onChanged?.(updated.currencyPreference);
+      setNotice(target === 'IRR' ? 'واحد نمایش حساب به ریال تغییر کرد.' : 'واحد نمایش حساب به کارسا تغییر کرد.');
+    } catch (failure) {
+      if (failure.status === 401) onExpired();
+      else setError(failure.message || 'تغییر واحد حساب انجام نشد.');
+    } finally { setBusy(false); }
+  }
+
+  const isRial = snapshot?.currencyPreference === 'IRR';
+  const displayBalance = isRial
+    ? snapshot?.equivalentRial == null ? 'نرخ نامشخص' : number.format(snapshot.equivalentRial) + ' ریال'
+    : karsa.format(snapshot?.balanceKarsa ?? 0) + ' کارسا';
+
+  return <section className="partner-currency-preference">
+    <header><div><h3>واحد نمایش حساب و خرید</h3><p>قیمت محصولات، سبد خرید و موجودی کیف پول با واحد انتخابی نمایش داده می‌شوند.</p></div>
+      <span className={isRial ? 'partner-currency-badge rial' : 'partner-currency-badge'}>{isRial ? 'ریال' : 'کارسا'}</span>
+    </header>
+    <div className="partner-currency-balance"><span>موجودی فعلی کیف پول</span><strong>{displayBalance}</strong></div>
+    <p className="partner-currency-rule">{isRial
+      ? 'در حالت ریالی، موجودی داخلی با نرخ رسمی کارسا به ریال نمایش داده می‌شود و کاهش ماهانه کارسا برای این حساب اعمال نمی‌شود.'
+      : 'در حالت کارسا، مبالغ با کارسا نمایش داده می‌شوند و سیاست فعلی کاهش ماهانه کارسا برقرار است.'}</p>
+    {!snapshot ? <p className="partner-currency-muted">در حال دریافت وضعیت کیف پول…</p> : <>
+      {!snapshot.canChange && <p className="partner-currency-warning">برای تغییر واحد حساب، موجودی قابل استفاده، موجودی رزروشده و سهمیه‌های فعال باید همگی صفر باشند. موجودی فعلی: {karsa.format(snapshot.balanceKarsa)} کارسا · رزروشده: {karsa.format(snapshot.reservedKarsa)} کارسا.</p>}
+      <button type="button" className="partner-secondary" disabled={busy || !snapshot.canChange}
+        onClick={change}>{busy ? 'در حال تغییر…' : isRial ? 'تغییر واحد حساب به کارسا' : 'تغییر واحد حساب به ریال'}</button>
+    </>}
+    {error && <p className="partner-message partner-error" role="alert">{error}</p>}
+    {notice && <p className="partner-message" role="status">{notice}</p>}
+  </section>;
+}
+
 function SelectOptions({ options }) {
   return Object.entries(options).map(([value, label]) => <option key={value} value={value}>{label}</option>);
 }
@@ -202,7 +259,7 @@ function DeliveryAddresses({ initialAddresses = [], onExpired }) {
   </section>;
 }
 
-function ProfileForm({ profile, categories = [], onSaved, onExpired }) {
+function ProfileForm({ profile, categories = [], onSaved, onExpired, onCurrencyChanged }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
@@ -245,6 +302,7 @@ function ProfileForm({ profile, categories = [], onSaved, onExpired }) {
       {error && <p className="partner-message partner-error" role="alert">{error}</p>}
       <button className="partner-primary" disabled={busy} type="submit">{busy ? 'در حال ذخیره…' : 'ذخیره پروفایل'}</button>
     </form>
+    <CurrencyPreferenceCard onExpired={onExpired} onChanged={onCurrencyChanged} />
     <DeliveryAddresses initialAddresses={profile.deliveryAddresses ?? []} onExpired={onExpired} />
     <AccountUpgradeCenter profile={profile} categories={categories} />
     <BusinessApplicationCenter profile={profile} />
@@ -258,7 +316,7 @@ export function PartnerProfileEditor({ initialProfile, categories = [] }) {
   const [revision, setRevision] = useState(0);
   return <>
     {message && <p className="partner-message" role="status">{message}</p>}
-    {profile ? <ProfileForm key={revision} profile={profile} categories={categories} onExpired={() => {
+    {profile ? <ProfileForm key={revision} profile={profile} categories={categories} onCurrencyChanged={currencyPreference => setProfile(current => ({ ...current, currencyPreference }))} onExpired={() => {
       setProfile(null);
       setMessage('نشست پایان یافته است. دوباره وارد شوید.');
     }} onSaved={updated => {
